@@ -194,6 +194,26 @@ export default function () {
 						img: "extension/蛊真人/蜥屋蛊.jpg",
 						trashBin: ["des:屋蛊的一种，催动后周身浮现蜥蜴皮般的厚重屋壁"],
 					},
+					"铁骨蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["铁骨"],
+						img: "extension/蛊真人/铁骨蛊.jpg",
+						trashBin: ["des:催动后全身骨骼转成铁骨，硬抗刀兵"],
+					},
+					"清热蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["清热"],
+						img: "extension/蛊真人/清热蛊.jpg",
+						trashBin: ["des:治疗类蛊虫，专去火毒之症"],
+					},
 					"蛮力天牛蛊": {
 						sex: "none",
 						group: "qun",
@@ -244,6 +264,86 @@ export default function () {
 						img: "extension/蛊真人/鳄力蛊.jpg",
 						trashBin: ["des:永久性增加一鳄之力，用得越久，力气越沉"],
 					},
+					"骨枪蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["骨枪"],
+						img: "extension/蛊真人/骨枪蛊.jpg",
+						trashBin: ["des:催动后凝结一支森白骨枪，射程远胜寻常蛊虫"],
+					},
+					"骨竹蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["骨竹"],
+						img: "extension/蛊真人/骨竹蛊.jpg",
+						trashBin: ["des:形如一截骨头制成的竹竿，与二转鬼火蛊搭配可修复战骨车轮"],
+					},
+					"寡妇蛛": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["蛛毒"],
+						img: "extension/蛊真人/寡妇蛛.jpg",
+						trashBin: ["des:炼成二转第一毒「爱生离」的三种主蛊之一，毒性阴狠"],
+					},
+					"红针蝎": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["蝎毒"],
+						img: "extension/蛊真人/红针蝎.jpg",
+						trashBin: ["des:尾针赤红，同样是「爱生离」的主蛊之一"],
+					},
+					"生息草": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["生息"],
+						img: "extension/蛊真人/生息草.jpg",
+						trashBin: ["des:治疗类蛊虫，也是炼成二转第一毒「爱生离」的必需蛊虫"],
+					},
+					"生机叶": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["生机"],
+						img: "extension/蛊真人/生机叶.jpg",
+						trashBin: ["des:用一次就消逝；疗伤后一个时辰内，再多的生机叶也没有效果"],
+					},
+					"草人蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["草人"],
+						img: "extension/蛊真人/草人蛊.jpg",
+						trashBin: ["des:又称草傀蛊，本身带草木系的轻微自愈能力"],
+					},
+					"净水蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["净水"],
+						img: "extension/蛊真人/净水蛊.jpg",
+						trashBin: ["des:能洗练蛊师的窍壁，把空窍元海里的异种气息化去"],
+					},
 					"酒囊花蛊": {
 						sex: "none",
 						group: "qun",
@@ -284,36 +384,6 @@ export default function () {
 						img: "extension/蛊真人/黄骆天牛蛊.jpg",
 						trashBin: ["des:赐予蛊师耐力，体力消耗速度大大降低，可维持一刻钟"],
 					},
-					"生息草": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["生息"],
-						img: "extension/蛊真人/生息草.jpg",
-						trashBin: ["des:治疗类蛊虫，也是炼成二转第一毒「爱生离」的必需蛊虫"],
-					},
-					"生机叶": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["生机"],
-						img: "extension/蛊真人/生机叶.jpg",
-						trashBin: ["des:用一次就消逝；疗伤后一个时辰内，再多的生机叶也没有效果"],
-					},
-					"草人蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["草人"],
-						img: "extension/蛊真人/草人蛊.jpg",
-						trashBin: ["des:又称草傀蛊，本身带草木系的轻微自愈能力"],
-					},
 					"地听肉耳草": {
 						sex: "none",
 						group: "qun",
@@ -323,66 +393,6 @@ export default function () {
 						skills: ["地听"],
 						img: "extension/蛊真人/地听肉耳草.jpg",
 						trashBin: ["des:需切掉一只耳朵，把肉耳草黏在伤口上长成新耳，侦察距离堪比三转蛊虫"],
-					},
-					"寡妇蛛": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["蛛毒"],
-						img: "extension/蛊真人/寡妇蛛.jpg",
-						trashBin: ["des:炼成二转第一毒「爱生离」的三种主蛊之一，毒性阴狠"],
-					},
-					"红针蝎": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["蝎毒"],
-						img: "extension/蛊真人/红针蝎.jpg",
-						trashBin: ["des:尾针赤红，同样是「爱生离」的主蛊之一"],
-					},
-					"清热蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["清热"],
-						img: "extension/蛊真人/清热蛊.jpg",
-						trashBin: ["des:治疗类蛊虫，专去火毒之症"],
-					},
-					"骨枪蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["骨枪"],
-						img: "extension/蛊真人/骨枪蛊.jpg",
-						trashBin: ["des:催动后凝结一支森白骨枪，射程远胜寻常蛊虫"],
-					},
-					"骨竹蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["骨竹"],
-						img: "extension/蛊真人/骨竹蛊.jpg",
-						trashBin: ["des:形如一截骨头制成的竹竿，与二转鬼火蛊搭配可修复战骨车轮"],
-					},
-					"铁骨蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["铁骨"],
-						img: "extension/蛊真人/铁骨蛊.jpg",
-						trashBin: ["des:催动后全身骨骼转成铁骨，硬抗刀兵"],
 					},
 					"龙丸蛐蛐蛊": {
 						sex: "none",
@@ -433,16 +443,6 @@ export default function () {
 						skills: ["溪流"],
 						img: "extension/蛊真人/溪流蛊.jpg",
 						trashBin: ["des:白家的标志蛊虫，如同古月一族的月光蛊。催动时身周流水不息"],
-					},
-					"净水蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["净水"],
-						img: "extension/蛊真人/净水蛊.jpg",
-						trashBin: ["des:能洗练蛊师的窍壁，把空窍元海里的异种气息化去"],
 					},
 					"隐石蛊": {
 						sex: "none",
@@ -523,31 +523,31 @@ export default function () {
 					"青丝蛊": "青丝蛊",
 					"兽皮蛊": "兽皮蛊",
 					"蜥屋蛊": "蜥屋蛊",
+					"铁骨蛊": "铁骨蛊",
+					"清热蛊": "清热蛊",
 					"蛮力天牛蛊": "蛮力天牛蛊",
 					"熊力蛊": "熊力蛊",
 					"棕熊本力蛊": "棕熊本力蛊",
 					"花豕蛊": "花豕蛊",
 					"鳄力蛊": "鳄力蛊",
+					"骨枪蛊": "骨枪蛊",
+					"骨竹蛊": "骨竹蛊",
+					"寡妇蛛": "寡妇蛛",
+					"红针蝎": "红针蝎",
+					"生息草": "生息草",
+					"生机叶": "生机叶",
+					"草人蛊": "草人蛊",
+					"净水蛊": "净水蛊",
 					"酒囊花蛊": "酒囊花蛊",
 					"饭袋草蛊": "饭袋草蛊",
 					"大肚蛙": "大肚蛙",
 					"黄骆天牛蛊": "黄骆天牛蛊",
-					"生息草": "生息草",
-					"生机叶": "生机叶",
-					"草人蛊": "草人蛊",
 					"地听肉耳草": "地听肉耳草",
-					"寡妇蛛": "寡妇蛛",
-					"红针蝎": "红针蝎",
-					"清热蛊": "清热蛊",
-					"骨枪蛊": "骨枪蛊",
-					"骨竹蛊": "骨竹蛊",
-					"铁骨蛊": "铁骨蛊",
 					"龙丸蛐蛐蛊": "龙丸蛐蛐蛊",
 					"纸鹤蛊": "纸鹤蛊",
 					"留影存声蛊": "留影存声蛊",
 					"闪光蛊": "闪光蛊",
 					"溪流蛊": "溪流蛊",
-					"净水蛊": "净水蛊",
 					"隐石蛊": "隐石蛊",
 					"影殇蛊": "影殇蛊",
 					"青铜舍利蛊": "青铜舍利蛊",
@@ -860,21 +860,32 @@ export default function () {
 				filter(event) {
 					return !event.hasNature();
 				},
+				forced: true,
 				content(event) {
 					event.num = Math.max(0, event.num - 1);
 				},
-				forced: true,
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === "shan") return false;
+					},
+				},
 				ai: { neg: true },
 			},
 					"铁皮": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return true;
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				forced: true,
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_armor") > 0;
+					return player.countMark("gu_armor") < 1;
 				},
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_armor", 0, false);
+						return;
+					}
+					player.addMark("gu_armor", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
-				forced: true,
 				ai: { neg: true },
 			},
 					"青丝": {
@@ -882,66 +893,128 @@ export default function () {
 				filter(event) {
 					return !event.hasNature();
 				},
+				forced: true,
 				content(event) {
 					event.num = Math.max(0, event.num - 1);
 				},
-				forced: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num - 1;
+					},
+				},
 				ai: { neg: true },
 			},
 					"兽皮": {
-				mod: {
-					globalTo(from, to, distance) {
-						return distance + 1;
-					},
+				trigger: { player: "damageBegin3" },
+				filter(event, player) {
+					return player.countCards("he") > 0;
 				},
+				async content(event, trigger, player) {
+					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
+					if (result.bool) event.num = Math.max(0, event.num - 1);
+				},
+				ai: { neg: true },
 			},
 					"蜥屋": {
 				mod: {
+					globalFrom(from, to, distance) {
+						return distance + 2;
+					},
 					globalTo(from, to, distance) {
 						return distance + 2;
 					},
 				},
 			},
+					"铁骨": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					let cut = 1;
+					if (player.countCards("h") > player.hp) cut += 1;
+					event.num = Math.max(0, event.num - cut);
+				},
+				ai: { neg: true },
+			},
+					"清热": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event) {
+					if (event.hasNature()) event.num = Math.max(0, event.num - 1);
+					else event.num += 1;
+				},
+			},
 					"蛮力": {
-				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				forced: true,
+				filter(event) {
+					if (event.name === "phaseUseBegin") return true;
 					return event.card && get.name(event.card) === "sha";
 				},
-				content(event) {
-					event.num += 1;
+				content(event, trigger, player) {
+					if (trigger.name === "phaseUseBegin") {
+						player.setMark("gu_burst", 1, false);
+						return;
+					}
+					if (player.countMark("gu_burst") > 0) {
+						player.setMark("gu_burst", 0, false);
+						event.num += 2;
+					}
 				},
-				forced: true,
 			},
 					"熊力": {
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				forced: true,
+				filter(event) {
 					return event.card && get.name(event.card) === "sha";
 				},
 				content(event) {
 					event.num += 1;
 				},
-				forced: true,
+				mod: {
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return Math.min(num, 1);
+					},
+				},
 			},
 					"熊本力": {
-				trigger: { source: "damageBegin3" },
+				enable: "phaseUse",
+				usable: 1,
 				filter(event, player) {
-					return event.card && get.name(event.card) === "sha";
+					if (event.name === "damageBegin3") {
+						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
+					}
+					return player.countCards("h") > 0;
 				},
-				content(event) {
-					event.num += 2;
+				async content(event, trigger, player) {
+					if (event.name === "damageBegin3") {
+						player.setMark("gu_pay", 0, false);
+						event.num += 2;
+						return;
+					}
+					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+2", 1, true).forResult();
+					if (result.bool) player.addMark("gu_pay", 1, false);
 				},
+				trigger: { source: "damageBegin3" },
 				forced: true,
+				ai: { order: 3, result: { player: 1 } },
 			},
 					"猪力": {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					if (event.name === "damageEnd") {
+						return !!event.card && get.name(event.card) === "sha" && event.num > 0;
+					}
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
+					if (event.name === "damageEnd") {
+						player.draw();
+						return;
+					}
 					await player.chooseToUse({
 						prompt: "将一张手牌当【杀】使用",
-						filterCard(card, player) {
+						filterCard() {
 							return true;
 						},
 						selectCard: 1,
@@ -951,17 +1024,133 @@ export default function () {
 						},
 					}).forResult();
 				},
+				trigger: { source: "damageEnd" },
+				forced: true,
 				ai: { order: 3, result: { player: 1 } },
 			},
 					"鳄力": {
-				trigger: { source: "damageBegin3" },
+				trigger: { source: ["damageBegin3", "damageEnd"] },
+				forced: true,
 				filter(event, player) {
-					return event.card && get.name(event.card) === "sha";
+					if (!event.card || get.name(event.card) !== "sha") return false;
+					if (event.name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < 3;
+					return true;
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "damageEnd") {
+						player.addMark("gu_grow", 1, false);
+						return;
+					}
+					event.num += 1 + player.countMark("gu_grow");
+				},
+			},
+					"骨枪": {
+				mod: {
+					attackRange(player, num) {
+						return num + 9;
+					},
+				},
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event) {
+					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
 				},
 				content(event) {
 					event.num += 1;
 				},
+			},
+					"骨竹": {
+				trigger: { source: "damageEnd" },
 				forced: true,
+				filter(event, player) {
+					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "h", true);
+				},
+			},
+					"蛛毒": {
+				trigger: { source: "damageEnd", global: "phaseEnd" },
+				forced: true,
+				filter(event) {
+					if (event.name === "damageEnd") return event.num > 0;
+					return !!event.player && event.player.hasMark("gu_poison") && event.player.countMark("gu_poison") >= 2;
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "damageEnd") {
+						trigger.player.addMark("gu_poison", 1, false);
+						return;
+					}
+					const target = trigger.player;
+					target.setMark("gu_poison", 0, false);
+					target.loseHp(1);
+				},
+			},
+					"蝎毒": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event) {
+					return event.num > 0 && event.player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "he", true);
+				},
+			},
+					"生息": {
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(1);
+				},
+			},
+					"生机": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("he") > 0 && player.isDamaged();
+				},
+				async content(event, trigger, player) {
+					const result = await player.chooseToDiscard("he", "弃置一张牌，然后回复1点体力", 1).forResult();
+					if (result.bool) player.recover();
+				},
+				ai: { order: 4, result: { player: 1 } },
+			},
+					"草人": {
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.num > 0 && player.countCards("h") > 0 && player.isDamaged();
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "草人：弃一张手牌，展开判定，红色则回复1点体力", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player.judge((card) => (get.color(card) === "red" ? 1 : -1)).forResult();
+					if (result.judge > 0) player.recover();
+				},
+			},
+					"净水": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("净水：观看一名角色的手牌，并弃置其一张黑色牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					await player.viewHandcards(target);
+					if (target.countCards("h", { color: "black" }) > 0) {
+						await player.discardPlayerCard(target, { color: "black" }, "h", true);
+					}
+				},
+				ai: { order: 1, result: { player: 0.5 } },
 			},
 					"花蜜": {
 				enable: "phaseUse",
@@ -979,19 +1168,19 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
-					return game.hasPlayer((current) => current !== player);
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current.isDamaged());
 				},
 				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "饭袋：弃一张手牌，令一名已受伤角色回复1点体力", 1).forResult();
+					if (!pay.bool) return;
 					const result = await player
-						.chooseTarget("令一名其他角色摸1张牌", (card, player, target) => {
-							return target !== player;
+						.chooseTarget("令一名已受伤角色回复1点体力", (card, player, target) => {
+							return target.isDamaged();
 						})
 						.forResult();
-					if (result.bool && result.targets && result.targets.length) {
-						result.targets[0].draw(1);
-					}
+					if (result.bool && result.targets && result.targets.length) result.targets[0].recover();
 				},
-				ai: { order: 1, result: { player: 0.5 } },
+				ai: { order: 1, result: { player: 1 } },
 			},
 					"蛙腹": {
 				trigger: { player: "phaseEnd" },
@@ -1022,36 +1211,6 @@ export default function () {
 					player.draw(1);
 				},
 			},
-					"生息": {
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
-				},
-				forced: true,
-				content(event, trigger, player) {
-					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
-					player.recover(1);
-				},
-			},
-					"生机": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					return player.countCards("he") > 0 && player.isDamaged();
-				},
-				async content(event, trigger, player) {
-					const result = await player.chooseToDiscard("he", "弃置一张牌，然后回复1点体力", 1).forResult();
-					if (result.bool) player.recover();
-				},
-				ai: { order: 4, result: { player: 1 } },
-			},
-					"草人": {
-				trigger: { player: "damageEnd" },
-				async content(event, trigger, player) {
-					const result = await player.judge().forResult();
-					if (result.card && get.color(result.card) === "red") player.recover();
-				},
-			},
 					"地听": {
 				trigger: { player: "phaseZhunbeiBegin" },
 				async content(event, trigger, player) {
@@ -1064,62 +1223,6 @@ export default function () {
 						await player.viewHandcards(result.targets[0]);
 					}
 				},
-			},
-					"蛛毒": {
-				trigger: { source: "damageEnd" },
-				filter(event, player) {
-					return event.player && event.player.isAlive() && event.num > 0;
-				},
-				forced: true,
-				content(event, trigger, player) {
-					trigger.player.loseHp(1);
-				},
-			},
-					"蝎毒": {
-				trigger: { source: "damageEnd" },
-				filter(event, player) {
-					return event.player && event.player.isAlive() && event.num > 0;
-				},
-				forced: true,
-				content(event, trigger, player) {
-					trigger.player.loseHp(1);
-				},
-			},
-					"清热": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return event.hasNature("attr");
-				},
-				content(event) {
-					event.num = Math.max(0, event.num - 1);
-				},
-				forced: true,
-				ai: { neg: true },
-			},
-					"骨枪": {
-				mod: {
-					attackRange(player, range) {
-						return range + 2;
-					},
-				},
-			},
-					"骨竹": {
-				mod: {
-					attackRange(player, range) {
-						return range + 1;
-					},
-				},
-			},
-					"铁骨": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return true;
-				},
-				content(event) {
-					event.num = Math.max(0, event.num - 1);
-				},
-				forced: true,
-				ai: { neg: true },
 			},
 					"蛐蛐": {
 				mod: {
@@ -1135,43 +1238,70 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
-					return game.hasPlayer((current) => current !== player);
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
 				},
 				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", "纸鹤：将一张手牌交给一名其他角色，然后你摸一张牌", 1).forResult();
+					if (!card.bool) return;
 					const result = await player
-						.chooseTarget("令一名其他角色摸1张牌", (card, player, target) => {
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
 							return target !== player;
 						})
 						.forResult();
-					if (result.bool && result.targets && result.targets.length) {
-						result.targets[0].draw(1);
-					}
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].gain(card.cards, player);
+					player.draw();
 				},
-				ai: { order: 1, result: { player: 0.5 } },
+				ai: { order: 1, result: { player: 1 } },
 			},
 					"留影": {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
-					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+					if (event.name === "phaseEnd") return player.countMark("gu_view") > 0;
+					return !player.hasMark("gu_view") && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
 				},
 				async content(event, trigger, player) {
+					if (event.name === "phaseEnd") {
+						player.setMark("gu_view", 0, false);
+						return;
+					}
 					const result = await player
-						.chooseTarget("观看一名其他角色的手牌", (card, player, target) => {
+						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (result.bool && result.targets && result.targets.length) {
-						await player.viewHandcards(result.targets[0]);
-					}
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.viewHandcards(result.targets[0]);
+					player.addMark("gu_view", 1, false);
+				},
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "sha" && player.countMark("gu_view") > 0) return false;
+					},
 				},
 				ai: { order: 1, result: { player: 0.5 } },
 			},
 					"闪光": {
-				trigger: { player: "phaseZhunbeiBegin" },
-				content(event, trigger, player) {
-					player.chooseToGuanxing(1);
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player && current.countCards("he") > 0);
 				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "闪光：弃一张手牌，令一名角色弃置一张牌", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("令一名角色弃置一张牌", (card, player, target) => {
+							return target !== player && target.countCards("he") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].chooseToDiscard("he", true);
+				},
+				ai: { order: 2, result: { player: 0.5 } },
 			},
 					"溪流": {
 				enable: "phaseUse",
@@ -1185,36 +1315,35 @@ export default function () {
 				},
 				ai: { order: 2, result: { player: 1 } },
 			},
-					"净水": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					return player.countCards("he") > 0 && player.isDamaged();
-				},
-				async content(event, trigger, player) {
-					const result = await player.chooseToDiscard("he", "弃置一张牌，然后回复1点体力", 1).forResult();
-					if (result.bool) player.recover();
-				},
-				ai: { order: 4, result: { player: 1 } },
-			},
 					"隐石": {
 				mod: {
-					globalFrom(from, to, distance) {
-						return distance + 0;
-					},
 					globalTo(from, to, distance) {
+						if (to.countMark("gu_hide") > 0) return distance;
 						return distance + 1;
 					},
+				},
+				trigger: { player: ["useCard", "phaseEnd"] },
+				forced: true,
+				filter(event, player) {
+					if (event.name === "phaseEnd") return player.countMark("gu_hide") > 0;
+					return get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "phaseEnd") {
+						player.setMark("gu_hide", 0, false);
+						return;
+					}
+					player.setMark("gu_hide", 1, false);
 				},
 			},
 					"影殇": {
 				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return event.source && event.source !== player && event.source.isAlive();
-				},
 				forced: true,
-				content(event, trigger, player) {
-					trigger.source.loseHp(1);
+				filter(event, player) {
+					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.source, "he", true);
 				},
 			},
 					"舍利": {
@@ -1222,7 +1351,7 @@ export default function () {
 				usable: 1,
 				limited: true,
 				skillAnimation: true,
-				animationColor: "orange",
+				animationColor: "metal",
 				filter(event, player) {
 					return true;
 				},
@@ -1230,6 +1359,12 @@ export default function () {
 					player.awakenSkill("舍利");
 					player.gainMaxHp(1);
 					player.recover(1);
+					player.addMark("gu_relic", 1, false);
+				},
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
+					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -1244,8 +1379,14 @@ export default function () {
 				},
 				content(event, trigger, player) {
 					player.awakenSkill("寿元");
-					player.gainMaxHp(1);
-					player.recover(1);
+					player.gainMaxHp(2);
+					player.recover(2);
+					player.addMark("gu_life", 1, false);
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.countMark("gu_life") > 0 ? 2 : 0);
+					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -1256,13 +1397,22 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "orange",
 				filter(event, player) {
+					if (event.name === "phaseEnd") return player.hasMark("gu_desperate");
 					return true;
 				},
 				content(event, trigger, player) {
+					if (event.name === "phaseEnd") {
+						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
+						else player.loseHp(1);
+						return;
+					}
 					player.awakenSkill("石窍");
+					player.addMark("gu_desperate", 1, false);
 					player.gainMaxHp(2);
-					player.recover(1);
+					player.recover(2);
 				},
+				trigger: { player: "phaseEnd" },
+				forced: true,
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"游僵": {
@@ -1277,8 +1427,13 @@ export default function () {
 				async content(event, trigger, player) {
 					player.awakenSkill("游僵");
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
-					player.recover(1 - player.hp);
-					player.draw(1);
+					player.recover(2 - player.hp);
+					player.addMark("gu_zombie", 1, false);
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.countMark("gu_zombie") > 0 ? 1 : 0);
+					},
 				},
 			},
 				},
@@ -1314,77 +1469,77 @@ export default function () {
 					"眠养": "眠养",
 					"眠养_info": "锁定技，你的「藏」不计入手牌上限；当你受到伤害时，你可以弃一张「藏」，令此伤害-1。",
 					"铜皮": "铜皮",
-					"铜皮_info": "锁定技，你受到的非属性伤害-1。",
+					"铜皮_info": "锁定技，你受到的非属性伤害-1；你不能使用或打出【闪】。",
 					"铁皮": "铁皮",
-					"铁皮_info": "锁定技，你受到的伤害-1（最低为0）。",
+					"铁皮_info": "锁定技，你每回合受到的第一点伤害-1。",
 					"青丝": "青丝",
-					"青丝_info": "锁定技，你受到的非属性伤害-1。",
+					"青丝_info": "锁定技，你受到的非属性伤害-1；你的手牌上限-1。",
 					"兽皮": "兽皮",
-					"兽皮_info": "锁定技，其他角色计算与你的距离+1。",
+					"兽皮_info": "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
 					"蜥屋": "蜥屋",
-					"蜥屋_info": "锁定技，其他角色计算与你的距离+2。",
+					"蜥屋_info": "锁定技，其他角色计算与你的距离+2，你计算与其他角色的距离+2。",
+					"铁骨": "铁骨",
+					"铁骨_info": "锁定技，你受到的伤害-1；若你的手牌数大于体力值，改为-2。",
+					"清热": "清热",
+					"清热_info": "锁定技，你受到的属性伤害-1，受到的非属性伤害+1。",
 					"蛮力": "蛮力",
-					"蛮力_info": "锁定技，你使用【杀】造成的伤害+1。",
+					"蛮力_info": "锁定技，你的出牌阶段开始时，你获得「蛮力」；你本回合使用的第一张【杀】伤害+2，然后失去「蛮力」。",
 					"熊力": "熊力",
-					"熊力_info": "锁定技，你使用【杀】造成的伤害+1。",
+					"熊力_info": "锁定技，你的【杀】伤害+1；你每回合只能使用一张【杀】。",
 					"熊本力": "熊本力",
-					"熊本力_info": "锁定技，你使用【杀】造成的伤害+2。",
+					"熊本力_info": "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
 					"猪力": "猪力",
-					"猪力_info": "出牌阶段限一次，你可以将一张手牌当作【杀】使用。",
+					"猪力_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用；你使用的【杀】造成伤害后，你摸一张牌。",
 					"鳄力": "鳄力",
-					"鳄力_info": "锁定技，你使用【杀】造成的伤害+1。",
-					"花蜜": "花蜜",
-					"花蜜_info": "出牌阶段限一次，你可以摸一张牌。",
-					"饭袋": "饭袋",
-					"饭袋_info": "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
-					"蛙腹": "蛙腹",
-					"蛙腹_info": "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
-					"耐久": "耐久",
-					"耐久_info": "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
+					"鳄力_info": "锁定技，你的【杀】伤害+1；你每以【杀】造成一次伤害，此加成+1（最多+3）。",
+					"骨枪": "骨枪",
+					"骨枪_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+					"骨竹": "骨竹",
+					"骨竹_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
+					"蛛毒": "蛛毒",
+					"蛛毒_info": "锁定技，你造成伤害后，令受伤角色获得一个「毒」标记；其回合结束时若「毒」达到2个，其失去1点体力并移去所有「毒」。",
+					"蝎毒": "蝎毒",
+					"蝎毒_info": "锁定技，你造成伤害后，你弃置受伤角色一张牌。",
 					"生息": "生息",
 					"生息_info": "锁定技，你受到伤害后，回复1点体力（每回合限一次）。",
 					"生机": "生机",
 					"生机_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
 					"草人": "草人",
-					"草人_info": "锁定技，你受到伤害后，进行一次判定，若结果为红色，你回复1点体力。",
+					"草人_info": "你受到伤害后，可弃置一张手牌，进行一次判定，若结果为红色，你回复1点体力。",
+					"净水": "净水",
+					"净水_info": "出牌阶段限一次，你可以观看一名其他角色的手牌，并弃置其中一张黑色牌。",
+					"花蜜": "花蜜",
+					"花蜜_info": "出牌阶段限一次，你可以摸一张牌。",
+					"饭袋": "饭袋",
+					"饭袋_info": "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。",
+					"蛙腹": "蛙腹",
+					"蛙腹_info": "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+					"耐久": "耐久",
+					"耐久_info": "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
 					"地听": "地听",
 					"地听_info": "准备阶段，你可以观看一名其他角色的手牌。",
-					"蛛毒": "蛛毒",
-					"蛛毒_info": "锁定技，你造成伤害后，令受伤角色失去1点体力。",
-					"蝎毒": "蝎毒",
-					"蝎毒_info": "锁定技，你造成伤害后，令受伤角色失去1点体力。",
-					"清热": "清热",
-					"清热_info": "锁定技，你受到属性伤害时，此伤害-1。",
-					"骨枪": "骨枪",
-					"骨枪_info": "锁定技，你使用【杀】的攻击范围+2。",
-					"骨竹": "骨竹",
-					"骨竹_info": "锁定技，你使用【杀】的攻击范围+1。",
-					"铁骨": "铁骨",
-					"铁骨_info": "锁定技，你受到的伤害-1（最低为0）。",
 					"蛐蛐": "蛐蛐",
 					"蛐蛐_info": "锁定技，你计算与其他角色的距离-1。",
 					"纸鹤": "纸鹤",
-					"纸鹤_info": "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
+					"纸鹤_info": "出牌阶段限一次，你可以将一张手牌交给一名其他角色（无距离限制），然后摸一张牌。",
 					"留影": "留影",
-					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌。",
+					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌，若如此做，本回合你不能使用【杀】。",
 					"闪光": "闪光",
-					"闪光_info": "准备阶段，你可以观看牌堆顶的一张牌并选择是否将其置于牌堆底。",
+					"闪光_info": "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色弃置一张牌。",
 					"溪流": "溪流",
 					"溪流_info": "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
-					"净水": "净水",
-					"净水_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
 					"隐石": "隐石",
-					"隐石_info": "锁定技，其他角色计算与你的距离+1。",
+					"隐石_info": "锁定技，其他角色计算与你的距离+1；你使用【杀】后，本回合此技能失效。",
 					"影殇": "影殇",
-					"影殇_info": "锁定技，你受到伤害后，伤害来源失去1点体力。",
+					"影殇_info": "锁定技，你受到伤害后，伤害来源弃置一张牌。",
 					"舍利": "舍利",
-					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1，然后回复1点体力。",
+					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；之后你不能再使用【桃】。",
 					"寿元": "寿元",
-					"寿元_info": "限定技，出牌阶段，你可以令自己的体力上限+1，然后回复1点体力。",
+					"寿元_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你的手牌上限-2。",
 					"石窍": "石窍",
-					"石窍_info": "限定技，出牌阶段，你可以令自己的体力上限+2，然后回复1点体力。",
+					"石窍_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
 					"游僵": "游僵",
-					"游僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
+					"游僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至2点；之后你的手牌上限-1。",
 				},
 			},
 			card: {
@@ -1416,30 +1571,30 @@ export default function () {
 				"甲.png",
 				"兽.png",
 				"甲.png",
+				"骨.png",
+				"毒.png",
 				"力.png",
 				"兽.png",
 				"兽.png",
 				"力.png",
 				"力.png",
-				"酒食.png",
-				"酒食.png",
-				"酒食.png",
-				"酒食.png",
-				"草.png",
-				"草.png",
-				"草.png",
-				"草.png",
-				"毒.png",
-				"毒.png",
-				"毒.png",
 				"骨.png",
 				"骨.png",
-				"骨.png",
-				"虫.png",
-				"虫.png",
-				"虫.png",
-				"虫.png",
+				"毒.png",
+				"毒.png",
+				"草.png",
+				"草.png",
+				"草.png",
 				"水.png",
+				"酒食.png",
+				"酒食.png",
+				"酒食.png",
+				"酒食.png",
+				"草.png",
+				"虫.png",
+				"虫.png",
+				"虫.png",
+				"虫.png",
 				"水.png",
 				"影.png",
 				"影.png",

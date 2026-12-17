@@ -30,6 +30,18 @@
 		"seed": 14660
 	},
 	{
+		"id": "铁骨蛊",
+		"file": "骨.png",
+		"palette": "#cfd6dd",
+		"seed": 57699
+	},
+	{
+		"id": "清热蛊",
+		"file": "毒.png",
+		"palette": "#8f5bbf",
+		"seed": 97250
+	},
+	{
 		"id": "蛮力天牛蛊",
 		"file": "力.png",
 		"palette": "#c05a3a",
@@ -60,6 +72,54 @@
 		"seed": 56915
 	},
 	{
+		"id": "骨枪蛊",
+		"file": "骨.png",
+		"palette": "#cfd6dd",
+		"seed": 5096
+	},
+	{
+		"id": "骨竹蛊",
+		"file": "骨.png",
+		"palette": "#cfd6dd",
+		"seed": 58329
+	},
+	{
+		"id": "寡妇蛛",
+		"file": "毒.png",
+		"palette": "#8f5bbf",
+		"seed": 48693
+	},
+	{
+		"id": "红针蝎",
+		"file": "毒.png",
+		"palette": "#8f5bbf",
+		"seed": 67080
+	},
+	{
+		"id": "生息草",
+		"file": "草.png",
+		"palette": "#6fae5a",
+		"seed": 12569
+	},
+	{
+		"id": "生机叶",
+		"file": "草.png",
+		"palette": "#6fae5a",
+		"seed": 54363
+	},
+	{
+		"id": "草人蛊",
+		"file": "草.png",
+		"palette": "#6fae5a",
+		"seed": 57529
+	},
+	{
+		"id": "净水蛊",
+		"file": "水.png",
+		"palette": "#4fa3c7",
+		"seed": 5014
+	},
+	{
 		"id": "酒囊花蛊",
 		"file": "酒食.png",
 		"palette": "#d9b45c",
@@ -84,64 +144,10 @@
 		"seed": 36758
 	},
 	{
-		"id": "生息草",
-		"file": "草.png",
-		"palette": "#6fae5a",
-		"seed": 12569
-	},
-	{
-		"id": "生机叶",
-		"file": "草.png",
-		"palette": "#6fae5a",
-		"seed": 54363
-	},
-	{
-		"id": "草人蛊",
-		"file": "草.png",
-		"palette": "#6fae5a",
-		"seed": 57529
-	},
-	{
 		"id": "地听肉耳草",
 		"file": "草.png",
 		"palette": "#6fae5a",
 		"seed": 97891
-	},
-	{
-		"id": "寡妇蛛",
-		"file": "毒.png",
-		"palette": "#8f5bbf",
-		"seed": 48693
-	},
-	{
-		"id": "红针蝎",
-		"file": "毒.png",
-		"palette": "#8f5bbf",
-		"seed": 67080
-	},
-	{
-		"id": "清热蛊",
-		"file": "毒.png",
-		"palette": "#8f5bbf",
-		"seed": 97250
-	},
-	{
-		"id": "骨枪蛊",
-		"file": "骨.png",
-		"palette": "#cfd6dd",
-		"seed": 5096
-	},
-	{
-		"id": "骨竹蛊",
-		"file": "骨.png",
-		"palette": "#cfd6dd",
-		"seed": 58329
-	},
-	{
-		"id": "铁骨蛊",
-		"file": "骨.png",
-		"palette": "#cfd6dd",
-		"seed": 57699
 	},
 	{
 		"id": "龙丸蛐蛐蛊",
@@ -172,12 +178,6 @@
 		"file": "水.png",
 		"palette": "#4fa3c7",
 		"seed": 26675
-	},
-	{
-		"id": "净水蛊",
-		"file": "水.png",
-		"palette": "#4fa3c7",
-		"seed": 5014
 	},
 	{
 		"id": "隐石蛊",

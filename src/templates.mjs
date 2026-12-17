@@ -331,7 +331,596 @@ const giveCard = ({ count = 1 } = {}) =>
 				ai: { order: 1, result: { player: 0.5 } },
 			}`);
 
+// ===== 批 2 新增：带破绽的护身、消耗型爆发、专属后勤、带代价的禁忌 =====
+
+const natureFilter = (nature) =>
+	nature === "any"
+		? "return true"
+		: nature === "normal"
+			? "return !event.hasNature()"
+			: `return event.hasNature(${JSON.stringify(nature)})`;
+
+/** 减伤 + 禁用某类牌（铜皮：皮硬，但用不了【闪】） */
+const armorForbid = ({ value = 1, nature = "normal", forbid = "shan" } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				filter(event) {
+					${natureFilter(nature)};
+				},
+				forced: true,
+				content(event) {
+					event.num = Math.max(0, event.num - ${value});
+				},
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === ${JSON.stringify(forbid)}) return false;
+					},
+				},
+				ai: { neg: true },
+			}`);
+
+/** 减伤，但每回合只能减一次（铁皮：一层壳，多段伤害能砸穿） */
+const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
+	raw(`{
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				forced: true,
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					return player.countMark(${JSON.stringify(key)}) < 1;
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark(${JSON.stringify(key)}, 0, false);
+						return;
+					}
+					player.addMark(${JSON.stringify(key)}, 1, false);
+					event.num = Math.max(0, event.num - ${value});
+				},
+				ai: { neg: true },
+			}`);
+
+/** 减伤 + 手牌上限惩罚（青丝：缠丝护身，行动受限） */
+const armorHandicap = ({ value = 1, nature = "normal", handicap = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				filter(event) {
+					${natureFilter(nature)};
+				},
+				forced: true,
+				content(event) {
+					event.num = Math.max(0, event.num - ${value});
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - ${handicap};
+					},
+				},
+				ai: { neg: true },
+			}`);
+
+/** 受伤时弃一张牌换减伤（兽皮：能护，但要付牌） */
+const armorPay = ({ value = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				filter(event, player) {
+					return player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
+					if (result.bool) event.num = Math.max(0, event.num - ${value});
+				},
+				ai: { neg: true },
+			}`);
+
+/** 减伤，手牌多于体力时更硬（铁骨：蓄势则坚，出手即散） */
+const armorThick = ({ value = 1, bonus = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					let cut = ${value};
+					if (player.countCards("h") > player.hp) cut += ${bonus};
+					event.num = Math.max(0, event.num - cut);
+				},
+				ai: { neg: true },
+			}`);
+
+/** 属性伤害 -value，普通伤害 +penalty（清热：专克属性，怕刀剑） */
+const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event) {
+					if (event.hasNature()) event.num = Math.max(0, event.num - ${value});
+					else event.num += ${penalty};
+				},
+			}`);
+
+/** 出牌阶段开始蓄力，本回合下一张【杀】伤害 +value（蛮力天牛：只能维持几个呼吸） */
+const burstSha = ({ value = 2 } = {}) =>
+	raw(`{
+				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				forced: true,
+				filter(event) {
+					if (event.name === "phaseUseBegin") return true;
+					return event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "phaseUseBegin") {
+						player.setMark("gu_burst", 1, false);
+						return;
+					}
+					if (player.countMark("gu_burst") > 0) {
+						player.setMark("gu_burst", 0, false);
+						event.num += ${value};
+					}
+				},
+			}`);
+
+/** 【杀】伤害 +value，但每回合只能使用 limit 张【杀】（熊力：一熊之力，一次全力） */
+const shaOnce = ({ value = 1, limit = 1 } = {}) =>
+	raw(`{
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event) {
+					return event.card && get.name(event.card) === "sha";
+				},
+				content(event) {
+					event.num += ${value};
+				},
+				mod: {
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return Math.min(num, ${limit});
+					},
+				},
+			}`);
+
+/** 出牌阶段限一次弃一张牌，令本回合【杀】伤害 +value（棕熊本力：更猛也更吃真元） */
+const paySha = ({ value = 2 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					if (event.name === "damageBegin3") {
+						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
+					}
+					return player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					if (event.name === "damageBegin3") {
+						player.setMark("gu_pay", 0, false);
+						event.num += ${value};
+						return;
+					}
+					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+${value}", 1, true).forResult();
+					if (result.bool) player.addMark("gu_pay", 1, false);
+				},
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 【杀】伤害 +base；每以【杀】造成一次伤害，加成 +step（鳄力：用得越久，力气越沉） */
+const growSha = ({ base = 1, step = 1, max = 3 } = {}) =>
+	raw(`{
+				trigger: { source: ["damageBegin3", "damageEnd"] },
+				forced: true,
+				filter(event, player) {
+					if (!event.card || get.name(event.card) !== "sha") return false;
+					if (event.name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < ${max};
+					return true;
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "damageEnd") {
+						player.addMark("gu_grow", ${step}, false);
+						return;
+					}
+					event.num += ${base} + player.countMark("gu_grow");
+				},
+			}`);
+
+/** 手牌当【杀】，造成伤害后摸一张（花豕：比天牛久，能续） */
+const shaConvert = ({ limit = 1 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: ${limit},
+				filter(event, player) {
+					if (event.name === "damageEnd") {
+						return !!event.card && get.name(event.card) === "sha" && event.num > 0;
+					}
+					return player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					if (event.name === "damageEnd") {
+						player.draw();
+						return;
+					}
+					await player.chooseToUse({
+						prompt: "将一张手牌当【杀】使用",
+						filterCard() {
+							return true;
+						},
+						selectCard: 1,
+						viewAs: { name: "sha" },
+						filterTarget(card, player, target) {
+							return player !== target;
+						},
+					}).forResult();
+				},
+				trigger: { source: "damageEnd" },
+				forced: true,
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 【杀】无距离限制；对装备区有牌的角色伤害 +value（骨枪：射程远、够穿透） */
+const rangePierce = ({ range = 9, value = 1 } = {}) =>
+	raw(`{
+				mod: {
+					attackRange(player, num) {
+						return num + ${range};
+					},
+				},
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event) {
+					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
+				},
+				content(event) {
+					event.num += ${value};
+				},
+			}`);
+
+/** 【杀】造成伤害后，若目标手牌多于你，弃其一张（骨竹：挑拨） */
+const pickOnHit = () =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player) {
+					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "h", true);
+				},
+			}`);
+
+/** 造成伤害后给目标叠「毒」；其回合结束时若「毒」达 need，失去 value 点体力并清空（寡妇蛛） */
+const poisonStack = ({ need = 2, value = 1 } = {}) =>
+	raw(`{
+				trigger: { source: "damageEnd", global: "phaseEnd" },
+				forced: true,
+				filter(event) {
+					if (event.name === "damageEnd") return event.num > 0;
+					return !!event.player && event.player.hasMark("gu_poison") && event.player.countMark("gu_poison") >= ${need};
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "damageEnd") {
+						trigger.player.addMark("gu_poison", 1, false);
+						return;
+					}
+					const target = trigger.player;
+					target.setMark("gu_poison", 0, false);
+					target.loseHp(${value});
+				},
+			}`);
+
+/** 造成伤害后，令受伤角色弃一张牌（红针蝎：蝎毒麻痹） */
+const stingDiscard = () =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event) {
+					return event.num > 0 && event.player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "he", true);
+				},
+			}`);
+
+/** 受伤后可弃一张牌判定，红色则回复 1 点（草人：自愈很轻） */
+const judgeRecoverPay = () =>
+	raw(`{
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.num > 0 && player.countCards("h") > 0 && player.isDamaged();
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "草人：弃一张手牌，展开判定，红色则回复1点体力", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player.judge((card) => (get.color(card) === "red" ? 1 : -1)).forResult();
+					if (result.judge > 0) player.recover();
+				},
+			}`);
+
+/** 出牌阶段限一次，看一名角色手牌并弃其一张黑色牌（净水：净化异种气息） */
+const purgeCard = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("净水：观看一名角色的手牌，并弃置其一张黑色牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					await player.viewHandcards(target);
+					if (target.countCards("h", { color: "black" }) > 0) {
+						await player.discardPlayerCard(target, { color: "black" }, "h", true);
+					}
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			}`);
+
+/** 出牌阶段限一次，弃一张手牌令一名已受伤角色回复 1 点（饭袋：存粮救人） */
+const healOther = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current.isDamaged());
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "饭袋：弃一张手牌，令一名已受伤角色回复1点体力", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("令一名已受伤角色回复1点体力", (card, player, target) => {
+							return target.isDamaged();
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) result.targets[0].recover();
+				},
+				ai: { order: 1, result: { player: 1 } },
+			}`);
+
+/** 出牌阶段限一次，交给一名其他角色一张手牌，然后摸一张（纸鹤：传信要有回信） */
+const sendDraw = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", "纸鹤：将一张手牌交给一名其他角色，然后你摸一张牌", 1).forResult();
+					if (!card.bool) return;
+					const result = await player
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].gain(card.cards, player);
+					player.draw();
+				},
+				ai: { order: 1, result: { player: 1 } },
+			}`);
+
+/** 出牌阶段限一次，看一名其他角色手牌；代价是本回合不能使用【杀】（留影：记录要专注） */
+const viewNoSha = ({ key = "gu_view" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					if (event.name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
+					return !player.hasMark(${JSON.stringify(key)}) && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					if (event.name === "phaseEnd") {
+						player.setMark(${JSON.stringify(key)}, 0, false);
+						return;
+					}
+					const result = await player
+						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.viewHandcards(result.targets[0]);
+					player.addMark(${JSON.stringify(key)}, 1, false);
+				},
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "sha" && player.countMark(${JSON.stringify(key)}) > 0) return false;
+					},
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			}`);
+
+/** 出牌阶段限一次，弃一张手牌令一名角色弃一张牌（闪光：白光刺目，双双手忙脚乱） */
+const blindDiscard = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player && current.countCards("he") > 0);
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "闪光：弃一张手牌，令一名角色弃置一张牌", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("令一名角色弃置一张牌", (card, player, target) => {
+							return target !== player && target.countCards("he") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].chooseToDiscard("he", true);
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			}`);
+
+/** 其他角色到你距离 +value；你使用【杀】后本回合失效（隐石：一动手就暴露） */
+const hideDistance = ({ value = 1, key = "gu_hide" } = {}) =>
+	raw(`{
+				mod: {
+					globalTo(from, to, distance) {
+						if (to.countMark(${JSON.stringify(key)}) > 0) return distance;
+						return distance + ${value};
+					},
+				},
+				trigger: { player: ["useCard", "phaseEnd"] },
+				forced: true,
+				filter(event, player) {
+					if (event.name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
+					return get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (trigger.name === "phaseEnd") {
+						player.setMark(${JSON.stringify(key)}, 0, false);
+						return;
+					}
+					player.setMark(${JSON.stringify(key)}, 1, false);
+				},
+			}`);
+
+/** 受伤后伤害来源弃一张牌（影殇：承受十分之一） */
+const reflectDiscard = () =>
+	raw(`{
+				trigger: { player: "damageEnd" },
+				forced: true,
+				filter(event, player) {
+					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.source, "he", true);
+				},
+			}`);
+
+/** 限定技：上限 +up 并回复 up；之后每回合结束弃一张牌，无牌则失去 1 点体力（石窍：榨干底蕴） */
+const desperateHp = ({ up = 2, __name } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player) {
+					if (event.name === "phaseEnd") return player.hasMark("gu_desperate");
+					return true;
+				},
+				content(event, trigger, player) {
+					if (event.name === "phaseEnd") {
+						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
+						else player.loseHp(1);
+						return;
+					}
+					player.awakenSkill(${JSON.stringify(__name)});
+					player.addMark("gu_desperate", 1, false);
+					player.gainMaxHp(${up});
+					player.recover(${up});
+				},
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				ai: { order: 5, result: { player: 2 } },
+			}`);
+
+/** 限定技：上限 +up 并回复 up；之后手牌上限 -handicap（十年寿：以寿命换身板） */
+const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player) {
+					return true;
+				},
+				content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
+					player.gainMaxHp(${up});
+					player.recover(${up});
+					player.addMark("gu_life", 1, false);
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.countMark("gu_life") > 0 ? ${handicap} : 0);
+					},
+				},
+				ai: { order: 5, result: { player: 2 } },
+			}`);
+
+/** 限定技：上限 +up 并回复 up；之后不能使用【桃】（青铜舍利：断了后路） */
+const relicHp = ({ up = 1, __name } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "metal",
+				filter(event, player) {
+					return true;
+				},
+				content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
+					player.gainMaxHp(${up});
+					player.recover(${up});
+					player.addMark("gu_relic", 1, false);
+				},
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
+					},
+				},
+				ai: { order: 5, result: { player: 2 } },
+			}`);
+
+/** 限定技：濒死时弃光手牌，回复至 to 点；之后手牌上限 -handicap（游僵：僵尸僵硬） */
+const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
+	raw(`{
+				trigger: { player: "dying" },
+				forced: true,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "metal",
+				filter(event, player) {
+					return true;
+				},
+				async content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
+					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
+					player.recover(${to} - player.hp);
+					player.addMark("gu_zombie", 1, false);
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.countMark("gu_zombie") > 0 ? ${handicap} : 0);
+					},
+				},
+			}`);
+
 export const templates = {
+	armorForbid,
+	armorOnce,
+	armorHandicap,
+	armorPay,
+	armorThick,
+	armorTrade,
+	burstSha,
+	shaOnce,
+	paySha,
+	growSha,
+	shaConvert,
+	rangePierce,
+	pickOnHit,
+	poisonStack,
+	stingDiscard,
+	judgeRecoverPay,
+	purgeCard,
+	healOther,
+	sendDraw,
+	viewNoSha,
+	blindDiscard,
+	hideDistance,
+	reflectDiscard,
+	desperateHp,
+	lifeHp,
+	relicHp,
+	zombieV2,
 	reduceDamage,
 	attackRangeMod,
 	maxHandcardMod,

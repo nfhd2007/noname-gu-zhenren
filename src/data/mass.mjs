@@ -1,6 +1,11 @@
 // 量产层：一转蛊（模板 + 参数）。
 // 每条：{ id, rank, family, tier:"mass", desc, art:{kind:"family", file, palette}, skills:[{name, kind:"template", template, params, info}] }
 // 立绘走家族共用底图：art.file 是 art/ 下的透明底主体图，palette 用来在合成时调色。
+//
+// 批 2 重制原则：
+// 1. 一转是 1 血，任何「受到伤害-1」都等于免疫，所以护身类一律带破绽（不能闪 / 每回合一次 / 付牌 / 怕属性）。
+// 2. 原著写明「只能维持几个呼吸 / 用一次就消逝」的蛊，改成限次或一次性爆发，不再做永久被动。
+// 3. 后勤类不加战力，各自给一个专属机制，弱是设定。
 
 const JIA = { kind: "family", file: "甲.png", palette: "#b08d57" };
 const LI = { kind: "family", file: "力.png", palette: "#c05a3a" };
@@ -15,7 +20,7 @@ const SHOU = { kind: "family", file: "兽.png", palette: "#a8762f" };
 const DAN = { kind: "family", file: "丹.png", palette: "#e0a83c" };
 
 export const entries = [
-	// ===== 防御 =====
+	// ===== 护身：能扛，但都有破绽 =====
 	{
 		id: "铜皮蛊",
 		rank: 1,
@@ -27,9 +32,9 @@ export const entries = [
 			{
 				name: "铜皮",
 				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1。",
+				template: "armorForbid",
+				params: { value: 1, nature: "normal", forbid: "shan" },
+				info: "锁定技，你受到的非属性伤害-1；你不能使用或打出【闪】。",
 			},
 		],
 	},
@@ -44,9 +49,9 @@ export const entries = [
 			{
 				name: "铁皮",
 				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "any" },
-				info: "锁定技，你受到的伤害-1（最低为0）。",
+				template: "armorOnce",
+				params: { value: 1 },
+				info: "锁定技，你每回合受到的第一点伤害-1。",
 			},
 		],
 	},
@@ -61,9 +66,9 @@ export const entries = [
 			{
 				name: "青丝",
 				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1。",
+				template: "armorHandicap",
+				params: { value: 1, nature: "normal", handicap: 1 },
+				info: "锁定技，你受到的非属性伤害-1；你的手牌上限-1。",
 			},
 		],
 	},
@@ -78,9 +83,9 @@ export const entries = [
 			{
 				name: "兽皮",
 				kind: "template",
-				template: "guardOthers",
+				template: "armorPay",
 				params: { value: 1 },
-				info: "锁定技，其他角色计算与你的距离+1。",
+				info: "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
 			},
 		],
 	},
@@ -95,14 +100,48 @@ export const entries = [
 			{
 				name: "蜥屋",
 				kind: "template",
-				template: "guardOthers",
-				params: { value: 2 },
-				info: "锁定技，其他角色计算与你的距离+2。",
+				template: "distanceMod",
+				params: { fromOthers: 2, toOthers: 2 },
+				info: "锁定技，其他角色计算与你的距离+2，你计算与其他角色的距离+2。",
+			},
+		],
+	},
+	{
+		id: "铁骨蛊",
+		rank: 1,
+		family: "骨",
+		tier: "mass",
+		desc: "催动后全身骨骼转成铁骨，硬抗刀兵",
+		art: GU,
+		skills: [
+			{
+				name: "铁骨",
+				kind: "template",
+				template: "armorThick",
+				params: { value: 1, bonus: 1 },
+				info: "锁定技，你受到的伤害-1；若你的手牌数大于体力值，改为-2。",
+			},
+		],
+	},
+	{
+		id: "清热蛊",
+		rank: 1,
+		family: "毒",
+		tier: "mass",
+		desc: "治疗类蛊虫，专去火毒之症",
+		art: DU,
+		skills: [
+			{
+				name: "清热",
+				kind: "template",
+				template: "armorTrade",
+				params: { value: 1, penalty: 1 },
+				info: "锁定技，你受到的属性伤害-1，受到的非属性伤害+1。",
 			},
 		],
 	},
 
-	// ===== 力量 =====
+	// ===== 攻杀：消耗型，开一次就没了 =====
 	{
 		id: "蛮力天牛蛊",
 		rank: 1,
@@ -114,9 +153,9 @@ export const entries = [
 			{
 				name: "蛮力",
 				kind: "template",
-				template: "damageBonus",
-				params: { value: 1 },
-				info: "锁定技，你使用【杀】造成的伤害+1。",
+				template: "burstSha",
+				params: { value: 2 },
+				info: "锁定技，你的出牌阶段开始时，你获得「蛮力」；你本回合使用的第一张【杀】伤害+2，然后失去「蛮力」。",
 			},
 		],
 	},
@@ -131,9 +170,9 @@ export const entries = [
 			{
 				name: "熊力",
 				kind: "template",
-				template: "damageBonus",
-				params: { value: 1 },
-				info: "锁定技，你使用【杀】造成的伤害+1。",
+				template: "shaOnce",
+				params: { value: 1, limit: 1 },
+				info: "锁定技，你的【杀】伤害+1；你每回合只能使用一张【杀】。",
 			},
 		],
 	},
@@ -148,9 +187,9 @@ export const entries = [
 			{
 				name: "熊本力",
 				kind: "template",
-				template: "damageBonus",
+				template: "paySha",
 				params: { value: 2 },
-				info: "锁定技，你使用【杀】造成的伤害+2。",
+				info: "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
 			},
 		],
 	},
@@ -165,9 +204,9 @@ export const entries = [
 			{
 				name: "猪力",
 				kind: "template",
-				template: "extraSha",
+				template: "shaConvert",
 				params: { limit: 1 },
-				info: "出牌阶段限一次，你可以将一张手牌当作【杀】使用。",
+				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用；你使用的【杀】造成伤害后，你摸一张牌。",
 			},
 		],
 	},
@@ -182,84 +221,82 @@ export const entries = [
 			{
 				name: "鳄力",
 				kind: "template",
-				template: "damageBonus",
-				params: { value: 1 },
-				info: "锁定技，你使用【杀】造成的伤害+1。",
+				template: "growSha",
+				params: { base: 1, step: 1, max: 3 },
+				info: "锁定技，你的【杀】伤害+1；你每以【杀】造成一次伤害，此加成+1（最多+3）。",
+			},
+		],
+	},
+	{
+		id: "骨枪蛊",
+		rank: 1,
+		family: "骨",
+		tier: "mass",
+		desc: "催动后凝结一支森白骨枪，射程远胜寻常蛊虫",
+		art: GU,
+		skills: [
+			{
+				name: "骨枪",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 9, value: 1 },
+				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+			},
+		],
+	},
+	{
+		id: "骨竹蛊",
+		rank: 1,
+		family: "骨",
+		tier: "mass",
+		desc: "形如一截骨头制成的竹竿，与二转鬼火蛊搭配可修复战骨车轮",
+		art: GU,
+		skills: [
+			{
+				name: "骨竹",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
+			},
+		],
+	},
+	{
+		id: "寡妇蛛",
+		rank: 1,
+		family: "毒",
+		tier: "mass",
+		desc: "炼成二转第一毒「爱生离」的三种主蛊之一，毒性阴狠",
+		art: DU,
+		skills: [
+			{
+				name: "蛛毒",
+				kind: "template",
+				template: "poisonStack",
+				params: { need: 2, value: 1 },
+				info: "锁定技，你造成伤害后，令受伤角色获得一个「毒」标记；其回合结束时若「毒」达到2个，其失去1点体力并移去所有「毒」。",
+			},
+		],
+	},
+	{
+		id: "红针蝎",
+		rank: 1,
+		family: "毒",
+		tier: "mass",
+		desc: "尾针赤红，同样是「爱生离」的主蛊之一",
+		art: DU,
+		skills: [
+			{
+				name: "蝎毒",
+				kind: "template",
+				template: "stingDiscard",
+				params: {},
+				info: "锁定技，你造成伤害后，你弃置受伤角色一张牌。",
 			},
 		],
 	},
 
-	// ===== 酒食 =====
-	{
-		id: "酒囊花蛊",
-		rank: 1,
-		family: "酒食",
-		tier: "mass",
-		desc: "草类天然蛊虫，灌注真元即可生长，花心会分泌花蜜酒",
-		art: SHI,
-		skills: [
-			{
-				name: "花蜜",
-				kind: "template",
-				template: "drawPhaseUse",
-				params: { count: 1 },
-				info: "出牌阶段限一次，你可以摸一张牌。",
-			},
-		],
-	},
-	{
-		id: "饭袋草蛊",
-		rank: 1,
-		family: "酒食",
-		tier: "mass",
-		desc: "草袋中会长出香喷喷的米饭，养活一支商队不成问题",
-		art: SHI,
-		skills: [
-			{
-				name: "饭袋",
-				kind: "template",
-				template: "giveCard",
-				params: { count: 1 },
-				info: "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
-			},
-		],
-	},
-	{
-		id: "大肚蛙",
-		rank: 1,
-		family: "酒食",
-		tier: "mass",
-		desc: "肚子里另有宽敞空间，能存下大量杂物，缺点是每次吐东西都要叫一声",
-		art: SHI,
-		skills: [
-			{
-				name: "蛙腹",
-				kind: "template",
-				template: "storeHandcard",
-				params: { limit: 2 },
-				info: "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
-			},
-		],
-	},
-	{
-		id: "黄骆天牛蛊",
-		rank: 1,
-		family: "酒食",
-		tier: "mass",
-		desc: "赐予蛊师耐力，体力消耗速度大大降低，可维持一刻钟",
-		art: SHI,
-		skills: [
-			{
-				name: "耐久",
-				kind: "template",
-				template: "drawIfShort",
-				params: { count: 1 },
-				info: "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
-			},
-		],
-	},
-
-	// ===== 草木 =====
+	// ===== 续航 =====
 	{
 		id: "生息草",
 		rank: 1,
@@ -305,9 +342,96 @@ export const entries = [
 			{
 				name: "草人",
 				kind: "template",
-				template: "recoverOnRedJudge",
+				template: "judgeRecoverPay",
 				params: {},
-				info: "锁定技，你受到伤害后，进行一次判定，若结果为红色，你回复1点体力。",
+				info: "你受到伤害后，可弃置一张手牌，进行一次判定，若结果为红色，你回复1点体力。",
+			},
+		],
+	},
+	{
+		id: "净水蛊",
+		rank: 1,
+		family: "水",
+		tier: "mass",
+		desc: "能洗练蛊师的窍壁，把空窍元海里的异种气息化去",
+		art: SHUI,
+		skills: [
+			{
+				name: "净水",
+				kind: "template",
+				template: "purgeCard",
+				params: {},
+				info: "出牌阶段限一次，你可以观看一名其他角色的手牌，并弃置其中一张黑色牌。",
+			},
+		],
+	},
+
+	// ===== 后勤：不加战力，各有专属机制 =====
+	{
+		id: "酒囊花蛊",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "草类天然蛊虫，灌注真元即可生长，花心会分泌花蜜酒",
+		art: SHI,
+		skills: [
+			{
+				name: "花蜜",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 1 },
+				info: "出牌阶段限一次，你可以摸一张牌。",
+			},
+		],
+	},
+	{
+		id: "饭袋草蛊",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "草袋中会长出香喷喷的米饭，养活一支商队不成问题",
+		art: SHI,
+		skills: [
+			{
+				name: "饭袋",
+				kind: "template",
+				template: "healOther",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。",
+			},
+		],
+	},
+	{
+		id: "大肚蛙",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "肚子里另有宽敞空间，能存下大量杂物，缺点是每次吐东西都要叫一声",
+		art: SHI,
+		skills: [
+			{
+				name: "蛙腹",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 2 },
+				info: "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+			},
+		],
+	},
+	{
+		id: "黄骆天牛蛊",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "赐予蛊师耐力，体力消耗速度大大降低，可维持一刻钟",
+		art: SHI,
+		skills: [
+			{
+				name: "耐久",
+				kind: "template",
+				template: "drawIfShort",
+				params: { count: 1 },
+				info: "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
 			},
 		],
 	},
@@ -328,114 +452,6 @@ export const entries = [
 			},
 		],
 	},
-
-	// ===== 毒 =====
-	{
-		id: "寡妇蛛",
-		rank: 1,
-		family: "毒",
-		tier: "mass",
-		desc: "炼成二转第一毒「爱生离」的三种主蛊之一，毒性阴狠",
-		art: DU,
-		skills: [
-			{
-				name: "蛛毒",
-				kind: "template",
-				template: "poisonStrike",
-				params: { value: 1 },
-				info: "锁定技，你造成伤害后，令受伤角色失去1点体力。",
-			},
-		],
-	},
-	{
-		id: "红针蝎",
-		rank: 1,
-		family: "毒",
-		tier: "mass",
-		desc: "尾针赤红，同样是「爱生离」的主蛊之一",
-		art: DU,
-		skills: [
-			{
-				name: "蝎毒",
-				kind: "template",
-				template: "poisonStrike",
-				params: { value: 1 },
-				info: "锁定技，你造成伤害后，令受伤角色失去1点体力。",
-			},
-		],
-	},
-	{
-		id: "清热蛊",
-		rank: 1,
-		family: "毒",
-		tier: "mass",
-		desc: "治疗类蛊虫，专去火毒之症",
-		art: DU,
-		skills: [
-			{
-				name: "清热",
-				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "attr" },
-				info: "锁定技，你受到属性伤害时，此伤害-1。",
-			},
-		],
-	},
-
-	// ===== 骨 =====
-	{
-		id: "骨枪蛊",
-		rank: 1,
-		family: "骨",
-		tier: "mass",
-		desc: "催动后凝结一支森白骨枪，射程远胜寻常蛊虫",
-		art: GU,
-		skills: [
-			{
-				name: "骨枪",
-				kind: "template",
-				template: "attackRangeMod",
-				params: { value: 2 },
-				info: "锁定技，你使用【杀】的攻击范围+2。",
-			},
-		],
-	},
-	{
-		id: "骨竹蛊",
-		rank: 1,
-		family: "骨",
-		tier: "mass",
-		desc: "形如一截骨头制成的竹竿，与二转鬼火蛊搭配可修复战骨车轮",
-		art: GU,
-		skills: [
-			{
-				name: "骨竹",
-				kind: "template",
-				template: "attackRangeMod",
-				params: { value: 1 },
-				info: "锁定技，你使用【杀】的攻击范围+1。",
-			},
-		],
-	},
-	{
-		id: "铁骨蛊",
-		rank: 1,
-		family: "骨",
-		tier: "mass",
-		desc: "催动后全身骨骼转成铁骨，硬抗刀兵",
-		art: GU,
-		skills: [
-			{
-				name: "铁骨",
-				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "any" },
-				info: "锁定技，你受到的伤害-1（最低为0）。",
-			},
-		],
-	},
-
-	// ===== 虫 =====
 	{
 		id: "龙丸蛐蛐蛊",
 		rank: 1,
@@ -464,9 +480,9 @@ export const entries = [
 			{
 				name: "纸鹤",
 				kind: "template",
-				template: "giveCard",
-				params: { count: 1 },
-				info: "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
+				template: "sendDraw",
+				params: {},
+				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色（无距离限制），然后摸一张牌。",
 			},
 		],
 	},
@@ -481,9 +497,9 @@ export const entries = [
 			{
 				name: "留影",
 				kind: "template",
-				template: "viewHandcard",
+				template: "viewNoSha",
 				params: {},
-				info: "出牌阶段限一次，你可以观看一名其他角色的手牌。",
+				info: "出牌阶段限一次，你可以观看一名其他角色的手牌，若如此做，本回合你不能使用【杀】。",
 			},
 		],
 	},
@@ -498,14 +514,12 @@ export const entries = [
 			{
 				name: "闪光",
 				kind: "template",
-				template: "peekTop",
-				params: { count: 1 },
-				info: "准备阶段，你可以观看牌堆顶的一张牌并选择是否将其置于牌堆底。",
+				template: "blindDiscard",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色弃置一张牌。",
 			},
 		],
 	},
-
-	// ===== 水 =====
 	{
 		id: "溪流蛊",
 		rank: 1,
@@ -524,25 +538,6 @@ export const entries = [
 		],
 	},
 	{
-		id: "净水蛊",
-		rank: 1,
-		family: "水",
-		tier: "mass",
-		desc: "能洗练蛊师的窍壁，把空窍元海里的异种气息化去",
-		art: SHUI,
-		skills: [
-			{
-				name: "净水",
-				kind: "template",
-				template: "cleanse",
-				params: {},
-				info: "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
-			},
-		],
-	},
-
-	// ===== 影 =====
-	{
 		id: "隐石蛊",
 		rank: 1,
 		family: "影",
@@ -553,9 +548,9 @@ export const entries = [
 			{
 				name: "隐石",
 				kind: "template",
-				template: "distanceMod",
-				params: { fromOthers: 1 },
-				info: "锁定技，其他角色计算与你的距离+1。",
+				template: "hideDistance",
+				params: { value: 1 },
+				info: "锁定技，其他角色计算与你的距离+1；你使用【杀】后，本回合此技能失效。",
 			},
 		],
 	},
@@ -570,14 +565,14 @@ export const entries = [
 			{
 				name: "影殇",
 				kind: "template",
-				template: "reflectDamage",
-				params: { value: 1 },
-				info: "锁定技，你受到伤害后，伤害来源失去1点体力。",
+				template: "reflectDiscard",
+				params: {},
+				info: "锁定技，你受到伤害后，伤害来源弃置一张牌。",
 			},
 		],
 	},
 
-	// ===== 丹（舍利 / 寿元 / 窍） =====
+	// ===== 禁忌：强，但代价写在明面上 =====
 	{
 		id: "青铜舍利蛊",
 		rank: 1,
@@ -589,9 +584,9 @@ export const entries = [
 			{
 				name: "舍利",
 				kind: "template",
-				template: "gainMaxHp",
-				params: { value: 1 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+1，然后回复1点体力。",
+				template: "relicHp",
+				params: { up: 1 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；之后你不能再使用【桃】。",
 			},
 		],
 	},
@@ -606,9 +601,9 @@ export const entries = [
 			{
 				name: "寿元",
 				kind: "template",
-				template: "gainMaxHp",
-				params: { value: 1 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+1，然后回复1点体力。",
+				template: "lifeHp",
+				params: { up: 2, handicap: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你的手牌上限-2。",
 			},
 		],
 	},
@@ -623,9 +618,9 @@ export const entries = [
 			{
 				name: "石窍",
 				kind: "template",
-				template: "gainMaxHp",
-				params: { value: 2 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+2，然后回复1点体力。",
+				template: "desperateHp",
+				params: { up: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
 			},
 		],
 	},
@@ -640,9 +635,9 @@ export const entries = [
 			{
 				name: "游僵",
 				kind: "template",
-				template: "zombieSave",
-				params: {},
-				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
+				template: "zombieV2",
+				params: { to: 2, handicap: 1 },
+				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至2点；之后你的手牌上限-1。",
 			},
 		],
 	},
