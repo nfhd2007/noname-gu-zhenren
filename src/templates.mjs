@@ -893,10 +893,139 @@ const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 				},
 			}`);
 
+/** 出牌阶段限一次，弃一张手牌，令一名角色获得一个「毒」（爱生离） */
+const poisonGive = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "弃置一张手牌，令一名角色获得一个「毒」", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("令一名角色获得一个「毒」标记", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						result.targets[0].addMark("gu_poison", 1, false);
+					}
+				},
+				ai: { order: 4, result: { player: 1 } },
+			}`);
+
+/** 准备阶段，观看一名其他角色的一张随机手牌（蛇信） */
+const randView = () =>
+	raw(`{
+				trigger: { player: "phaseZhunbeiBegin" },
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("观看一名其他角色的一张随机手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					const cards = target.getCards("h");
+					if (!cards.length) return;
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.showCards(card, "吐信");
+				},
+			}`);
+
+/** 回合结束获得一个「叶」，上限 limit（九叶生机草） */
+const leafToken = ({ limit = 3 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.countMark("gu_leaf") < ${limit};
+				},
+				content(event, trigger, player) {
+					player.addMark("gu_leaf", 1, false);
+				},
+			}`);
+
+/** 出牌阶段限一次，移去一个「叶」，令一名角色回复 1 点体力（九叶生机草） */
+const leafHeal = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countMark("gu_leaf") > 0 && game.hasPlayer((current) => current.hp < current.maxHp)
+					);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("移去一个「叶」，令一名角色回复1点体力", (card, player, target) => {
+							return target.hp < target.maxHp;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					player.removeMark("gu_leaf", 1, false);
+					result.targets[0].recover(1);
+				},
+				ai: { order: 4, result: { player: 2 } },
+			}`);
+
+/** 出牌阶段限一次，弃一张手牌，获得一名其他角色一张随机手牌（强取） */
+const stealCard = () =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countCards("h") > 0 &&
+						game.hasPlayer((current) => current !== player && current.countCards("h") > 0)
+					);
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "弃置一张手牌，夺取一名角色的一张手牌", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("夺取一名其他角色的一张随机手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					const cards = target.getCards("h");
+					if (!cards.length) return;
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.gain(card, target, "give");
+				},
+				ai: { order: 3, result: { player: 2 } },
+			}`);
+
+/** 造成伤害后回复 1 点体力，每回合限一次（游僵·吸血） */
+const lifesteal = () =>
+	raw(`{
+				trigger: { source: "damageEnd", player: "phaseBegin" },
+				forced: true,
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
+				},
+				content(event, trigger, player) {
+					if (event.name === "phaseBegin") {
+						player.setMark("gu_stealhp", 0, false);
+						return;
+					}
+					player.addMark("gu_stealhp", 1, false);
+					player.recover(1);
+				},
+			}`);
+
 /** 拿一块，丢一块：加杀伤或加手牌上限，代价是某类牌彻底不能用（白豕 / 粉豕 / 狼吞） */
 const plusBan = ({ sha = 0, maxHandcard = 0, ban = "" } = {}) => {
 	const mods = [];
-	if (maxHandcard > 0)
+	if (maxHandcard)
 		mods.push(`maxHandcard(player, num) {
 						return num + ${maxHandcard};
 					}`);
@@ -1014,6 +1143,12 @@ export const templates = {
 	plusBan,
 	summonSha,
 	emptyDraw,
+	poisonGive,
+	randView,
+	leafToken,
+	leafHeal,
+	stealCard,
+	lifesteal,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */

@@ -6,6 +6,7 @@ import { serialize } from "./serialize.mjs";
 import { expand } from "./templates.mjs";
 import { entries as coreEntries, meta } from "./data/core.mjs";
 import { entries as massEntries } from "./data/mass.mjs";
+import { entries as rank2Entries } from "./data/rank2.mjs";
 import { entries as codexEntries } from "./data/codex.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -20,7 +21,7 @@ function assert(cond, msg) {
 	if (!cond) errors.push(msg);
 }
 
-const all = [...coreEntries, ...massEntries];
+const all = [...coreEntries, ...massEntries, ...rank2Entries];
 
 // ---------- 校验 ----------
 const seenId = new Set();

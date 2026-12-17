@@ -1,0 +1,515 @@
+// 二转层：2 血 2 技能。
+// 构成 = 原著二转 23 只 − core.mjs 里手写的 3 只（月痕、月旋、地藏花）= 20 只。
+// 其中 6 只是从一转迁回来的（石窍/清热/纸鹤/游僵/影殇/大肚蛙），原先各 1 技能，
+// 按二转"2 血 2 技能"的硬规则各补了 1 个技能。
+//
+// 二转口径（沿用批 2 的四条）：
+// 1. 护身必须有破绽（二转减伤可以做到"所有伤害-1"，但一定配禁杀/禁闪/禁桃/付牌）。
+// 2. 攻杀走高数值爆发，二转的力量蛊直接做到杀 +2。
+// 3. 后勤/治疗不加战力，只加资源循环。
+// 4. 禁忌把代价写在明面。
+
+const JIA = { kind: "family", file: "甲.png", palette: "#b08d57" };
+const LI = { kind: "family", file: "力.png", palette: "#c05a3a" };
+const SHI = { kind: "family", file: "酒食.png", palette: "#d9b45c" };
+const CAO = { kind: "family", file: "草.png", palette: "#6fae5a" };
+const DU = { kind: "family", file: "毒.png", palette: "#8f5bbf" };
+const GU = { kind: "family", file: "骨.png", palette: "#cfd6dd" };
+const CHONG = { kind: "family", file: "虫.png", palette: "#7fa8c9" };
+const SHUI = { kind: "family", file: "水.png", palette: "#4fa3c7" };
+const YING = { kind: "family", file: "影.png", palette: "#5a5f8a" };
+const DAN = { kind: "family", file: "丹.png", palette: "#e0a83c" };
+
+export const entries = [
+	// ===== 攻杀系 =====
+	{
+		id: "黑鬃蛊",
+		rank: 2,
+		family: "力",
+		tier: "rank2",
+		desc: "黑豕蛊的进阶，催动后一身黑鬃倒竖，力大无穷",
+		art: LI,
+		skills: [
+			{
+				name: "黑鬃",
+				kind: "template",
+				template: "plusBan",
+				params: { sha: 2, ban: "shan" },
+				info: "锁定技，你的【杀】伤害+2；你不能使用或打出【闪】。",
+			},
+			{
+				name: "鬃撞",
+				kind: "template",
+				template: "paySha",
+				params: { value: 2 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
+			},
+		],
+	},
+	{
+		id: "月芒蛊",
+		rank: 2,
+		family: "虫",
+		tier: "rank2",
+		desc: "月光蛊的二转进阶，芒刺如针，远远便能洞穿护甲",
+		art: CHONG,
+		skills: [
+			{
+				name: "芒刺",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 9, value: 1 },
+				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+			},
+			{
+				name: "月华",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2, cost: 1 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
+			},
+		],
+	},
+	{
+		id: "螺旋骨枪蛊",
+		rank: 2,
+		family: "骨",
+		tier: "rank2",
+		desc: "骨枪蛊的进阶，枪尖旋转成螺旋，专破甲胄",
+		art: GU,
+		skills: [
+			{
+				name: "旋枪",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 9, value: 2 },
+				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+2。",
+			},
+			{
+				name: "穿骨",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
+			},
+		],
+	},
+
+	// ===== 护身系 =====
+	{
+		id: "白玉蛊",
+		rank: 2,
+		family: "甲",
+		tier: "rank2",
+		desc: "由黑豕蛊与白豕蛊合炼而成，攻守兼备，是二转防御蛊里的名品",
+		art: JIA,
+		skills: [
+			{
+				name: "玉身",
+				kind: "template",
+				template: "armorForbid",
+				params: { value: 1, nature: "normal", forbid: "tao" },
+				info: "锁定技，你受到的非属性伤害-1；你不能使用【桃】。",
+			},
+			{
+				name: "玉力",
+				kind: "template",
+				template: "plusBan",
+				params: { sha: 1, maxHandcard: -1 },
+				info: "锁定技，你的【杀】伤害+1；你的手牌上限-1。",
+			},
+		],
+	},
+	{
+		id: "月霓裳",
+		rank: 2,
+		family: "影",
+		tier: "rank2",
+		desc: "化月光为衣，轻盈却坚韧，是月光蛊一脉少见的纯防御路线",
+		art: YING,
+		skills: [
+			{
+				name: "月衣",
+				kind: "template",
+				template: "armorForbid",
+				params: { value: 1, nature: "normal", forbid: "sha" },
+				info: "锁定技，你受到的非属性伤害-1；你不能使用【杀】。",
+			},
+			{
+				name: "霓裳",
+				kind: "template",
+				template: "armorPay",
+				params: { value: 1 },
+				info: "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
+			},
+		],
+	},
+	{
+		id: "水罩蛊",
+		rank: 2,
+		family: "水",
+		tier: "rank2",
+		desc: "催动后周身裹一层水幕，任何伤害都被水卸去一分，代价是水中难出杀招",
+		art: SHUI,
+		skills: [
+			{
+				name: "水幕",
+				kind: "template",
+				template: "armorForbid",
+				params: { value: 1, nature: "any", forbid: "sha" },
+				info: "锁定技，你受到的任何伤害-1；你不能使用【杀】。",
+			},
+			{
+				name: "回流",
+				kind: "template",
+				template: "judgeRecoverPay",
+				params: {},
+				info: "你受到伤害后，可弃置一张手牌，进行一次判定，若结果为红色，你回复1点体力。",
+			},
+		],
+	},
+	{
+		id: "隐鳞蛊",
+		rank: 2,
+		family: "影",
+		tier: "rank2",
+		desc: "把鳞片藏进皮肉里，身形一隐，远距离的杀招便落不到身上",
+		art: YING,
+		skills: [
+			{
+				name: "藏鳞",
+				kind: "template",
+				template: "hideDistance",
+				params: { value: 1 },
+				info: "锁定技，其他角色计算与你的距离+1；你使用【杀】后，本回合此技能失效。",
+			},
+			{
+				name: "鳞甲",
+				kind: "template",
+				template: "armorPay",
+				params: { value: 1 },
+				info: "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
+			},
+		],
+	},
+
+	// ===== 毒系 =====
+	{
+		id: "爱生离",
+		rank: 2,
+		family: "毒",
+		tier: "rank2",
+		desc: "二转第一毒。中此毒者，愈是爱惜身边之人，毒性发作愈烈，故称爱生离",
+		art: DU,
+		skills: [
+			{
+				name: "情毒",
+				kind: "template",
+				template: "poisonStack",
+				params: { need: 3, value: 2 },
+				info: "锁定技，你造成伤害后，令受伤角色获得一个「毒」标记；其回合结束时若「毒」达到3个，其失去2点体力并移去所有「毒」。",
+			},
+			{
+				name: "施毒",
+				kind: "template",
+				template: "poisonGive",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张黑色牌，令一名角色获得一个「毒」标记。",
+			},
+		],
+	},
+	{
+		id: "清热蛊",
+		rank: 2,
+		family: "毒",
+		tier: "rank2",
+		desc: "治疗类蛊虫，专去火毒之症，与爱生离一脉相克",
+		art: DU,
+		skills: [
+			{
+				name: "清热",
+				kind: "template",
+				template: "armorTrade",
+				params: { value: 1, penalty: 1 },
+				info: "锁定技，你受到的属性伤害-1，受到的非属性伤害+1。",
+			},
+			{
+				name: "解毒",
+				kind: "template",
+				template: "healOther",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤的角色回复1点体力。",
+			},
+		],
+	},
+
+	// ===== 侦察 / 抢夺 =====
+	{
+		id: "蛇信蛊",
+		rank: 2,
+		family: "虫",
+		tier: "rank2",
+		desc: "吐信探气，方圆数里的活物气息都逃不过它的舌头",
+		art: CHONG,
+		skills: [
+			{
+				name: "吐信",
+				kind: "template",
+				template: "randView",
+				params: {},
+				info: "准备阶段，你可以观看一名其他角色的一张随机手牌。",
+			},
+			{
+				name: "蛇行",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: -1 },
+				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+		],
+	},
+	{
+		id: "强取蛊",
+		rank: 2,
+		family: "影",
+		tier: "rank2",
+		desc: "抢夺类蛊虫，专夺他人手中之物，夺来的东西还会残留原主的真元",
+		art: YING,
+		skills: [
+			{
+				name: "豪夺",
+				kind: "template",
+				template: "stealCard",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，获得一名其他角色的一张手牌。",
+			},
+			{
+				name: "贪欲",
+				kind: "template",
+				template: "drawIfShort",
+				params: { count: 1 },
+				info: "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
+			},
+		],
+	},
+	{
+		id: "纸鹤蛊",
+		rank: 2,
+		family: "虫",
+		tier: "rank2",
+		desc: "后勤类蛊虫，专门用来传信，也是进入信王传承的钥匙",
+		art: CHONG,
+		skills: [
+			{
+				name: "纸鹤",
+				kind: "template",
+				template: "sendDraw",
+				params: {},
+				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色（无距离限制），然后摸一张牌。",
+			},
+			{
+				name: "传书",
+				kind: "template",
+				template: "drawIfShort",
+				params: { count: 1 },
+				info: "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
+			},
+		],
+	},
+
+	// ===== 治疗 / 后勤 =====
+	{
+		id: "九叶生机草",
+		rank: 2,
+		family: "草",
+		tier: "rank2",
+		desc: "生机叶的成株，九片叶子各自能蓄一份生机，救人于危难",
+		art: CAO,
+		skills: [
+			{
+				name: "生叶",
+				kind: "template",
+				template: "leafToken",
+				params: { limit: 3 },
+				info: "锁定技，回合结束时，若你的「叶」少于3个，你获得一个「叶」。",
+			},
+			{
+				name: "叶疗",
+				kind: "template",
+				template: "leafHeal",
+				params: {},
+				info: "出牌阶段限一次，你可以移去一个「叶」，令一名角色回复1点体力。",
+			},
+		],
+	},
+	{
+		id: "四味酒虫",
+		rank: 2,
+		family: "酒食",
+		tier: "rank2",
+		desc: "酒虫的进阶，能同时酿四种酒，七香酒虫的前身",
+		art: SHI,
+		skills: [
+			{
+				name: "醇酿",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 3 },
+				info: "锁定技，你的手牌上限+3。",
+			},
+			{
+				name: "温酒",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2, cost: 1 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
+			},
+		],
+	},
+	{
+		id: "大肚蛙",
+		rank: 2,
+		family: "酒食",
+		tier: "rank2",
+		desc: "肚子里另有宽敞空间，能存下大量杂物，缺点是每次吐东西都要叫一声",
+		art: SHI,
+		skills: [
+			{
+				name: "蛙腹",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 3 },
+				info: "回合结束时，你可以将至多三张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+			},
+			{
+				name: "蛙鸣",
+				kind: "template",
+				template: "blindDiscard",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色弃置一张牌。",
+			},
+		],
+	},
+
+	// ===== 禁忌 / 续命 =====
+	{
+		id: "石窍蛊",
+		rank: 2,
+		family: "丹",
+		tier: "rank2",
+		desc: "用一次就消失，把蛊师窍壁转成石壁，榨干空窍底蕴换取瞬间巅峰",
+		art: DAN,
+		skills: [
+			{
+				name: "石窍",
+				kind: "template",
+				template: "desperateHp",
+				params: { up: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
+			},
+			{
+				name: "窍壁",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
+			},
+		],
+	},
+	{
+		id: "赤铁舍利蛊",
+		rank: 2,
+		family: "丹",
+		tier: "rank2",
+		desc: "青铜舍利蛊的进阶，能直接推高一转蛊师两个小境界，用掉就没有了",
+		art: DAN,
+		skills: [
+			{
+				name: "赤铁",
+				kind: "template",
+				template: "relicHp",
+				params: { up: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你不能再使用【桃】。",
+			},
+			{
+				name: "铁壳",
+				kind: "template",
+				template: "armorForbid",
+				params: { value: 1, nature: "normal", forbid: "shan" },
+				info: "锁定技，你受到的非属性伤害-1；你不能使用或打出【闪】。",
+			},
+		],
+	},
+	{
+		id: "百年寿蛊",
+		rank: 2,
+		family: "丹",
+		tier: "rank2",
+		desc: "十年寿蛊的进阶，一枚可增寿百年，蛊师寿元将尽的最后一根稻草",
+		art: DAN,
+		skills: [
+			{
+				name: "增寿",
+				kind: "template",
+				template: "lifeHp",
+				params: { up: 3, handicap: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
+			},
+			{
+				name: "养生",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
+			},
+		],
+	},
+	{
+		id: "游僵蛊",
+		rank: 2,
+		family: "丹",
+		tier: "rank2",
+		desc: "僵尸类蛊虫中最经典的一种，化身僵尸后只要定时吸血，就能苟且长存",
+		art: DAN,
+		skills: [
+			{
+				name: "游僵",
+				kind: "template",
+				template: "zombieV2",
+				params: { to: 2, handicap: 1 },
+				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至2点；之后你的手牌上限-1。",
+			},
+			{
+				name: "吸血",
+				kind: "template",
+				template: "lifesteal",
+				params: {},
+				info: "锁定技，你造成伤害后，回复1点体力（每回合限一次）。",
+			},
+		],
+	},
+	{
+		id: "影殇蛊",
+		rank: 2,
+		family: "影",
+		tier: "rank2",
+		desc: "持蛊者受多少伤，攻击者也要承受其中十分之一",
+		art: YING,
+		skills: [
+			{
+				name: "影殇",
+				kind: "template",
+				template: "reflectDiscard",
+				params: {},
+				info: "锁定技，你受到伤害后，伤害来源弃置一张牌。",
+			},
+			{
+				name: "影遁",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: -1 },
+				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+		],
+	},
+];
