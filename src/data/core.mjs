@@ -335,9 +335,10 @@ export const entries = [
 					},
 					forced: true,
 					filter: function filter(event, player) {
-							return get.name(event.card) == "sha";
+							return event.name === "useCard" && !!event.card && get.name(event.card) == "sha";
 						},
 					content: async function content(event, trigger, player) {
+							if (event.name !== "useCard") return;
 							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 				},
@@ -396,7 +397,10 @@ export const entries = [
 						player: "useCard2",
 					},
 					filter: function filter(event, player) {
-							if (get.name(event.card) != "sha") {
+							if (event.name !== "useCard2") {
+								return false;
+							}
+							if (!event.card || get.name(event.card) != "sha") {
 								return false;
 							}
 							if (!event.targets || event.targets.length != 1) {
@@ -414,6 +418,9 @@ export const entries = [
 							});
 						},
 					content: async function content(event, trigger, player) {
+							// 预编译阶段会用假事件试跑一遍 content，此时 trigger.targets 不存在
+							if (event.name !== "useCard2") return;
+							if (!trigger || !trigger.targets || !trigger.targets.addArray) return;
 							const result = await player
 								.chooseTarget("旋刃：是否额外指定一名与原目标距离为1的角色为目标？", (card, player2, current) => {
 									const trigger2 = get.event().getTrigger();

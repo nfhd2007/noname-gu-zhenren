@@ -476,6 +476,8 @@ const burstSha = ({ value = 2 } = {}) =>
 						player.setMark("gu_burst", 1, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageBegin3 就退出
+					if (trigger.name !== "damageBegin3") return;
 					if (player.countMark("gu_burst") > 0) {
 						player.setMark("gu_burst", 0, false);
 						event.num += ${value};
@@ -541,6 +543,8 @@ const growSha = ({ base = 1, step = 1, max = 3 } = {}) =>
 						player.addMark("gu_grow", ${step}, false);
 						return;
 					}
+					// 预编译试跑保护
+					if (trigger.name !== "damageBegin3") return;
 					event.num += ${base} + player.countMark("gu_grow");
 				},
 			}`);
@@ -644,7 +648,10 @@ const poisonStack = ({ need = 2, value = 1 } = {}) =>
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
+					if (trigger.name !== "phaseEnd") return;
 					const target = trigger.player;
+					if (!target) return;
 					target.setMark("gu_poison", 0, false);
 					target.loseHp(${value});
 				},
@@ -814,13 +821,15 @@ const hideDistance = ({ value = 1, key = "gu_hide" } = {}) =>
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
-					return get.name(event.card) === "sha";
+					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
 					if (trigger.name === "phaseEnd") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
+					// 预编译试跑保护
+					if (trigger.name !== "useCard") return;
 					player.setMark(${JSON.stringify(key)}, 1, false);
 				},
 			}`);

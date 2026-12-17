@@ -955,9 +955,10 @@ export default function () {
 						},
 						forced: true,
 						filter: function filter(event, player) {
-							return get.name(event.card) == "sha";
+							return event.name === "useCard" && !!event.card && get.name(event.card) == "sha";
 						},
 						content: async function content(event, trigger, player) {
+							if (event.name !== "useCard") return;
 							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 					},
@@ -993,7 +994,10 @@ export default function () {
 							player: "useCard2",
 						},
 						filter: function filter(event, player) {
-							if (get.name(event.card) != "sha") {
+							if (event.name !== "useCard2") {
+								return false;
+							}
+							if (!event.card || get.name(event.card) != "sha") {
 								return false;
 							}
 							if (!event.targets || event.targets.length != 1) {
@@ -1011,6 +1015,9 @@ export default function () {
 							});
 						},
 						content: async function content(event, trigger, player) {
+							// 预编译阶段会用假事件试跑一遍 content，此时 trigger.targets 不存在
+							if (event.name !== "useCard2") return;
+							if (!trigger || !trigger.targets || !trigger.targets.addArray) return;
 							const result = await player
 								.chooseTarget("旋刃：是否额外指定一名与原目标距离为1的角色为目标？", (card, player2, current) => {
 									const trigger2 = get.event().getTrigger();
@@ -1215,6 +1222,8 @@ export default function () {
 						player.setMark("gu_burst", 1, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageBegin3 就退出
+					if (trigger.name !== "damageBegin3") return;
 					if (player.countMark("gu_burst") > 0) {
 						player.setMark("gu_burst", 0, false);
 						event.num += 2;
@@ -1339,6 +1348,8 @@ export default function () {
 						player.addMark("gu_grow", 1, false);
 						return;
 					}
+					// 预编译试跑保护
+					if (trigger.name !== "damageBegin3") return;
 					event.num += 1 + player.countMark("gu_grow");
 				},
 			},
@@ -1379,7 +1390,10 @@ export default function () {
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
+					if (trigger.name !== "phaseEnd") return;
 					const target = trigger.player;
+					if (!target) return;
 					target.setMark("gu_poison", 0, false);
 					target.loseHp(1);
 				},
@@ -1615,13 +1629,15 @@ export default function () {
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseEnd") return player.countMark("gu_hide") > 0;
-					return get.name(event.card) === "sha";
+					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
 					if (trigger.name === "phaseEnd") {
 						player.setMark("gu_hide", 0, false);
 						return;
 					}
+					// 预编译试跑保护
+					if (trigger.name !== "useCard") return;
 					player.setMark("gu_hide", 1, false);
 				},
 			},
@@ -1913,13 +1929,15 @@ export default function () {
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseEnd") return player.countMark("gu_hide") > 0;
-					return get.name(event.card) === "sha";
+					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
 					if (trigger.name === "phaseEnd") {
 						player.setMark("gu_hide", 0, false);
 						return;
 					}
+					// 预编译试跑保护
+					if (trigger.name !== "useCard") return;
 					player.setMark("gu_hide", 1, false);
 				},
 			},
@@ -1946,7 +1964,10 @@ export default function () {
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
+					if (trigger.name !== "phaseEnd") return;
 					const target = trigger.player;
+					if (!target) return;
 					target.setMark("gu_poison", 0, false);
 					target.loseHp(2);
 				},
