@@ -1101,16 +1101,20 @@ export default function () {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_forbid") > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					if (event.hasNature()) return false;
 					
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_forbid", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -1126,13 +1130,16 @@ export default function () {
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_armor") > 0;
+					// 同上：arrangeTrigger 之类的假事件要先挡掉
+					if (event.name !== "damageBegin3") return false;
 					return player.countMark("gu_armor") < 1;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_armor", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark("gu_armor", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -1776,16 +1783,20 @@ export default function () {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_yushen") > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					if (event.hasNature()) return false;
 					if (player.countMark("gu_yushen") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_yushen", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark("gu_yushen", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -1816,16 +1827,20 @@ export default function () {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_yueyi") > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					if (event.hasNature()) return false;
 					if (player.countMark("gu_yueyi") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_yueyi", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark("gu_yueyi", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -1851,16 +1866,20 @@ export default function () {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_shuimu") > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					
 					if (player.countMark("gu_shuimu") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_shuimu", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark("gu_shuimu", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -2217,16 +2236,20 @@ export default function () {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_tieke") > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					if (event.hasNature()) return false;
 					if (player.countMark("gu_tieke") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark("gu_tieke", 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark("gu_tieke", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
@@ -2292,6 +2315,7 @@ export default function () {
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (event.name !== "damageEnd") return false;
 					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
 				},
 				content(event, trigger, player) {

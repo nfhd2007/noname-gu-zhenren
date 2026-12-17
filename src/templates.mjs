@@ -353,16 +353,20 @@ const armorForbid = ({ value = 1, nature = "normal", forbid = "shan", once = 0, 
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
+					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
+					if (event.name !== "damageBegin3") return false;
 					${natureCheck}
 					${once ? `if (player.countMark(${JSON.stringify(key)}) >= ${once}) return false;` : ""}
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					${once ? `player.addMark(${JSON.stringify(key)}, 1, false);` : ""}
 					event.num = Math.max(0, event.num - ${value});
 				},
@@ -382,13 +386,16 @@ const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					// 同上：arrangeTrigger 之类的假事件要先挡掉
+					if (event.name !== "damageBegin3") return false;
 					return player.countMark(${JSON.stringify(key)}) < 1;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseBegin") {
+					if (event.name === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
+					if (event.name !== "damageBegin3") return;
 					player.addMark(${JSON.stringify(key)}, 1, false);
 					event.num = Math.max(0, event.num - ${value});
 				},
@@ -1047,6 +1054,7 @@ const lifesteal = () =>
 				forced: true,
 				filter(event, player) {
 					if (event.name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (event.name !== "damageEnd") return false;
 					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
 				},
 				content(event, trigger, player) {
