@@ -31,6 +31,7 @@ export function serialize(v, level = 0) {
 		if (flat && items.join(", ").length < 80) return `[${items.join(", ")}]`;
 		return `[\n${items.map((x) => padIn + x).join(",\n")},\n${pad}]`;
 	}
+	if (typeof v === "object" && v !== null && v.__raw__ === true) return v.text;
 	if (typeof v === "object") {
 		const keys = Object.keys(v).filter((k) => v[k] !== undefined);
 		if (!keys.length) return "{}";

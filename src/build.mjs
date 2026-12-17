@@ -75,7 +75,8 @@ for (const e of all) {
 		maxHp: e.rank,
 		hujia: 0,
 		skills: e.skills.map((s) => s.name),
-		img: `extension/蛊真人/${e.art.file}`,
+		// 立绘一律以武将名命名（量产层由 art/compose.ps1 按 $id.jpg 输出，核心里为保证一致也用 id）
+		img: `extension/蛊真人/${e.id}.jpg`,
 		trashBin: [`des:${e.desc}`],
 	};
 	for (const s of e.skills) {
@@ -143,6 +144,16 @@ if (CHECK_ONLY) {
 	writeFileSync(OUT, head, "utf8");
 	console.log("已生成 extension.js", stats);
 }
+
+// 立绘合成清单：给 art/compose.ps1 用，避免配色在两处维护
+const manifest = all
+	.filter((e) => e.art.kind === "family")
+	.map((e) => {
+		let h = 0;
+		for (const ch of e.id) h = (h * 31 + ch.codePointAt(0)) % 100000;
+		return { id: e.id, file: e.art.file, palette: e.art.palette || "#8899aa", seed: h };
+	});
+writeFileSync(ROOT + "art/manifest.json", JSON.stringify(manifest, null, "\t"), "utf8");
 if (warn.length) {
 	console.log("提醒（不阻断）：");
 	for (const w of warn) console.log("  ! " + w);
