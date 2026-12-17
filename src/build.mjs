@@ -65,6 +65,7 @@ if (errors.length) {
 const character = {};
 const skill = {};
 const translate = {};
+const charTranslate = {};
 const arts = [];
 
 for (const e of all) {
@@ -79,6 +80,8 @@ for (const e of all) {
 		img: `extension/蛊真人/${e.id}.jpg`,
 		trashBin: [`des:${e.desc}`],
 	};
+	// 武将名翻译必须放在 character 子包里，扩展编辑器渲染武将列表时读的是 page.pack.translate[name]
+	charTranslate[e.id] = e.id;
 	for (const s of e.skills) {
 		skill[s.name] = expand(s);
 		translate[s.name] = s.name;
@@ -105,8 +108,9 @@ const pack = {
 	help: {},
 	config: {},
 	package: {
-		character: { character },
+		character: { character, translate: charTranslate },
 		skill: { skill, translate },
+		card: { card: {}, translate: {} },
 		intro: meta.intro,
 		author: meta.author,
 		diskURL: meta.diskURL || "",

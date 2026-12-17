@@ -68,10 +68,10 @@ const distanceMod = ({ fromOthers = 0, toOthers = 0 } = {}) =>
 const drawIfShort = ({ count = 1 } = {}) =>
 	raw(`{
 				trigger: { player: "phaseEnd" },
-				filter(player) {
+				filter(event, player) {
 					return player.countCards("h") < player.getHandcardLimit();
 				},
-				content(player) {
+				content(event, trigger, player) {
 					player.draw(${count});
 				},
 			}`);
@@ -82,7 +82,7 @@ const recoverOnRedJudge = () =>
 				trigger: { player: "damageEnd" },
 				async content(event, trigger, player) {
 					const result = await player.judge().forResult();
-					if (result.judge > 0) player.recover();
+					if (result.card && get.color(result.card) === "red") player.recover();
 				},
 			}`);
 
@@ -90,7 +90,7 @@ const recoverOnRedJudge = () =>
 const peekTop = ({ count = 2 } = {}) =>
 	raw(`{
 				trigger: { player: "phaseZhunbeiBegin" },
-				content(player) {
+				content(event, trigger, player) {
 					player.chooseToGuanxing(${count});
 				},
 			}`);

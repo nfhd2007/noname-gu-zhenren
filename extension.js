@@ -505,6 +505,56 @@ export default function () {
 						trashBin: ["des:僵尸类蛊虫中最经典的一种，化身僵尸后只要定时吸血，就能苟且长存"],
 					},
 				},
+				translate: {
+					"月光蛊": "月光蛊",
+					"水箭蛊": "水箭蛊",
+					"石皮蛊": "石皮蛊",
+					"木衣蛊": "木衣蛊",
+					"酒虫": "酒虫",
+					"小光蛊": "小光蛊",
+					"祛毒蛊": "祛毒蛊",
+					"猫眼蛊": "猫眼蛊",
+					"轻身蛊": "轻身蛊",
+					"月痕蛊": "月痕蛊",
+					"月旋蛊": "月旋蛊",
+					"地藏花蛊": "地藏花蛊",
+					"铜皮蛊": "铜皮蛊",
+					"铁皮蛊": "铁皮蛊",
+					"青丝蛊": "青丝蛊",
+					"兽皮蛊": "兽皮蛊",
+					"蜥屋蛊": "蜥屋蛊",
+					"蛮力天牛蛊": "蛮力天牛蛊",
+					"熊力蛊": "熊力蛊",
+					"棕熊本力蛊": "棕熊本力蛊",
+					"花豕蛊": "花豕蛊",
+					"鳄力蛊": "鳄力蛊",
+					"酒囊花蛊": "酒囊花蛊",
+					"饭袋草蛊": "饭袋草蛊",
+					"大肚蛙": "大肚蛙",
+					"黄骆天牛蛊": "黄骆天牛蛊",
+					"生息草": "生息草",
+					"生机叶": "生机叶",
+					"草人蛊": "草人蛊",
+					"地听肉耳草": "地听肉耳草",
+					"寡妇蛛": "寡妇蛛",
+					"红针蝎": "红针蝎",
+					"清热蛊": "清热蛊",
+					"骨枪蛊": "骨枪蛊",
+					"骨竹蛊": "骨竹蛊",
+					"铁骨蛊": "铁骨蛊",
+					"龙丸蛐蛐蛊": "龙丸蛐蛐蛊",
+					"纸鹤蛊": "纸鹤蛊",
+					"留影存声蛊": "留影存声蛊",
+					"闪光蛊": "闪光蛊",
+					"溪流蛊": "溪流蛊",
+					"净水蛊": "净水蛊",
+					"隐石蛊": "隐石蛊",
+					"影殇蛊": "影殇蛊",
+					"青铜舍利蛊": "青铜舍利蛊",
+					"十年寿蛊": "十年寿蛊",
+					"石窍蛊": "石窍蛊",
+					"游僵蛊": "游僵蛊",
+				},
 			},
 			skill: {
 				skill: {
@@ -965,10 +1015,10 @@ export default function () {
 			},
 					"耐久": {
 				trigger: { player: "phaseEnd" },
-				filter(player) {
+				filter(event, player) {
 					return player.countCards("h") < player.getHandcardLimit();
 				},
-				content(player) {
+				content(event, trigger, player) {
 					player.draw(1);
 				},
 			},
@@ -999,7 +1049,7 @@ export default function () {
 				trigger: { player: "damageEnd" },
 				async content(event, trigger, player) {
 					const result = await player.judge().forResult();
-					if (result.judge > 0) player.recover();
+					if (result.card && get.color(result.card) === "red") player.recover();
 				},
 			},
 					"地听": {
@@ -1119,7 +1169,7 @@ export default function () {
 			},
 					"闪光": {
 				trigger: { player: "phaseZhunbeiBegin" },
-				content(player) {
+				content(event, trigger, player) {
 					player.chooseToGuanxing(1);
 				},
 			},
@@ -1336,6 +1386,10 @@ export default function () {
 					"游僵": "游僵",
 					"游僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
 				},
+			},
+			card: {
+				card: {},
+				translate: {},
 			},
 			intro: "人是万物之灵，蛊是天地真精",
 			author: "xian",
