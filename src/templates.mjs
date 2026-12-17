@@ -15,7 +15,9 @@ const raw = (text) => ({ __raw__: true, text });
 const reduceDamage = ({ value = 1, nature = "any", min = 0 } = {}) =>
 	raw(`{
 				trigger: { player: "damageBegin3" },
-				filter(event) {
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
 					${
 						nature === "any"
 							? "return true"
@@ -24,8 +26,10 @@ const reduceDamage = ({ value = 1, nature = "any", min = 0 } = {}) =>
 								: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`
 					};
 				},
-				content(event) {
-					event.num = Math.max(${min}, event.num - ${value});
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(${min}, trigger.num - ${value});
 				},
 				forced: true,
 				ai: { neg: true },
@@ -120,11 +124,13 @@ const viewHandcard = () =>
 const damageBonus = ({ value = 1 } = {}) =>
 	raw(`{
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
-					return event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
 				},
-				content(event) {
-					event.num += ${value};
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += ${value};
 				},
 				forced: true,
 			}`);
@@ -351,24 +357,25 @@ const armorForbid = ({ value = 1, nature = "normal", forbid = "shan", once = 0, 
 				: `if (typeof event.hasNature !== 'function' || !event.hasNature(${JSON.stringify(nature)})) return false;`;
 	return raw(`{
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					if (name && name !== "damageBegin3") return false;
 					${natureCheck}
 					${once ? `if (player.countMark(${JSON.stringify(key)}) >= ${once}) return false;` : ""}
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					${once ? `player.addMark(${JSON.stringify(key)}, 1, false);` : ""}
-					event.num = Math.max(0, event.num - ${value});
+					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -384,20 +391,20 @@ const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
 	raw(`{
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
-					// 同上：arrangeTrigger 之类的假事件要先挡掉
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					if (name && name !== "damageBegin3") return false;
 					return player.countMark(${JSON.stringify(key)}) < 1;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark(${JSON.stringify(key)}, 1, false);
-					event.num = Math.max(0, event.num - ${value});
+					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				ai: { neg: true },
 			}`);
@@ -406,12 +413,14 @@ const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
 const armorHandicap = ({ value = 1, nature = "normal", handicap = 1 } = {}) =>
 	raw(`{
 				trigger: { player: "damageBegin3" },
-				filter(event) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					${natureFilter(nature)};
 				},
 				forced: true,
-				content(event) {
-					event.num = Math.max(0, event.num - ${value});
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -429,8 +438,9 @@ const armorPay = ({ value = 1 } = {}) =>
 					return player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) event.num = Math.max(0, event.num - ${value});
+					if (result.bool) trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				ai: { neg: true },
 			}`);
@@ -441,9 +451,10 @@ const armorThick = ({ value = 1, bonus = 1 } = {}) =>
 				trigger: { player: "damageBegin3" },
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = ${value};
 					if (player.countCards("h") > player.hp) cut += ${bonus};
-					event.num = Math.max(0, event.num - cut);
+					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
 			}`);
@@ -453,12 +464,11 @@ const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
 	raw(`{
 				trigger: { player: "damageBegin3" },
 				forced: true,
-				content(event) {
-					// StepCompiler 在 arrangeTrigger 阶段会预编译函数体，那时 event 是假事件，
-					// 连 hasNature 都没有，必须先探一下类型，否则运行到中途就崩。
-					if (typeof event.hasNature !== "function") return;
-					if (event.hasNature()) event.num = Math.max(0, event.num - ${value});
-					else event.num += ${penalty};
+				content(event, trigger, player) {
+					// content 的 event 是技能事件（阶段名看 event.triggername），伤害数值在 trigger 上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (typeof trigger.hasNature !== "function" || trigger.hasNature()) trigger.num = Math.max(0, trigger.num - ${value});
+					else trigger.num += ${penalty};
 				},
 			}`);
 
@@ -467,20 +477,21 @@ const burstSha = ({ value = 2 } = {}) =>
 	raw(`{
 				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
 				forced: true,
-				filter(event) {
-					if (event.name === "phaseUseBegin") return true;
-					return event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name === "phaseUseBegin") return true;
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseUseBegin") {
+					if (!trigger) return;
+					if (event.triggername === "phaseUseBegin") {
 						player.setMark("gu_burst", 1, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageBegin3 就退出
-					if (trigger.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					if (player.countMark("gu_burst") > 0) {
 						player.setMark("gu_burst", 0, false);
-						event.num += ${value};
+						trigger.num += ${value};
 					}
 				},
 			}`);
@@ -490,11 +501,13 @@ const shaOnce = ({ value = 1, limit = 1 } = {}) =>
 	raw(`{
 				trigger: { source: "damageBegin3" },
 				forced: true,
-				filter(event) {
-					return event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
 				},
-				content(event) {
-					event.num += ${value};
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += ${value};
 				},
 				mod: {
 					cardUsable(card, player, num) {
@@ -508,16 +521,18 @@ const paySha = ({ value = 2 } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player) {
-					if (event.name === "damageBegin3") {
+				filter(event, player, name) {
+					if (name === "damageBegin3") {
 						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
 					}
+					if (name) return false;
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					if (event.name === "damageBegin3") {
+					// 同一个技能有两条路径：出牌阶段主动发动（triggername 为空）与伤害触发
+					if (trigger && event.triggername === "damageBegin3") {
 						player.setMark("gu_pay", 0, false);
-						event.num += ${value};
+						trigger.num += ${value};
 						return;
 					}
 					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+${value}", 1, true).forResult();
@@ -533,19 +548,20 @@ const growSha = ({ base = 1, step = 1, max = 3 } = {}) =>
 	raw(`{
 				trigger: { source: ["damageBegin3", "damageEnd"] },
 				forced: true,
-				filter(event, player) {
+				filter(event, player, name) {
 					if (!event.card || get.name(event.card) !== "sha") return false;
-					if (event.name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < ${max};
+					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < ${max};
+					if (name && name !== "damageBegin3") return false;
 					return true;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "damageEnd") {
+					if (!trigger) return;
+					if (event.triggername === "damageEnd") {
 						player.addMark("gu_grow", ${step}, false);
 						return;
 					}
-					// 预编译试跑保护
-					if (trigger.name !== "damageBegin3") return;
-					event.num += ${base} + player.countMark("gu_grow");
+					if (event.triggername !== "damageBegin3") return;
+					trigger.num += ${base} + player.countMark("gu_grow");
 				},
 			}`);
 
@@ -554,14 +570,15 @@ const shaConvert = ({ limit = 1 } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: ${limit},
-				filter(event, player) {
-					if (event.name === "damageEnd") {
+				filter(event, player, name) {
+					if (name === "damageEnd") {
 						return !!event.card && get.name(event.card) === "sha" && event.num > 0;
 					}
+					if (name) return false;
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					if (event.name === "damageEnd") {
+					if (trigger && event.triggername === "damageEnd") {
 						player.draw();
 						return;
 					}
@@ -616,8 +633,9 @@ const rangePierce = ({ range = 9, value = 1 } = {}) =>
 				filter(event) {
 					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
 				},
-				content(event) {
-					event.num += ${value};
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += ${value};
 				},
 			}`);
 
@@ -639,17 +657,18 @@ const poisonStack = ({ need = 2, value = 1 } = {}) =>
 	raw(`{
 				trigger: { source: "damageEnd", global: "phaseEnd" },
 				forced: true,
-				filter(event) {
-					if (event.name === "damageEnd") return event.num > 0;
+				filter(event, player, name) {
+					if (name === "damageEnd") return event.num > 0;
+					if (name && name !== "phaseEnd") return false;
 					return !!event.player && event.player.hasMark("gu_poison") && event.player.countMark("gu_poison") >= ${need};
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "damageEnd") {
+					if (!trigger) return;
+					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
-					if (trigger.name !== "phaseEnd") return;
+					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
@@ -758,12 +777,12 @@ const viewNoSha = ({ key = "gu_view" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
 					return !player.hasMark(${JSON.stringify(key)}) && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
 				},
 				async content(event, trigger, player) {
-					if (event.name === "phaseEnd") {
+					if (trigger && event.triggername === "phaseEnd") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
@@ -819,17 +838,18 @@ const hideDistance = ({ value = 1, key = "gu_hide" } = {}) =>
 				},
 				trigger: { player: ["useCard", "phaseEnd"] },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
+					if (name && name !== "useCard") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseEnd") {
+					if (!trigger) return;
+					if (event.triggername === "phaseEnd") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
 						return;
 					}
-					// 预编译试跑保护
-					if (trigger.name !== "useCard") return;
+					if (event.triggername !== "useCard") return;
 					player.setMark(${JSON.stringify(key)}, 1, false);
 				},
 			}`);
@@ -855,12 +875,12 @@ const desperateHp = ({ up = 2, __name } = {}) =>
 				limited: true,
 				skillAnimation: true,
 				animationColor: "orange",
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.hasMark("gu_desperate");
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.hasMark("gu_desperate");
 					return true;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseEnd") {
+					if (trigger && event.triggername === "phaseEnd") {
 						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
 						else player.loseHp(1);
 						return;
@@ -1064,19 +1084,19 @@ const lifesteal = () =>
 	raw(`{
 				trigger: { source: "damageEnd", player: "phaseBegin" },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
-					if (event.name !== "damageEnd") return false;
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
 					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_stealhp", 0, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageEnd 就直接退出，
-					// 否则会真的给人回血。
-					if (event.name !== "damageEnd") return;
+					if (event.triggername !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
 					player.recover(1);
 				},
@@ -1096,12 +1116,14 @@ const plusBan = ({ sha = 0, maxHandcard = 0, ban = "" } = {}) => {
 	const trigger = sha
 		? `
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				forced: true,
 				content(event, trigger, player) {
-					event.num += ${sha};
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += ${sha};
 				},`
 		: "";
 	return raw(`{

@@ -958,7 +958,8 @@ export default function () {
 							return event.name === "useCard" && !!event.card && get.name(event.card) == "sha";
 						},
 						content: async function content(event, trigger, player) {
-							if (event.name !== "useCard") return;
+							// 阶段名在 event.triggername；trigger 才是 useCard 事件
+							if (!trigger || event.triggername !== "useCard") return;
 							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 					},
@@ -1015,9 +1016,9 @@ export default function () {
 							});
 						},
 						content: async function content(event, trigger, player) {
-							// 预编译阶段会用假事件试跑一遍 content，此时 trigger.targets 不存在
-							if (event.name !== "useCard2") return;
-							if (!trigger || !trigger.targets || !trigger.targets.addArray) return;
+							// 预编译时 trigger 为空；真正触发时 event.triggername 是 useCard2
+							if (!trigger || event.triggername !== "useCard2") return;
+							if (!trigger.targets || !trigger.targets.addArray) return;
 							const result = await player
 								.chooseTarget("旋刃：是否额外指定一名与原目标距离为1的角色为目标？", (card, player2, current) => {
 									const trigger2 = get.event().getTrigger();
@@ -1106,24 +1107,25 @@ export default function () {
 					},
 					"铜皮": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_forbid") > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark("gu_forbid") > 0;
+					if (name && name !== "damageBegin3") return false;
 					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_forbid", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -1135,31 +1137,33 @@ export default function () {
 					"铁皮": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_armor") > 0;
-					// 同上：arrangeTrigger 之类的假事件要先挡掉
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_armor") > 0;
+					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_armor") < 1;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_armor", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark("gu_armor", 1, false);
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
 					"青丝": {
 				trigger: { player: "damageBegin3" },
-				filter(event) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					return typeof event.hasNature === 'function' && !event.hasNature();
 				},
 				forced: true,
-				content(event) {
-					event.num = Math.max(0, event.num - 1);
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -1174,8 +1178,9 @@ export default function () {
 					return player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) event.num = Math.max(0, event.num - 1);
+					if (result.bool) trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
@@ -1185,8 +1190,9 @@ export default function () {
 					return player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) event.num = Math.max(0, event.num - 1);
+					if (result.bool) trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
@@ -1204,40 +1210,44 @@ export default function () {
 				trigger: { player: "damageBegin3" },
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = 1;
 					if (player.countCards("h") > player.hp) cut += 1;
-					event.num = Math.max(0, event.num - cut);
+					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
 			},
 					"蛮力": {
 				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
 				forced: true,
-				filter(event) {
-					if (event.name === "phaseUseBegin") return true;
-					return event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name === "phaseUseBegin") return true;
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseUseBegin") {
+					if (!trigger) return;
+					if (event.triggername === "phaseUseBegin") {
 						player.setMark("gu_burst", 1, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageBegin3 就退出
-					if (trigger.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					if (player.countMark("gu_burst") > 0) {
 						player.setMark("gu_burst", 0, false);
-						event.num += 2;
+						trigger.num += 2;
 					}
 				},
 			},
 					"熊力": {
 				trigger: { source: "damageBegin3" },
 				forced: true,
-				filter(event) {
-					return event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
 				},
-				content(event) {
-					event.num += 1;
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
 				},
 				mod: {
 					cardUsable(card, player, num) {
@@ -1248,16 +1258,18 @@ export default function () {
 					"熊本力": {
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player) {
-					if (event.name === "damageBegin3") {
+				filter(event, player, name) {
+					if (name === "damageBegin3") {
 						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
 					}
+					if (name) return false;
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					if (event.name === "damageBegin3") {
+					// 同一个技能有两条路径：出牌阶段主动发动（triggername 为空）与伤害触发
+					if (trigger && event.triggername === "damageBegin3") {
 						player.setMark("gu_pay", 0, false);
-						event.num += 2;
+						trigger.num += 2;
 						return;
 					}
 					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+2", 1, true).forResult();
@@ -1270,14 +1282,15 @@ export default function () {
 					"猪力": {
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player) {
-					if (event.name === "damageEnd") {
+				filter(event, player, name) {
+					if (name === "damageEnd") {
 						return !!event.card && get.name(event.card) === "sha" && event.num > 0;
 					}
+					if (name) return false;
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					if (event.name === "damageEnd") {
+					if (trigger && event.triggername === "damageEnd") {
 						player.draw();
 						return;
 					}
@@ -1300,16 +1313,18 @@ export default function () {
 					"豕力": {
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player) {
-					if (event.name === "damageBegin3") {
+				filter(event, player, name) {
+					if (name === "damageBegin3") {
 						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
 					}
+					if (name) return false;
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					if (event.name === "damageBegin3") {
+					// 同一个技能有两条路径：出牌阶段主动发动（triggername 为空）与伤害触发
+					if (trigger && event.triggername === "damageBegin3") {
 						player.setMark("gu_pay", 0, false);
-						event.num += 1;
+						trigger.num += 1;
 						return;
 					}
 					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+1", 1, true).forResult();
@@ -1326,31 +1341,34 @@ export default function () {
 					}
 				},
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				forced: true,
 				content(event, trigger, player) {
-					event.num += 1;
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
 				},
 				ai: { neg: true },
 			},
 					"鳄力": {
 				trigger: { source: ["damageBegin3", "damageEnd"] },
 				forced: true,
-				filter(event, player) {
+				filter(event, player, name) {
 					if (!event.card || get.name(event.card) !== "sha") return false;
-					if (event.name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < 3;
+					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < 3;
+					if (name && name !== "damageBegin3") return false;
 					return true;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "damageEnd") {
+					if (!trigger) return;
+					if (event.triggername === "damageEnd") {
 						player.addMark("gu_grow", 1, false);
 						return;
 					}
-					// 预编译试跑保护
-					if (trigger.name !== "damageBegin3") return;
-					event.num += 1 + player.countMark("gu_grow");
+					if (event.triggername !== "damageBegin3") return;
+					trigger.num += 1 + player.countMark("gu_grow");
 				},
 			},
 					"骨枪": {
@@ -1364,8 +1382,9 @@ export default function () {
 				filter(event) {
 					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
 				},
-				content(event) {
-					event.num += 1;
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
 				},
 			},
 					"骨竹": {
@@ -1381,17 +1400,18 @@ export default function () {
 					"蛛毒": {
 				trigger: { source: "damageEnd", global: "phaseEnd" },
 				forced: true,
-				filter(event) {
-					if (event.name === "damageEnd") return event.num > 0;
+				filter(event, player, name) {
+					if (name === "damageEnd") return event.num > 0;
+					if (name && name !== "phaseEnd") return false;
 					return !!event.player && event.player.hasMark("gu_poison") && event.player.countMark("gu_poison") >= 2;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "damageEnd") {
+					if (!trigger) return;
+					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
-					if (trigger.name !== "phaseEnd") return;
+					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
@@ -1627,17 +1647,18 @@ export default function () {
 				},
 				trigger: { player: ["useCard", "phaseEnd"] },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.countMark("gu_hide") > 0;
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark("gu_hide") > 0;
+					if (name && name !== "useCard") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseEnd") {
+					if (!trigger) return;
+					if (event.triggername === "phaseEnd") {
 						player.setMark("gu_hide", 0, false);
 						return;
 					}
-					// 预编译试跑保护
-					if (trigger.name !== "useCard") return;
+					if (event.triggername !== "useCard") return;
 					player.setMark("gu_hide", 1, false);
 				},
 			},
@@ -1708,12 +1729,14 @@ export default function () {
 					}
 				},
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				forced: true,
 				content(event, trigger, player) {
-					event.num += 2;
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 2;
 				},
 				ai: { neg: true },
 			},
@@ -1746,8 +1769,9 @@ export default function () {
 				filter(event) {
 					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
 				},
-				content(event) {
-					event.num += 1;
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
 				},
 			},
 					"月华": {
@@ -1781,8 +1805,9 @@ export default function () {
 				filter(event) {
 					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
 				},
-				content(event) {
-					event.num += 2;
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 2;
 				},
 			},
 					"穿骨": {
@@ -1797,24 +1822,25 @@ export default function () {
 			},
 					"玉身": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_yushen") > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark("gu_yushen") > 0;
+					if (name && name !== "damageBegin3") return false;
 					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_yushen") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_yushen", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark("gu_yushen", 1, false);
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -1830,35 +1856,38 @@ export default function () {
 					}
 				},
 				trigger: { source: "damageBegin3" },
-				filter(event, player) {
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				forced: true,
 				content(event, trigger, player) {
-					event.num += 1;
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
 				},
 				ai: { neg: true },
 			},
 					"月衣": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_yueyi") > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark("gu_yueyi") > 0;
+					if (name && name !== "damageBegin3") return false;
 					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_yueyi") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_yueyi", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark("gu_yueyi", 1, false);
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -1873,31 +1902,33 @@ export default function () {
 					return player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) event.num = Math.max(0, event.num - 1);
+					if (result.bool) trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
 					"水幕": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_shuimu") > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark("gu_shuimu") > 0;
+					if (name && name !== "damageBegin3") return false;
 					
 					if (player.countMark("gu_shuimu") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_shuimu", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark("gu_shuimu", 1, false);
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -1927,17 +1958,18 @@ export default function () {
 				},
 				trigger: { player: ["useCard", "phaseEnd"] },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.countMark("gu_hide") > 0;
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark("gu_hide") > 0;
+					if (name && name !== "useCard") return false;
 					return !!event.card && get.name(event.card) === "sha";
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "phaseEnd") {
+					if (!trigger) return;
+					if (event.triggername === "phaseEnd") {
 						player.setMark("gu_hide", 0, false);
 						return;
 					}
-					// 预编译试跑保护
-					if (trigger.name !== "useCard") return;
+					if (event.triggername !== "useCard") return;
 					player.setMark("gu_hide", 1, false);
 				},
 			},
@@ -1947,25 +1979,27 @@ export default function () {
 					return player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) event.num = Math.max(0, event.num - 1);
+					if (result.bool) trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
 					"情毒": {
 				trigger: { source: "damageEnd", global: "phaseEnd" },
 				forced: true,
-				filter(event) {
-					if (event.name === "damageEnd") return event.num > 0;
+				filter(event, player, name) {
+					if (name === "damageEnd") return event.num > 0;
+					if (name && name !== "phaseEnd") return false;
 					return !!event.player && event.player.hasMark("gu_poison") && event.player.countMark("gu_poison") >= 3;
 				},
 				content(event, trigger, player) {
-					if (trigger.name === "damageEnd") {
+					if (!trigger) return;
+					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，trigger 上没有 player，先按事件名退出
-					if (trigger.name !== "phaseEnd") return;
+					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
@@ -1995,12 +2029,11 @@ export default function () {
 					"清热": {
 				trigger: { player: "damageBegin3" },
 				forced: true,
-				content(event) {
-					// StepCompiler 在 arrangeTrigger 阶段会预编译函数体，那时 event 是假事件，
-					// 连 hasNature 都没有，必须先探一下类型，否则运行到中途就崩。
-					if (typeof event.hasNature !== "function") return;
-					if (event.hasNature()) event.num = Math.max(0, event.num - 1);
-					else event.num += 1;
+				content(event, trigger, player) {
+					// content 的 event 是技能事件（阶段名看 event.triggername），伤害数值在 trigger 上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (typeof trigger.hasNature !== "function" || trigger.hasNature()) trigger.num = Math.max(0, trigger.num - 1);
+					else trigger.num += 1;
 				},
 			},
 					"解毒": {
@@ -2208,12 +2241,12 @@ export default function () {
 				limited: true,
 				skillAnimation: true,
 				animationColor: "orange",
-				filter(event, player) {
-					if (event.name === "phaseEnd") return player.hasMark("gu_desperate");
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.hasMark("gu_desperate");
 					return true;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseEnd") {
+					if (trigger && event.triggername === "phaseEnd") {
 						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
 						else player.loseHp(1);
 						return;
@@ -2258,24 +2291,25 @@ export default function () {
 			},
 					"铁壳": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_tieke") > 0;
-					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
-					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
-					if (event.name !== "damageBegin3") return false;
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
+					if (name === "phaseBegin") return player.countMark("gu_tieke") > 0;
+					if (name && name !== "damageBegin3") return false;
 					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_tieke") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_tieke", 0, false);
 						return;
 					}
-					if (event.name !== "damageBegin3") return;
+					if (event.triggername !== "damageBegin3") return;
 					player.addMark("gu_tieke", 1, false);
-					event.num = Math.max(0, event.num - 1);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
 					cardEnabled2(card) {
@@ -2337,19 +2371,19 @@ export default function () {
 					"吸血": {
 				trigger: { source: "damageEnd", player: "phaseBegin" },
 				forced: true,
-				filter(event, player) {
-					if (event.name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
-					if (event.name !== "damageEnd") return false;
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
 					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
 				},
 				content(event, trigger, player) {
-					if (event.name === "phaseBegin") {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_stealhp", 0, false);
 						return;
 					}
-					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageEnd 就直接退出，
-					// 否则会真的给人回血。
-					if (event.name !== "damageEnd") return;
+					if (event.triggername !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
 					player.recover(1);
 				},

@@ -338,7 +338,8 @@ export const entries = [
 							return event.name === "useCard" && !!event.card && get.name(event.card) == "sha";
 						},
 					content: async function content(event, trigger, player) {
-							if (event.name !== "useCard") return;
+							// 阶段名在 event.triggername；trigger 才是 useCard 事件
+							if (!trigger || event.triggername !== "useCard") return;
 							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 				},
@@ -418,9 +419,9 @@ export const entries = [
 							});
 						},
 					content: async function content(event, trigger, player) {
-							// 预编译阶段会用假事件试跑一遍 content，此时 trigger.targets 不存在
-							if (event.name !== "useCard2") return;
-							if (!trigger || !trigger.targets || !trigger.targets.addArray) return;
+							// 预编译时 trigger 为空；真正触发时 event.triggername 是 useCard2
+							if (!trigger || event.triggername !== "useCard2") return;
+							if (!trigger.targets || !trigger.targets.addArray) return;
 							const result = await player
 								.chooseTarget("旋刃：是否额外指定一名与原目标距离为1的角色为目标？", (card, player2, current) => {
 									const trigger2 = get.event().getTrigger();
