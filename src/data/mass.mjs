@@ -6,6 +6,9 @@
 // 1. 一转是 1 血，任何「受到伤害-1」都等于免疫，所以护身类一律带破绽（不能闪 / 每回合一次 / 付牌 / 怕属性）。
 // 2. 原著写明「只能维持几个呼吸 / 用一次就消逝」的蛊，改成限次或一次性爆发，不再做永久被动。
 // 3. 后勤类不加战力，各自给一个专属机制，弱是设定。
+//
+// 批 3 修转数：按百科的转数分类，把石窍/清热/纸鹤/游僵/影殇/大肚蛙（二转）、留影存声（三转）
+// 移出一转，原样存进 src/data/parked.mjs；补入原著真正的一转蛊 9 只（黑豕/白豕/玉皮/粉豕/书虫/驭犬/皓珠/狼吞/跳僵）。
 
 const JIA = { kind: "family", file: "甲.png", palette: "#b08d57" };
 const LI = { kind: "family", file: "力.png", palette: "#c05a3a" };
@@ -90,6 +93,23 @@ export const entries = [
 		],
 	},
 	{
+		id: "玉皮蛊",
+		rank: 1,
+		family: "甲",
+		tier: "mass",
+		desc: "比铜皮蛊更省真元、防御也更厚一分，方正与方源各持有一枚",
+		art: JIA,
+		skills: [
+			{
+				name: "玉肤",
+				kind: "template",
+				template: "armorPay",
+				params: { value: 1 },
+				info: "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
+			},
+		],
+	},
+	{
 		id: "蜥屋蛊",
 		rank: 1,
 		family: "甲",
@@ -123,23 +143,6 @@ export const entries = [
 			},
 		],
 	},
-	{
-		id: "清热蛊",
-		rank: 1,
-		family: "毒",
-		tier: "mass",
-		desc: "治疗类蛊虫，专去火毒之症",
-		art: DU,
-		skills: [
-			{
-				name: "清热",
-				kind: "template",
-				template: "armorTrade",
-				params: { value: 1, penalty: 1 },
-				info: "锁定技，你受到的属性伤害-1，受到的非属性伤害+1。",
-			},
-		],
-	},
 
 	// ===== 攻杀：消耗型，开一次就没了 =====
 	{
@@ -162,7 +165,7 @@ export const entries = [
 	{
 		id: "熊力蛊",
 		rank: 1,
-		family: "力",
+		family: "兽",
 		tier: "mass",
 		desc: "熊家的标志蛊虫，如同古月一族的月光蛊。以蜂蜜为食",
 		art: SHOU,
@@ -207,6 +210,40 @@ export const entries = [
 				template: "shaConvert",
 				params: { limit: 1 },
 				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用；你使用的【杀】造成伤害后，你摸一张牌。",
+			},
+		],
+	},
+	{
+		id: "黑豕蛊",
+		rank: 1,
+		family: "力",
+		tier: "mass",
+		desc: "消耗类蛊虫，增加给蛊师的力量，方源饮黑豕酒时常见此蛊",
+		art: LI,
+		skills: [
+			{
+				name: "豕力",
+				kind: "template",
+				template: "paySha",
+				params: { value: 1 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+1。",
+			},
+		],
+	},
+	{
+		id: "白豕蛊",
+		rank: 1,
+		family: "力",
+		tier: "mass",
+		desc: "同为消耗类力量蛊，与黑豕蛊是一对，常被拿来合炼白玉蛊",
+		art: LI,
+		skills: [
+			{
+				name: "白豕",
+				kind: "template",
+				template: "plusBan",
+				params: { sha: 1, ban: "shan" },
+				info: "锁定技，你的【杀】伤害+1；你不能使用或打出【闪】。",
 			},
 		],
 	},
@@ -292,6 +329,23 @@ export const entries = [
 				template: "stingDiscard",
 				params: {},
 				info: "锁定技，你造成伤害后，你弃置受伤角色一张牌。",
+			},
+		],
+	},
+	{
+		id: "驭犬蛊",
+		rank: 1,
+		family: "兽",
+		tier: "mass",
+		desc: "奴兽类蛊虫，形似玉石酷似狗头，可驭使犬类野兽，也是犬王传承的钥匙",
+		art: SHOU,
+		skills: [
+			{
+				name: "犬噬",
+				kind: "template",
+				template: "summonSha",
+				params: { range: 1 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离1以内的角色使用【杀】。",
 			},
 		],
 	},
@@ -402,19 +456,19 @@ export const entries = [
 		],
 	},
 	{
-		id: "大肚蛙",
+		id: "粉豕蛊",
 		rank: 1,
 		family: "酒食",
 		tier: "mass",
-		desc: "肚子里另有宽敞空间，能存下大量杂物，缺点是每次吐东西都要叫一声",
+		desc: "书里被拿来增肥的趣味蛊虫，吃了睡睡了吃",
 		art: SHI,
 		skills: [
 			{
-				name: "蛙腹",
+				name: "催肥",
 				kind: "template",
-				template: "storeHandcard",
-				params: { limit: 2 },
-				info: "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+				template: "plusBan",
+				params: { maxHandcard: 2, ban: "sha" },
+				info: "锁定技，你的手牌上限+2；你不能使用【杀】。",
 			},
 		],
 	},
@@ -436,6 +490,40 @@ export const entries = [
 		],
 	},
 	{
+		id: "皓珠蛊",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "后勤类蛊虫，专门用来封印蛊虫，使其陷入沉眠、易于保存",
+		art: SHI,
+		skills: [
+			{
+				name: "封蛊",
+				kind: "template",
+				template: "emptyDraw",
+				params: { count: 2 },
+				info: "锁定技，回合结束时，若你没有手牌，你摸两张牌。",
+			},
+		],
+	},
+	{
+		id: "狼吞蛊",
+		rank: 1,
+		family: "酒食",
+		tier: "mass",
+		desc: "狼头鱼肚，用于储存，是常山阴遗留下来的蛊虫",
+		art: SHI,
+		skills: [
+			{
+				name: "鱼肚",
+				kind: "template",
+				template: "plusBan",
+				params: { maxHandcard: 3, ban: "tao" },
+				info: "锁定技，你的手牌上限+3；你不能使用【桃】。",
+			},
+		],
+	},
+	{
 		id: "地听肉耳草",
 		rank: 1,
 		family: "草",
@@ -453,6 +541,23 @@ export const entries = [
 		],
 	},
 	{
+		id: "书虫",
+		rank: 1,
+		family: "虫",
+		tier: "mass",
+		desc: "将要记的东西喂给书虫吃，从此只要书虫不失，蛊师就能永远清晰地记得",
+		art: CHONG,
+		skills: [
+			{
+				name: "记诵",
+				kind: "template",
+				template: "peekTop",
+				params: { count: 3 },
+				info: "准备阶段，你可以观看牌堆顶三张牌，然后以任意顺序放回。",
+			},
+		],
+	},
+	{
 		id: "龙丸蛐蛐蛊",
 		rank: 1,
 		family: "虫",
@@ -466,40 +571,6 @@ export const entries = [
 				template: "distanceMod",
 				params: { toOthers: -1 },
 				info: "锁定技，你计算与其他角色的距离-1。",
-			},
-		],
-	},
-	{
-		id: "纸鹤蛊",
-		rank: 1,
-		family: "虫",
-		tier: "mass",
-		desc: "后勤类蛊虫，专门用来传信，也是进入三王传承中信王传承的钥匙",
-		art: CHONG,
-		skills: [
-			{
-				name: "纸鹤",
-				kind: "template",
-				template: "sendDraw",
-				params: {},
-				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色（无距离限制），然后摸一张牌。",
-			},
-		],
-	},
-	{
-		id: "留影存声蛊",
-		rank: 1,
-		family: "虫",
-		tier: "mass",
-		desc: "靠吸食光芒和声音为生，只能记录一次，记下的画面却历久弥新",
-		art: CHONG,
-		skills: [
-			{
-				name: "留影",
-				kind: "template",
-				template: "viewNoSha",
-				params: {},
-				info: "出牌阶段限一次，你可以观看一名其他角色的手牌，若如此做，本回合你不能使用【杀】。",
 			},
 		],
 	},
@@ -554,23 +625,6 @@ export const entries = [
 			},
 		],
 	},
-	{
-		id: "影殇蛊",
-		rank: 1,
-		family: "影",
-		tier: "mass",
-		desc: "持蛊者受多少伤，攻击者也要承受其中十分之一",
-		art: YING,
-		skills: [
-			{
-				name: "影殇",
-				kind: "template",
-				template: "reflectDiscard",
-				params: {},
-				info: "锁定技，你受到伤害后，伤害来源弃置一张牌。",
-			},
-		],
-	},
 
 	// ===== 禁忌：强，但代价写在明面上 =====
 	{
@@ -608,36 +662,19 @@ export const entries = [
 		],
 	},
 	{
-		id: "石窍蛊",
+		id: "跳僵蛊",
 		rank: 1,
 		family: "丹",
 		tier: "mass",
-		desc: "用一次就消失，把蛊师窍壁转成石壁，榨干空窍底蕴以换取瞬间巅峰",
+		desc: "僵尸类蛊虫中最基础的一种，靠蹦跳行走，是游僵蛊的前身",
 		art: DAN,
 		skills: [
 			{
-				name: "石窍",
+				name: "跳僵",
 				kind: "template",
-				template: "desperateHp",
-				params: { up: 2 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
-			},
-		],
-	},
-	{
-		id: "游僵蛊",
-		rank: 1,
-		family: "丹",
-		tier: "mass",
-		desc: "僵尸类蛊虫中最经典的一种，化身僵尸后只要定时吸血，就能苟且长存",
-		art: DAN,
-		skills: [
-			{
-				name: "游僵",
-				kind: "template",
-				template: "zombieV2",
-				params: { to: 2, handicap: 1 },
-				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至2点；之后你的手牌上限-1。",
+				template: "zombieSave",
+				params: {},
+				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
 			},
 		],
 	},

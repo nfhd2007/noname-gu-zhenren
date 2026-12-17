@@ -893,6 +893,75 @@ const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 				},
 			}`);
 
+/** 拿一块，丢一块：加杀伤或加手牌上限，代价是某类牌彻底不能用（白豕 / 粉豕 / 狼吞） */
+const plusBan = ({ sha = 0, maxHandcard = 0, ban = "" } = {}) => {
+	const mods = [];
+	if (maxHandcard > 0)
+		mods.push(`maxHandcard(player, num) {
+						return num + ${maxHandcard};
+					}`);
+	if (ban)
+		mods.push(`cardEnabled2(card) {
+						if (get.name(card) === ${JSON.stringify(ban)}) return false;
+					}`);
+	const trigger = sha
+		? `
+				trigger: { source: "damageBegin3" },
+				filter(event, player) {
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				forced: true,
+				content(event, trigger, player) {
+					event.num += ${sha};
+				},`
+		: "";
+	return raw(`{
+				mod: {
+					${mods.join(",\n\t\t\t\t\t")}
+				},${trigger}
+				ai: { neg: true },
+			}`);
+};
+
+/** 出牌阶段限一次，弃一张手牌，视为对距离 range 以内的角色使用【杀】 */
+const summonSha = ({ range = 1 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countCards("h") > 0 &&
+						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= ${range})
+					);
+				},
+				async content(event, trigger, player) {
+					const discard = await player.chooseToDiscard("h", "弃置一张手牌", 1).forResult();
+					if (!discard.bool) return;
+					const result = await player
+						.chooseTarget("视为对一名距离${range}以内的角色使用【杀】", (card, player, target) => {
+							return target !== player && player.distanceTo(target) <= ${range};
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						await player.useCard({ name: "sha" }, result.targets[0], false);
+					}
+				},
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 回合结束时若没有手牌则摸 count 张 */
+const emptyDraw = ({ count = 2 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.countCards("h") === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(${count});
+				},
+			}`);
+
 export const templates = {
 	armorForbid,
 	armorOnce,
@@ -942,6 +1011,9 @@ export const templates = {
 	scout,
 	guardOthers,
 	giveCard,
+	plusBan,
+	summonSha,
+	emptyDraw,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */

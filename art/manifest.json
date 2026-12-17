@@ -24,6 +24,12 @@
 		"seed": 23769
 	},
 	{
+		"id": "玉皮蛊",
+		"file": "甲.png",
+		"palette": "#b08d57",
+		"seed": 99845
+	},
+	{
 		"id": "蜥屋蛊",
 		"file": "甲.png",
 		"palette": "#b08d57",
@@ -34,12 +40,6 @@
 		"file": "骨.png",
 		"palette": "#cfd6dd",
 		"seed": 57699
-	},
-	{
-		"id": "清热蛊",
-		"file": "毒.png",
-		"palette": "#8f5bbf",
-		"seed": 97250
 	},
 	{
 		"id": "蛮力天牛蛊",
@@ -64,6 +64,18 @@
 		"file": "力.png",
 		"palette": "#c05a3a",
 		"seed": 358
+	},
+	{
+		"id": "黑豕蛊",
+		"file": "力.png",
+		"palette": "#c05a3a",
+		"seed": 19558
+	},
+	{
+		"id": "白豕蛊",
+		"file": "力.png",
+		"palette": "#c05a3a",
+		"seed": 98194
 	},
 	{
 		"id": "鳄力蛊",
@@ -94,6 +106,12 @@
 		"file": "毒.png",
 		"palette": "#8f5bbf",
 		"seed": 67080
+	},
+	{
+		"id": "驭犬蛊",
+		"file": "兽.png",
+		"palette": "#a8762f",
+		"seed": 35755
 	},
 	{
 		"id": "生息草",
@@ -132,10 +150,10 @@
 		"seed": 69247
 	},
 	{
-		"id": "大肚蛙",
+		"id": "粉豕蛊",
 		"file": "酒食.png",
 		"palette": "#d9b45c",
-		"seed": 88006
+		"seed": 85822
 	},
 	{
 		"id": "黄骆天牛蛊",
@@ -144,28 +162,34 @@
 		"seed": 36758
 	},
 	{
+		"id": "皓珠蛊",
+		"file": "酒食.png",
+		"palette": "#d9b45c",
+		"seed": 25245
+	},
+	{
+		"id": "狼吞蛊",
+		"file": "酒食.png",
+		"palette": "#d9b45c",
+		"seed": 90056
+	},
+	{
 		"id": "地听肉耳草",
 		"file": "草.png",
 		"palette": "#6fae5a",
 		"seed": 97891
 	},
 	{
+		"id": "书虫",
+		"file": "虫.png",
+		"palette": "#7fa8c9",
+		"seed": 56581
+	},
+	{
 		"id": "龙丸蛐蛐蛊",
 		"file": "虫.png",
 		"palette": "#7fa8c9",
 		"seed": 2891
-	},
-	{
-		"id": "纸鹤蛊",
-		"file": "虫.png",
-		"palette": "#7fa8c9",
-		"seed": 66334
-	},
-	{
-		"id": "留影存声蛊",
-		"file": "虫.png",
-		"palette": "#7fa8c9",
-		"seed": 90202
 	},
 	{
 		"id": "闪光蛊",
@@ -186,12 +210,6 @@
 		"seed": 27207
 	},
 	{
-		"id": "影殇蛊",
-		"file": "影.png",
-		"palette": "#5a5f8a",
-		"seed": 67956
-	},
-	{
 		"id": "青铜舍利蛊",
 		"file": "丹.png",
 		"palette": "#e0a83c",
@@ -204,15 +222,9 @@
 		"seed": 37150
 	},
 	{
-		"id": "石窍蛊",
+		"id": "跳僵蛊",
 		"file": "丹.png",
 		"palette": "#e0a83c",
-		"seed": 16496
-	},
-	{
-		"id": "游僵蛊",
-		"file": "丹.png",
-		"palette": "#e0a83c",
-		"seed": 92557
+		"seed": 98760
 	}
 ]
