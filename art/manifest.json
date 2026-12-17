@@ -122,13 +122,13 @@
 	{
 		"id": "生机叶",
 		"file": "草.png",
-		"palette": "#7dae5a",
+		"palette": "#80ae5a",
 		"seed": 54363
 	},
 	{
 		"id": "草人蛊",
 		"file": "草.png",
-		"palette": "#84ba72",
+		"palette": "#89ba72",
 		"seed": 57529
 	},
 	{
@@ -176,7 +176,7 @@
 	{
 		"id": "地听肉耳草",
 		"file": "草.png",
-		"palette": "#52994b",
+		"palette": "#59994b",
 		"seed": 97891
 	},
 	{
@@ -200,7 +200,7 @@
 	{
 		"id": "溪流蛊",
 		"file": "水.png",
-		"palette": "#4fa3c7",
+		"palette": "#4fb0c7",
 		"seed": 26675
 	},
 	{
@@ -218,13 +218,13 @@
 	{
 		"id": "十年寿蛊",
 		"file": "丹.png",
-		"palette": "#e0843c",
+		"palette": "#e0813c",
 		"seed": 37150
 	},
 	{
 		"id": "跳僵蛊",
 		"file": "丹.png",
-		"palette": "#e5a65b",
+		"palette": "#e5a25b",
 		"seed": 98760
 	},
 	{
@@ -260,7 +260,7 @@
 	{
 		"id": "水罩蛊",
 		"file": "水.png",
-		"palette": "#6a8fd0",
+		"palette": "#6aa6d0",
 		"seed": 65333
 	},
 	{
@@ -302,7 +302,7 @@
 	{
 		"id": "九叶生机草",
 		"file": "草.png",
-		"palette": "#5aae61",
+		"palette": "#5eae5a",
 		"seed": 49013
 	},
 	{
@@ -320,25 +320,25 @@
 	{
 		"id": "石窍蛊",
 		"file": "丹.png",
-		"palette": "#d69922",
+		"palette": "#d69022",
 		"seed": 16496
 	},
 	{
 		"id": "赤铁舍利蛊",
 		"file": "丹.png",
-		"palette": "#e0ba3c",
+		"palette": "#e0b03c",
 		"seed": 18289
 	},
 	{
 		"id": "百年寿蛊",
 		"file": "丹.png",
-		"palette": "#e5d45b",
+		"palette": "#e5c95b",
 		"seed": 81761
 	},
 	{
 		"id": "游僵蛊",
 		"file": "丹.png",
-		"palette": "#d6d522",
+		"palette": "#d6c422",
 		"seed": 92557
 	},
 	{
@@ -346,5 +346,23 @@
 		"file": "影.png",
 		"palette": "#655a8a",
 		"seed": 67956
+	},
+	{
+		"id": "雪球蛊",
+		"file": "水.png",
+		"palette": "#3a68b8",
+		"seed": 82449
+	},
+	{
+		"id": "木魅蛊",
+		"file": "草.png",
+		"palette": "#72ba78",
+		"seed": 44813
+	},
+	{
+		"id": "光牢蛊",
+		"file": "丹.png",
+		"palette": "#e0df3c",
+		"seed": 39697
 	}
 ]

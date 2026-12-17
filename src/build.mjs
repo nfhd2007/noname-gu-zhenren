@@ -7,6 +7,7 @@ import { expand } from "./templates.mjs";
 import { entries as coreEntries, meta } from "./data/core.mjs";
 import { entries as massEntries } from "./data/mass.mjs";
 import { entries as rank2Entries } from "./data/rank2.mjs";
+import { entries as rank3Entries } from "./data/rank3.mjs";
 import { entries as codexEntries } from "./data/codex.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -21,7 +22,7 @@ function assert(cond, msg) {
 	if (!cond) errors.push(msg);
 }
 
-const all = [...coreEntries, ...massEntries, ...rank2Entries];
+const all = [...coreEntries, ...massEntries, ...rank2Entries, ...rank3Entries];
 
 // ---------- 校验 ----------
 const seenId = new Set();
@@ -50,6 +51,17 @@ for (const e of all) {
 		const sig = serialize(expand(s));
 		if (skillDefs.has(s.name)) {
 			assert(skillDefs.get(s.name) === sig, `技能名冲突：${s.name} 在不同武将里定义不同（同名技能必须完全一致，请改名）`);
+		} else {
+			skillDefs.set(s.name, sig);
+		}
+	}
+	// 附加技能：不进武将技能表，只注册进 skill 包（给"临时赋予他人"的技能用）
+	for (const s of e.extraSkills || []) {
+		assert(s.name, `${e.id}: extraSkill 缺 name`);
+		assert(s.name !== e.id, `${e.id}: extraSkill 不能与武将同名`);
+		const sig = serialize(expand(s));
+		if (skillDefs.has(s.name)) {
+			assert(skillDefs.get(s.name) === sig, `技能名冲突：${s.name}（extraSkill）定义不一致`);
 		} else {
 			skillDefs.set(s.name, sig);
 		}
@@ -87,6 +99,12 @@ for (const e of all) {
 		skill[s.name] = expand(s);
 		translate[s.name] = s.name;
 		translate[`${s.name}_info`] = s.info;
+	}
+	for (const s of e.extraSkills || []) {
+		if (skill[s.name]) continue;
+		skill[s.name] = expand(s);
+		translate[s.name] = s.name;
+		translate[`${s.name}_info`] = s.info || "";
 	}
 	arts.push(e.art.file);
 }

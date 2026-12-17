@@ -1173,6 +1173,185 @@ const emptyDraw = ({ count = 2 } = {}) =>
 				},
 			}`);
 
+// ===== 批 6 新增（三转）：属性杀、控场、翻面、偏转 =====
+
+/** 出牌阶段限 limit 次，将一张手牌当带属性的【杀】使用（雪球：冰属性的杀） */
+const natureSha = ({ nature = "ice", limit = 1 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: ${limit},
+				filter(event, player, name) {
+					if (name) return false;
+					return player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.chooseToUse({
+						prompt: "将一张手牌当" + get.translation(${JSON.stringify(nature)}) + "属性【杀】使用",
+						filterCard() {
+							return true;
+						},
+						selectCard: 1,
+						viewAs: { name: "sha", nature: ${JSON.stringify(nature)} },
+						filterTarget(card, player, target) {
+							return player !== target && player.inRange(target);
+						},
+					}).forResult();
+				},
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 锁定技：你造成某属性伤害后，受伤角色跳过其下个出牌阶段（冰封） */
+const freezeOnHit = ({ nature = "ice" } = {}) =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (typeof event.hasNature !== "function" || !event.hasNature(${JSON.stringify(nature)})) return false;
+					return !!event.player && event.player !== player && event.player.isAlive();
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.skip("phaseUse");
+				},
+			}`);
+
+/** 回合结束时若本回合未造成伤害，摸牌或回血（生机 / 余音：没动手就是在养） */
+const idleReward = ({ kind = "draw", count = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					${
+						kind === "recover"
+							? "if (player.hp < player.maxHp) player.recover();"
+							: `player.draw(${count});`
+					}
+				},
+			}`);
+
+/** 出牌阶段限一次，令一名角色本回合不能使用【杀】（缠绕：缠缚） */
+const tangleSha = ({ extra = "缠缚" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("缠绕：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			}`);
+
+/** 被施加的禁杀技能（不挂在武将上，由 tangleSha 临时赋予） */
+const banShaAura = () =>
+	raw(`{
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === "sha") return false;
+					},
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return 0;
+					},
+				},
+			}`);
+
+/** 出牌阶段限一次，令一名角色翻面，然后其摸 count 张（光牢：锁住，但光总会透一点） */
+const turnOverDraw = ({ count = 2 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("光牢：令一名角色翻面，然后其摸" + ${count} + "张牌", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					await target.turnOver();
+					target.draw(${count});
+				},
+				ai: { order: 4, result: { player: 1 } },
+			}`);
+
+/** 当你成为【杀】的目标时，弃一张牌令此【杀】对你无效，然后摸一张（折射） */
+const deflectSha = () =>
+	raw(`{
+				trigger: { player: "useCardToTargeted" },
+				filter(event, player, name) {
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card || get.name(event.card) !== "sha") return false;
+					return player.countCards("he") > 0;
+				},
+				forced: true,
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "useCardToTargeted") return;
+					const result = await player.chooseToDiscard("he", "折射：弃一张牌，令此【杀】对你无效并摸一张牌", 1).forResult();
+					if (!result.bool) return;
+					if (trigger.targets) {
+						if (typeof trigger.targets.remove === "function") trigger.targets.remove(player);
+						else trigger.targets = trigger.targets.filter((current) => current !== player);
+					}
+					player.draw();
+				},
+				ai: { neg: true },
+			}`);
+
+/** 锁定技：你使用【杀】无距离限制，且【杀】伤害 +value（聚光） */
+const lightFocus = ({ value = 1 } = {}) =>
+	raw(`{
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += ${value};
+				},
+				mod: {
+					globalFrom(from, to, distance) {
+						return -99;
+					},
+				},
+				ai: { neg: true },
+			}`);
+
+/** 你的【杀】造成伤害后摸 count 张（存声：记下这一击的回响） */
+const shaHitDraw = ({ count = 1 } = {}) =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					player.draw(${count});
+				},
+			}`);
+
 export const templates = {
 	armorForbid,
 	armorOnce,
@@ -1232,6 +1411,15 @@ export const templates = {
 	leafHeal,
 	stealCard,
 	lifesteal,
+	natureSha,
+	freezeOnHit,
+	idleReward,
+	tangleSha,
+	banShaAura,
+	turnOverDraw,
+	deflectSha,
+	lightFocus,
+	shaHitDraw,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */

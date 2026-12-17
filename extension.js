@@ -724,6 +724,46 @@ export default function () {
 						img: "extension/蛊真人/影殇蛊.jpg",
 						trashBin: ["des:持蛊者受多少伤，攻击者也要承受其中十分之一"],
 					},
+					"雪球蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["雪球", "冰封", "凝霜"],
+						img: "extension/蛊真人/雪球蛊.jpg",
+						trashBin: ["des:三转蛊虫，凝真元成雪球，砸中即封，方源在青茅山雪战中的主力"],
+					},
+					"木魅蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["化魅", "魅息", "缠绕"],
+						img: "extension/蛊真人/木魅蛊.jpg",
+						trashBin: ["des:三转蛊虫，木道化魅，缠人而不伤人，越拖越难杀"],
+					},
+					"光牢蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["光牢", "折射", "聚光"],
+						img: "extension/蛊真人/光牢蛊.jpg",
+						trashBin: ["des:三转蛊虫，聚光成牢，锁住的不只是身体，连退路一并封死"],
+					},
+					"留影存声蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["留影", "存声", "余音"],
+						img: "extension/蛊真人/留影存声蛊.jpg",
+						trashBin: ["des:靠吸食光芒和声音为生，只能记录一次，记下的画面却历久弥新"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -796,6 +836,10 @@ export default function () {
 					"百年寿蛊": "百年寿蛊",
 					"游僵蛊": "游僵蛊",
 					"影殇蛊": "影殇蛊",
+					"雪球蛊": "雪球蛊",
+					"木魅蛊": "木魅蛊",
+					"光牢蛊": "光牢蛊",
+					"留影存声蛊": "留影存声蛊",
 				},
 			},
 			skill: {
@@ -2408,6 +2452,223 @@ export default function () {
 					},
 				},
 			},
+					"雪球": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.chooseToUse({
+						prompt: "将一张手牌当" + get.translation("ice") + "属性【杀】使用",
+						filterCard() {
+							return true;
+						},
+						selectCard: 1,
+						viewAs: { name: "sha", nature: "ice" },
+						filterTarget(card, player, target) {
+							return player !== target && player.inRange(target);
+						},
+					}).forResult();
+				},
+				ai: { order: 3, result: { player: 1 } },
+			},
+					"冰封": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (typeof event.hasNature !== "function" || !event.hasNature("ice")) return false;
+					return !!event.player && event.player !== player && event.player.isAlive();
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.skip("phaseUse");
+				},
+			},
+					"凝霜": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && event.hasNature("ice");
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"化魅": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && !event.hasNature();
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"魅息": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					if (player.hp < player.maxHp) player.recover();
+				},
+			},
+					"缠绕": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("缠绕：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill("缠缚", { player: "phaseAfter" });
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"缠缚": {
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === "sha") return false;
+					},
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return 0;
+					},
+				},
+			},
+					"光牢": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("光牢：令一名角色翻面，然后其摸" + 2 + "张牌", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					await target.turnOver();
+					target.draw(2);
+				},
+				ai: { order: 4, result: { player: 1 } },
+			},
+					"折射": {
+				trigger: { player: "useCardToTargeted" },
+				filter(event, player, name) {
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card || get.name(event.card) !== "sha") return false;
+					return player.countCards("he") > 0;
+				},
+				forced: true,
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "useCardToTargeted") return;
+					const result = await player.chooseToDiscard("he", "折射：弃一张牌，令此【杀】对你无效并摸一张牌", 1).forResult();
+					if (!result.bool) return;
+					if (trigger.targets) {
+						if (typeof trigger.targets.remove === "function") trigger.targets.remove(player);
+						else trigger.targets = trigger.targets.filter((current) => current !== player);
+					}
+					player.draw();
+				},
+				ai: { neg: true },
+			},
+					"聚光": {
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
+				},
+				mod: {
+					globalFrom(from, to, distance) {
+						return -99;
+					},
+				},
+				ai: { neg: true },
+			},
+					"留影": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark("gu_view") > 0;
+					return !player.hasMark("gu_view") && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					if (trigger && event.triggername === "phaseEnd") {
+						player.setMark("gu_view", 0, false);
+						return;
+					}
+					const result = await player
+						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.viewHandcards(result.targets[0]);
+					player.addMark("gu_view", 1, false);
+				},
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "sha" && player.countMark("gu_view") > 0) return false;
+					},
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			},
+					"存声": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"余音": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(2);
+				},
+			},
 				},
 				translate: {
 					"月刃": "月刃",
@@ -2596,6 +2857,32 @@ export default function () {
 					"影殇_info": "锁定技，你受到伤害后，伤害来源弃置一张牌。",
 					"影遁": "影遁",
 					"影遁_info": "锁定技，你计算与其他角色的距离-1。",
+					"雪球": "雪球",
+					"雪球_info": "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
+					"冰封": "冰封",
+					"冰封_info": "锁定技，你造成冰属性伤害后，受伤角色跳过其下个出牌阶段。",
+					"凝霜": "凝霜",
+					"凝霜_info": "锁定技，你受到的冰属性伤害-1。",
+					"化魅": "化魅",
+					"化魅_info": "锁定技，你受到的非属性伤害-1。",
+					"魅息": "魅息",
+					"魅息_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+					"缠绕": "缠绕",
+					"缠绕_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+					"缠缚": "缠缚",
+					"缠缚_info": "锁定技，本回合你不能使用【杀】。",
+					"光牢": "光牢",
+					"光牢_info": "出牌阶段限一次，你可以令一名角色翻面，然后其摸两张牌。",
+					"折射": "折射",
+					"折射_info": "锁定技，当你成为【杀】的目标时，你弃置一张牌，令此【杀】对你无效，然后摸一张牌。",
+					"聚光": "聚光",
+					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
+					"留影": "留影",
+					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】。",
+					"存声": "存声",
+					"存声_info": "锁定技，你的【杀】造成伤害后，你摸一张牌。",
+					"余音": "余音",
+					"余音_info": "锁定技，回合结束时，若你本回合未造成伤害，你摸两张牌。",
 				},
 			},
 			card: {
@@ -2680,6 +2967,10 @@ export default function () {
 				"丹.png",
 				"丹.png",
 				"影.png",
+				"水.png",
+				"草.png",
+				"丹.png",
+				"留影存声蛊.jpg",
 			],
 			card: [],
 			skill: [],
