@@ -340,15 +340,30 @@ const natureFilter = (nature) =>
 			? "return !event.hasNature()"
 			: `return event.hasNature(${JSON.stringify(nature)})`;
 
-/** 减伤 + 禁用某类牌（铜皮：皮硬，但用不了【闪】） */
-const armorForbid = ({ value = 1, nature = "normal", forbid = "shan" } = {}) =>
-	raw(`{
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					${natureFilter(nature)};
+/** 减伤 + 禁用某类牌（铜皮：皮硬，但用不了【闪】）
+ *  once > 0 时改为每回合只能减伤 once 次（二转的护身蛊必须能被砸穿，不能当墙）。 */
+const armorForbid = ({ value = 1, nature = "normal", forbid = "shan", once = 0, key = "gu_forbid" } = {}) => {
+	const natureCheck =
+		nature === "any"
+			? ""
+			: nature === "normal"
+				? "if (event.hasNature()) return false;"
+				: `if (!event.hasNature(${JSON.stringify(nature)})) return false;`;
+	return raw(`{
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					${natureCheck}
+					${once ? `if (player.countMark(${JSON.stringify(key)}) >= ${once}) return false;` : ""}
+					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark(${JSON.stringify(key)}, 0, false);
+						return;
+					}
+					${once ? `player.addMark(${JSON.stringify(key)}, 1, false);` : ""}
 					event.num = Math.max(0, event.num - ${value});
 				},
 				mod: {
@@ -358,6 +373,7 @@ const armorForbid = ({ value = 1, nature = "normal", forbid = "shan" } = {}) =>
 				},
 				ai: { neg: true },
 			}`);
+};
 
 /** 减伤，但每回合只能减一次（铁皮：一层壳，多段伤害能砸穿） */
 const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
@@ -550,6 +566,27 @@ const shaConvert = ({ limit = 1 } = {}) =>
 				trigger: { source: "damageEnd" },
 				forced: true,
 				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 出牌阶段限 limit 次，将【闪】当【杀】使用（黑鬃：不能闪，那就把闪当鬃刺出去） */
+const shanAsSha = ({ limit = 2 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: ${limit},
+				filter(event, player) {
+					return player.countCards("h", { name: "shan" }) > 0;
+				},
+				filterCard(card) {
+					return get.name(card) === "shan";
+				},
+				selectCard: 1,
+				position: "h",
+				viewAs: { name: "sha" },
+				prompt: "将一张【闪】当【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
+				},
+				ai: { order: 4, result: { target: -1 } },
 			}`);
 
 /** 【杀】无距离限制；对装备区有牌的角色伤害 +value（骨枪：射程远、够穿透） */
@@ -1103,6 +1140,7 @@ export const templates = {
 	paySha,
 	growSha,
 	shaConvert,
+	shanAsSha,
 	rangePierce,
 	pickOnHit,
 	poisonStack,

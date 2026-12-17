@@ -151,12 +151,75 @@ if (CHECK_ONLY) {
 }
 
 // 立绘合成清单：给 art/compose.ps1 用，避免配色在两处维护
+// 同一个家族底图会有 6~8 只共用，palette 完全相同的话选将界面会出现一串一样的图。
+// 所以这里按组内序号在 HSL 空间做微调（色相 ±20°、明度 ±7%），仍是家族色系，但每只可辨认。
+const hsl = (hex) => {
+	const n = parseInt(hex.slice(1), 16);
+	const r = ((n >> 16) & 255) / 255;
+	const g = ((n >> 8) & 255) / 255;
+	const b = (n & 255) / 255;
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+	let h = 0;
+	let s = 0;
+	if (max !== min) {
+		const d = max - min;
+		s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+		if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+		else if (max === g) h = ((b - r) / d + 2) / 6;
+		else h = ((r - g) / d + 4) / 6;
+	}
+	return [h, s, l];
+};
+const toHex = (h, s, l) => {
+	h = ((h % 1) + 1) % 1;
+	const f = (p, q, t) => {
+		if (t < 0) t += 1;
+		if (t > 1) t -= 1;
+		if (t < 1 / 6) return p + (q - p) * 6 * t;
+		if (t < 1 / 2) return q;
+		if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+		return p;
+	};
+	let r, g, b;
+	if (s === 0) r = g = b = l;
+	else {
+		const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+		const p = 2 * l - q;
+		r = f(p, q, h + 1 / 3);
+		g = f(p, q, h);
+		b = f(p, q, h - 1 / 3);
+	}
+	const c = (v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, "0");
+	return "#" + c(r) + c(g) + c(b);
+};
+const tints = (hex, i, n) => {
+	const [h, s, l] = hsl(hex);
+	if (n <= 1) return hex;
+	const hue = ((i / (n - 1)) - 0.5) * (40 / 360);
+	const lig = (((i % 3) - 1) * 7) / 100;
+	return toHex(h + hue, Math.max(0.15, Math.min(0.9, s)), Math.max(0.2, Math.min(0.8, l + lig)));
+};
+
+const familyGroups = new Map();
+for (const e of all) {
+	if (e.art.kind !== "family") continue;
+	const key = `${e.art.file}|${e.art.palette || "#8899aa"}`;
+	if (!familyGroups.has(key)) familyGroups.set(key, []);
+	familyGroups.get(key).push(e.id);
+}
+const tintOf = new Map();
+for (const [, ids] of familyGroups) ids.forEach((id, i) => tintOf.set(id, { i, n: ids.length }));
+
 const manifest = all
 	.filter((e) => e.art.kind === "family")
 	.map((e) => {
 		let h = 0;
 		for (const ch of e.id) h = (h * 31 + ch.codePointAt(0)) % 100000;
-		return { id: e.id, file: e.art.file, palette: e.art.palette || "#8899aa", seed: h };
+		const base = e.art.palette || "#8899aa";
+		const t = tintOf.get(e.id);
+		return { id: e.id, file: e.art.file, palette: t ? tints(base, t.i, t.n) : base, seed: h };
 	});
 writeFileSync(ROOT + "art/manifest.json", JSON.stringify(manifest, null, "\t"), "utf8");
 if (warn.length) {

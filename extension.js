@@ -1098,12 +1098,20 @@ export default function () {
 						},
 					},
 					"铜皮": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return !event.hasNature();
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_forbid") > 0;
+					if (event.hasNature()) return false;
+					
+					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_forbid", 0, false);
+						return;
+					}
+					
 					event.num = Math.max(0, event.num - 1);
 				},
 				mod: {
@@ -1688,25 +1696,21 @@ export default function () {
 			},
 					"鬃撞": {
 				enable: "phaseUse",
-				usable: 1,
+				usable: 2,
 				filter(event, player) {
-					if (event.name === "damageBegin3") {
-						return !!event.card && get.name(event.card) === "sha" && player.countMark("gu_pay") > 0;
-					}
-					return player.countCards("h") > 0;
+					return player.countCards("h", { name: "shan" }) > 0;
 				},
-				async content(event, trigger, player) {
-					if (event.name === "damageBegin3") {
-						player.setMark("gu_pay", 0, false);
-						event.num += 2;
-						return;
-					}
-					const result = await player.chooseToDiscard("h", "棕熊本力：弃一张手牌，令本回合你的【杀】伤害+2", 1, true).forResult();
-					if (result.bool) player.addMark("gu_pay", 1, false);
+				filterCard(card) {
+					return get.name(card) === "shan";
 				},
-				trigger: { source: "damageBegin3" },
-				forced: true,
-				ai: { order: 3, result: { player: 1 } },
+				selectCard: 1,
+				position: "h",
+				viewAs: { name: "sha" },
+				prompt: "将一张【闪】当【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
+				},
+				ai: { order: 4, result: { target: -1 } },
 			},
 					"芒刺": {
 				mod: {
@@ -1724,17 +1728,25 @@ export default function () {
 				},
 			},
 					"月华": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					return player.countCards("h") >= 1;
-				},
-				async content(event, trigger, player) {
-					await player.chooseToDiscard("h", 1, true).forResult();
-					player.draw(2);
-				},
-				ai: { order: 2, result: { player: 1 } },
-			},
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.countCards("h") > 0;
+					},
+						content: async function content(event, trigger, player) {
+						await player.chooseToDiscard("h", "月华：弃置一张手牌，然后摸牌", 1, true).forResult();
+						const used = player.getHistory("useCard").filter(function (evt) {
+							return evt.card && get.name(evt.card) === "sha";
+						});
+						await player.draw(used.length ? 1 : 2);
+					},
+						ai: {
+							order: 6,
+							result: {
+								player: 1,
+							},
+						},
+					},
 					"旋枪": {
 				mod: {
 					attackRange(player, num) {
@@ -1761,12 +1773,20 @@ export default function () {
 				},
 			},
 					"玉身": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return !event.hasNature();
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_yushen") > 0;
+					if (event.hasNature()) return false;
+					if (player.countMark("gu_yushen") >= 1) return false;
+					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_yushen", 0, false);
+						return;
+					}
+					player.addMark("gu_yushen", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
 				mod: {
@@ -1793,12 +1813,20 @@ export default function () {
 				ai: { neg: true },
 			},
 					"月衣": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return !event.hasNature();
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_yueyi") > 0;
+					if (event.hasNature()) return false;
+					if (player.countMark("gu_yueyi") >= 1) return false;
+					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_yueyi", 0, false);
+						return;
+					}
+					player.addMark("gu_yueyi", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
 				mod: {
@@ -1820,12 +1848,20 @@ export default function () {
 				ai: { neg: true },
 			},
 					"水幕": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_shuimu") > 0;
+					
+					if (player.countMark("gu_shuimu") >= 1) return false;
 					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_shuimu", 0, false);
+						return;
+					}
+					player.addMark("gu_shuimu", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
 				mod: {
@@ -2178,12 +2214,20 @@ export default function () {
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"铁壳": {
-				trigger: { player: "damageBegin3" },
-				filter(event) {
-					return !event.hasNature();
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				filter(event, player) {
+					if (event.name === "phaseBegin") return player.countMark("gu_tieke") > 0;
+					if (event.hasNature()) return false;
+					if (player.countMark("gu_tieke") >= 1) return false;
+					return true;
 				},
 				forced: true,
-				content(event) {
+				content(event, trigger, player) {
+					if (trigger.name === "phaseBegin") {
+						player.setMark("gu_tieke", 0, false);
+						return;
+					}
+					player.addMark("gu_tieke", 1, false);
 					event.num = Math.max(0, event.num - 1);
 				},
 				mod: {
@@ -2390,25 +2434,25 @@ export default function () {
 					"黑鬃": "黑鬃",
 					"黑鬃_info": "锁定技，你的【杀】伤害+2；你不能使用或打出【闪】。",
 					"鬃撞": "鬃撞",
-					"鬃撞_info": "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
+					"鬃撞_info": "出牌阶段限两次，你可以将一张【闪】当【杀】使用。",
 					"芒刺": "芒刺",
 					"芒刺_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
 					"月华": "月华",
-					"月华_info": "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
+					"月华_info": "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌；若你本回合已使用过【杀】，改为摸一张牌。",
 					"旋枪": "旋枪",
 					"旋枪_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+2。",
 					"穿骨": "穿骨",
 					"穿骨_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 					"玉身": "玉身",
-					"玉身_info": "锁定技，你受到的非属性伤害-1；你不能使用【桃】。",
+					"玉身_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【桃】。",
 					"玉力": "玉力",
 					"玉力_info": "锁定技，你的【杀】伤害+1；你的手牌上限-1。",
 					"月衣": "月衣",
-					"月衣_info": "锁定技，你受到的非属性伤害-1；你不能使用【杀】。",
+					"月衣_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【杀】。",
 					"霓裳": "霓裳",
 					"霓裳_info": "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
 					"水幕": "水幕",
-					"水幕_info": "锁定技，你受到的任何伤害-1；你不能使用【杀】。",
+					"水幕_info": "锁定技，每回合你受到的第一点伤害-1；你不能使用【杀】。",
 					"回流": "回流",
 					"回流_info": "你受到伤害后，可弃置一张手牌，进行一次判定，若结果为红色，你回复1点体力。",
 					"藏鳞": "藏鳞",
@@ -2454,7 +2498,7 @@ export default function () {
 					"赤铁": "赤铁",
 					"赤铁_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你不能再使用【桃】。",
 					"铁壳": "铁壳",
-					"铁壳_info": "锁定技，你受到的非属性伤害-1；你不能使用或打出【闪】。",
+					"铁壳_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用或打出【闪】。",
 					"增寿": "增寿",
 					"增寿_info": "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
 					"养生": "养生",

@@ -40,9 +40,9 @@ export const entries = [
 			{
 				name: "鬃撞",
 				kind: "template",
-				template: "paySha",
-				params: { value: 2 },
-				info: "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
+				template: "shanAsSha",
+				params: { limit: 2 },
+				info: "出牌阶段限两次，你可以将一张【闪】当【杀】使用。",
 			},
 		],
 	},
@@ -63,10 +63,28 @@ export const entries = [
 			},
 			{
 				name: "月华",
-				kind: "template",
-				template: "drawPhaseUse",
-				params: { count: 2, cost: 1 },
-				info: "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌；若你本回合已使用过【杀】，改为摸一张牌。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter: function filter(event, player) {
+						return player.countCards("h") > 0;
+					},
+					content: async function content(event, trigger, player) {
+						await player.chooseToDiscard("h", "月华：弃置一张手牌，然后摸牌", 1, true).forResult();
+						const used = player.getHistory("useCard").filter(function (evt) {
+							return evt.card && get.name(evt.card) === "sha";
+						});
+						await player.draw(used.length ? 1 : 2);
+					},
+					ai: {
+						order: 6,
+						result: {
+							player: 1,
+						},
+					},
+				},
 			},
 		],
 	},
@@ -108,8 +126,8 @@ export const entries = [
 				name: "玉身",
 				kind: "template",
 				template: "armorForbid",
-				params: { value: 1, nature: "normal", forbid: "tao" },
-				info: "锁定技，你受到的非属性伤害-1；你不能使用【桃】。",
+				params: { value: 1, nature: "normal", forbid: "tao", once: 1, key: "gu_yushen" },
+				info: "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【桃】。",
 			},
 			{
 				name: "玉力",
@@ -132,8 +150,8 @@ export const entries = [
 				name: "月衣",
 				kind: "template",
 				template: "armorForbid",
-				params: { value: 1, nature: "normal", forbid: "sha" },
-				info: "锁定技，你受到的非属性伤害-1；你不能使用【杀】。",
+				params: { value: 1, nature: "normal", forbid: "sha", once: 1, key: "gu_yueyi" },
+				info: "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【杀】。",
 			},
 			{
 				name: "霓裳",
@@ -156,8 +174,8 @@ export const entries = [
 				name: "水幕",
 				kind: "template",
 				template: "armorForbid",
-				params: { value: 1, nature: "any", forbid: "sha" },
-				info: "锁定技，你受到的任何伤害-1；你不能使用【杀】。",
+				params: { value: 1, nature: "any", forbid: "sha", once: 1, key: "gu_shuimu" },
+				info: "锁定技，每回合你受到的第一点伤害-1；你不能使用【杀】。",
 			},
 			{
 				name: "回流",
@@ -435,8 +453,8 @@ export const entries = [
 				name: "铁壳",
 				kind: "template",
 				template: "armorForbid",
-				params: { value: 1, nature: "normal", forbid: "shan" },
-				info: "锁定技，你受到的非属性伤害-1；你不能使用或打出【闪】。",
+				params: { value: 1, nature: "normal", forbid: "shan", once: 1, key: "gu_tieke" },
+				info: "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用或打出【闪】。",
 			},
 		],
 	},
