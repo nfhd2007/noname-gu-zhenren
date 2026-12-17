@@ -20,8 +20,8 @@ const reduceDamage = ({ value = 1, nature = "any", min = 0 } = {}) =>
 						nature === "any"
 							? "return true"
 							: nature === "normal"
-								? "return !event.hasNature()"
-								: `return event.hasNature(${JSON.stringify(nature)})`
+								? "return typeof event.hasNature === 'function' && !event.hasNature()"
+								: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`
 					};
 				},
 				content(event) {
@@ -337,8 +337,8 @@ const natureFilter = (nature) =>
 	nature === "any"
 		? "return true"
 		: nature === "normal"
-			? "return !event.hasNature()"
-			: `return event.hasNature(${JSON.stringify(nature)})`;
+			? "return typeof event.hasNature === 'function' && !event.hasNature()"
+			: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`;
 
 /** 减伤 + 禁用某类牌（铜皮：皮硬，但用不了【闪】）
  *  once > 0 时改为每回合只能减伤 once 次（二转的护身蛊必须能被砸穿，不能当墙）。 */
@@ -347,8 +347,8 @@ const armorForbid = ({ value = 1, nature = "normal", forbid = "shan", once = 0, 
 		nature === "any"
 			? ""
 			: nature === "normal"
-				? "if (event.hasNature()) return false;"
-				: `if (!event.hasNature(${JSON.stringify(nature)})) return false;`;
+				? "if (typeof event.hasNature !== 'function' || event.hasNature()) return false;"
+				: `if (typeof event.hasNature !== 'function' || !event.hasNature(${JSON.stringify(nature)})) return false;`;
 	return raw(`{
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
 				filter(event, player) {
@@ -454,6 +454,9 @@ const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
 				trigger: { player: "damageBegin3" },
 				forced: true,
 				content(event) {
+					// StepCompiler 在 arrangeTrigger 阶段会预编译函数体，那时 event 是假事件，
+					// 连 hasNature 都没有，必须先探一下类型，否则运行到中途就崩。
+					if (typeof event.hasNature !== "function") return;
 					if (event.hasNature()) event.num = Math.max(0, event.num - ${value});
 					else event.num += ${penalty};
 				},
@@ -1062,6 +1065,9 @@ const lifesteal = () =>
 						player.setMark("gu_stealhp", 0, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageEnd 就直接退出，
+					// 否则会真的给人回血。
+					if (event.name !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
 					player.recover(1);
 				},

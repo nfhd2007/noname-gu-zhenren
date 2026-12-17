@@ -852,7 +852,7 @@ export default function () {
 						},
 						forced: true,
 						filter: function filter(event) {
-							return event.card && get.name(event.card) == "sha" && !event.hasNature();
+							return !!(event.card && get.name(event.card) == "sha" && typeof event.hasNature === "function" && !event.hasNature());
 						},
 						content: async function content(event, trigger) {
 							if (trigger.num > 0) {
@@ -917,7 +917,7 @@ export default function () {
 						},
 						forced: true,
 						filter: function filter(event) {
-							return event.hasNature();
+							return typeof event.hasNature === "function" && event.hasNature();
 						},
 						content: async function content(event, trigger) {
 							if (trigger.num > 0) {
@@ -1104,7 +1104,7 @@ export default function () {
 					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
 					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
 					if (event.name !== "damageBegin3") return false;
-					if (event.hasNature()) return false;
+					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					
 					return true;
 				},
@@ -1148,7 +1148,7 @@ export default function () {
 					"青丝": {
 				trigger: { player: "damageBegin3" },
 				filter(event) {
-					return !event.hasNature();
+					return typeof event.hasNature === 'function' && !event.hasNature();
 				},
 				forced: true,
 				content(event) {
@@ -1786,7 +1786,7 @@ export default function () {
 					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
 					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
 					if (event.name !== "damageBegin3") return false;
-					if (event.hasNature()) return false;
+					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_yushen") >= 1) return false;
 					return true;
 				},
@@ -1830,7 +1830,7 @@ export default function () {
 					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
 					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
 					if (event.name !== "damageBegin3") return false;
-					if (event.hasNature()) return false;
+					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_yueyi") >= 1) return false;
 					return true;
 				},
@@ -1975,6 +1975,9 @@ export default function () {
 				trigger: { player: "damageBegin3" },
 				forced: true,
 				content(event) {
+					// StepCompiler 在 arrangeTrigger 阶段会预编译函数体，那时 event 是假事件，
+					// 连 hasNature 都没有，必须先探一下类型，否则运行到中途就崩。
+					if (typeof event.hasNature !== "function") return;
 					if (event.hasNature()) event.num = Math.max(0, event.num - 1);
 					else event.num += 1;
 				},
@@ -2239,7 +2242,7 @@ export default function () {
 					// 注意：阶段开始前，无名杀会用 arrangeTrigger 之类的假事件调一次 filter，
 					// 那种事件没有 hasNature()，所以必须先按事件名挡掉，否则选将/开局直接抛异常。
 					if (event.name !== "damageBegin3") return false;
-					if (event.hasNature()) return false;
+					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
 					if (player.countMark("gu_tieke") >= 1) return false;
 					return true;
 				},
@@ -2323,6 +2326,9 @@ export default function () {
 						player.setMark("gu_stealhp", 0, false);
 						return;
 					}
+					// 预编译阶段会用假事件试跑一遍函数体，事件名不是 damageEnd 就直接退出，
+					// 否则会真的给人回血。
+					if (event.name !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
 					player.recover(1);
 				},

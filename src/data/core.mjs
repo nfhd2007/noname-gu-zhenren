@@ -106,7 +106,7 @@ export const entries = [
 					},
 					forced: true,
 					filter: function filter(event) {
-							return event.card && get.name(event.card) == "sha" && !event.hasNature();
+							return !!(event.card && get.name(event.card) == "sha" && typeof event.hasNature === "function" && !event.hasNature());
 						},
 					content: async function content(event, trigger) {
 							if (trigger.num > 0) {
@@ -243,7 +243,7 @@ export const entries = [
 					},
 					forced: true,
 					filter: function filter(event) {
-							return event.hasNature();
+							return typeof event.hasNature === "function" && event.hasNature();
 						},
 					content: async function content(event, trigger) {
 							if (trigger.num > 0) {
