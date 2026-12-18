@@ -477,6 +477,8 @@ const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 				forced: true,
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
+					if (!event.player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
 					${natureCheck};
 				},
 				async content(event, trigger, player) {
