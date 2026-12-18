@@ -1178,26 +1178,24 @@ const emptyDraw = ({ count = 2 } = {}) =>
 /** 出牌阶段限 limit 次，将一张手牌当带属性的【杀】使用（雪球：冰属性的杀） */
 const natureSha = ({ nature = "ice", limit = 1 } = {}) =>
 	raw(`{
-				enable: "phaseUse",
+				enable: "chooseToUse",
 				usable: ${limit},
-				filter(event, player, name) {
-					if (name) return false;
-					return player.countCards("h") > 0;
+				position: "h",
+				filterCard() {
+					return true;
 				},
-				async content(event, trigger, player) {
-					await player.chooseToUse({
-						prompt: "将一张手牌当" + get.translation(${JSON.stringify(nature)}) + "属性【杀】使用",
-						filterCard() {
-							return true;
-						},
-						selectCard: 1,
-						viewAs: { name: "sha", nature: ${JSON.stringify(nature)} },
-						filterTarget(card, player, target) {
-							return player !== target && player.inRange(target);
-						},
-					}).forResult();
+				selectCard: 1,
+				viewAs: { name: "sha", nature: ${JSON.stringify(nature)} },
+				prompt: "将一张手牌当" + get.translation(${JSON.stringify(nature)}) + "属性【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
 				},
-				ai: { order: 3, result: { player: 1 } },
+				ai: {
+					order: 3,
+					result: { player: 1 },
+					effect: { player: [1, 2] },
+					threaten: 0.8,
+				},
 			}`);
 
 /** 锁定技：你造成某属性伤害后，受伤角色跳过其下个出牌阶段（冰封） */

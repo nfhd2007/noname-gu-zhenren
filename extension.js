@@ -2453,26 +2453,24 @@ export default function () {
 				},
 			},
 					"雪球": {
-				enable: "phaseUse",
+				enable: "chooseToUse",
 				usable: 1,
-				filter(event, player, name) {
-					if (name) return false;
-					return player.countCards("h") > 0;
+				position: "h",
+				filterCard() {
+					return true;
 				},
-				async content(event, trigger, player) {
-					await player.chooseToUse({
-						prompt: "将一张手牌当" + get.translation("ice") + "属性【杀】使用",
-						filterCard() {
-							return true;
-						},
-						selectCard: 1,
-						viewAs: { name: "sha", nature: "ice" },
-						filterTarget(card, player, target) {
-							return player !== target && player.inRange(target);
-						},
-					}).forResult();
+				selectCard: 1,
+				viewAs: { name: "sha", nature: "ice" },
+				prompt: "将一张手牌当" + get.translation("ice") + "属性【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
 				},
-				ai: { order: 3, result: { player: 1 } },
+				ai: {
+					order: 3,
+					result: { player: 1 },
+					effect: { player: [1, 2] },
+					threaten: 0.8,
+				},
 			},
 					"冰封": {
 				trigger: { source: "damageEnd" },
