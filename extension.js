@@ -18,7 +18,87 @@ export default function () {
 			game.saveConfig("characters", lib.config.characters);
 		}
 	},
-		precontent: function precontent() {},
+		precontent: function precontent() {
+		// 选将界面按体力（= 转数）筛选。原生只有势力 / 武将包两个维度，没有体力。
+		// 挂两处：dialog.getCurrentCapt 叠加条件（原生每次重绘都会经过它，势力页签不会覆盖体力）；
+		// 自己的档位按钮则用独立 CSS 类隐藏，绝不碰 nodisplay / style.display——
+		// 那两个是原生重绘和分页共用的，手动改会把整页按钮藏空。
+		try {
+			if (!document.querySelector("#gu-hp-style")) {
+				const style = document.createElement("style");
+				style.id = "gu-hp-style";
+				style.innerHTML = ".gu-hp-hide{display:none !important;}";
+				document.head.appendChild(style);
+			}
+			const raw = ui.create.characterDialog;
+			if (!raw || raw.__guWrapped) return;
+			const wrapped = function () {
+				const dialog = raw.apply(this, arguments);
+				try {
+					if (!dialog || !dialog.buttons || !dialog.buttons.length) return dialog;
+					const hasGu = dialog.buttons.some(function (btn) {
+						const info = lib.character[btn.link];
+						return info && typeof info.img === "string" && info.img.indexOf("extension/蛊真人/") === 0;
+					});
+					if (!hasGu) return dialog;
+
+					dialog.__guHp = 0;
+					const gcc = dialog.getCurrentCapt;
+					dialog.getCurrentCapt = function (link, capt, noalph) {
+						const res = gcc.call(this, link, capt, noalph);
+						if (res == null || !dialog.__guHp) return res;
+						const info = lib.character[link];
+						if (!info) return null;
+						return info.hp === dialog.__guHp ? res : null;
+					};
+
+					const refresh = function () {
+						for (let i = 0; i < dialog.buttons.length; i++) {
+							const btn = dialog.buttons[i];
+							const info = lib.character[btn.link];
+							btn.classList.toggle("gu-hp-hide", !!dialog.__guHp && (!info || info.hp !== dialog.__guHp));
+						}
+					};
+
+					const hps = [];
+					for (let i = 0; i < dialog.buttons.length; i++) {
+						const info = lib.character[dialog.buttons[i].link];
+						if (info && typeof info.hp === "number" && hps.indexOf(info.hp) < 0) hps.push(info.hp);
+					}
+					hps.sort(function (a, b) {
+						return a - b;
+					});
+					const bar = ui.create.div(".gu-hp-filter");
+					bar.style.cssText = "margin-top:6px;text-align:center;";
+					bar.setAttribute("title", "按体力（转数）筛选");
+					hps.forEach(function (hp) {
+						const span = ui.create.div(".tdnode.pointerdiv.shadowed.reduce_radius.reduce_margin", String(hp), bar);
+						span.style.margin = "3px";
+						span.hp = hp;
+						span.setAttribute("title", hp + " 血（" + hp + " 转）");
+						span.addEventListener(lib.config.touchscreen ? "touchend" : "click", function () {
+							dialog.__guHp = dialog.__guHp === hp ? 0 : hp;
+							for (let i = 0; i < bar.children.length; i++) {
+								const s = bar.children[i];
+								s.classList.toggle("thundertext", !!dialog.__guHp && s.hp === dialog.__guHp);
+							}
+							refresh();
+						});
+					});
+					const caps = dialog.content.querySelector(".caption.pointerspan");
+					if (caps && caps.parentNode) caps.parentNode.insertBefore(bar, caps.nextSibling);
+					else dialog.content.appendChild(bar);
+				} catch (e) {
+					console.error("[蛊真人] 体力筛选挂载失败", e);
+				}
+				return dialog;
+			};
+			wrapped.__guWrapped = true;
+			ui.create.characterDialog = wrapped;
+		} catch (e) {
+			console.error("[蛊真人] 选将界面挂载失败", e);
+		}
+	},
 		help: {},
 		config: {},
 		package: {
