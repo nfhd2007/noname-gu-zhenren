@@ -2875,8 +2875,8 @@ export default function () {
 					trigger.num += 1;
 				},
 				mod: {
-					globalFrom(from, to, distance) {
-						return -99;
+					targetInRange(card, player) {
+						if (card && get.name(card) === "sha") return true;
 					},
 				},
 				ai: { neg: true },

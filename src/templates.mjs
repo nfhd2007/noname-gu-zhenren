@@ -1437,8 +1437,8 @@ const lightFocus = ({ value = 1 } = {}) =>
 					trigger.num += ${value};
 				},
 				mod: {
-					globalFrom(from, to, distance) {
-						return -99;
+					targetInRange(card, player) {
+						if (card && get.name(card) === "sha") return true;
 					},
 				},
 				ai: { neg: true },
