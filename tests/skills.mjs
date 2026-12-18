@@ -44,14 +44,22 @@ function mkP(opt = {}) {
 		__discarded: 0,
 		countCards: () => cards.length,
 		countDiscardableCards: () => cards.length,
+		hasDiscardableCards: () => cards.length > 0,
 		isAlive: () => p.alive,
 		isDamaged: () => p.hp < p.maxHp,
-		chooseToDiscard: () => {
+		chooseToDiscard: (arg) => {
+			// 新写法传的是对象；旧写法是 (prompt, num, position)。两种都记下来方便断言
+			p.__lastArgs = arg;
 			const self = {
 				set() {
 					return self;
 				},
-				forResult: async () => (p.__answer ? { bool: true, cards: [cards[0]] } : { bool: false, cards: [] }),
+				forResult: async () => {
+					if (!p.__answer || !cards.length) return { bool: false, cards: [] };
+					const taken = [cards.shift()];
+					p.__discarded += taken.length;
+					return { bool: true, cards: taken };
+				},
 			};
 			return self;
 		},
@@ -109,7 +117,7 @@ const sk = (id, name) => {
 	return { s, obj: load(s.template, s.params) };
 };
 
-// ================= 玉身（白玉蛊）：非属性伤害 -1，挡一次弃一张 =================
+// ================= 玉身（白玉蛊）：非属性伤害 -1，挡一次必须交一张牌 =================
 {
 	const { obj } = sk("白玉蛊", "玉身");
 
@@ -117,45 +125,39 @@ const sk = (id, name) => {
 	ok("玉身 filter 普通伤害", obj.filter(dmg(p, 1, null), p, "damageBegin3") === true);
 	ok("玉身 filter 火伤害被挡", obj.filter(dmg(p, 1, "fire"), p, "damageBegin3") === false);
 	ok("玉身 filter 阶段名不符", obj.filter(dmg(p, 1), p, "damageBegin4") === false);
+	ok("玉身 是锁定技（forced）", obj.forced === true, obj.forced);
+	ok("玉身 不再走 cost", obj.cost === undefined, Object.keys(obj));
 
-	// cost：有牌且愿意弃
+	// 有牌且交牌 → 弃 1 张 + 减 1
 	p = mkP({ cards: 2, discard: true });
-	let ev = { skill: { name: "玉身" } };
-	await obj.cost(ev, dmg(p, 1), p);
-	ok("玉身 cost 弃牌后 bool", ev.result && ev.result.bool === true, ev.result);
-	ok("玉身 cost 带出 1 张牌", ev.result && ev.result.cards.length === 1, ev.result);
-
-	// cost：有牌但拒绝
-	p = mkP({ cards: 2, discard: false });
-	ev = { skill: { name: "玉身" } };
-	await obj.cost(ev, dmg(p, 1), p);
-	ok("玉身 cost 拒绝时不发动", ev.result && ev.result.bool === false, ev.result);
-
-	// cost：无牌照样减伤
-	p = mkP({ cards: 0 });
-	ev = { skill: { name: "玉身" } };
-	await obj.cost(ev, dmg(p, 1), p);
-	ok("玉身 cost 无牌直接发动", ev.result && ev.result.bool === true && ev.result.cards.length === 0, ev.result);
-
-	// content：带牌 → 弃 1 张 + 减 1
-	p = mkP({ cards: 2 });
 	let t = dmg(p, 1);
-	await obj.content(skEvt("玉身", "damageBegin3", [1]), t, p);
-	ok("玉身 content 弃 1 张", p.__discarded === 1, p.__discarded);
-	ok("玉身 content 1 伤变 0", t.num === 0, t.num);
+	await obj.content(skEvt("玉身", "damageBegin3"), t, p);
+	ok("玉身 弃 1 张", p.__discarded === 1, p.__discarded);
+	ok("玉身 1 伤变 0", t.num === 0, t.num);
+	// 关键回归点：弃牌框必须让玩家自己挑，不能被框架自动弃
+	const args = p.__lastArgs || {};
+	ok("玉身 弃牌位置是 he（可弃装备）", args.position === "he", args.position);
+	ok("玉身 弃牌是强制的", args.forced === true, args.forced);
+	ok("玉身 selectCard 是函数（否则会被自动弃）", typeof args.selectCard === "function", typeof args.selectCard);
 
-	// content：不带牌 → 不弃 + 减 1
+	// 有牌但玩家取消 → 不弃也不减
+	p = mkP({ cards: 2, discard: false });
+	t = dmg(p, 1);
+	await obj.content(skEvt("玉身", "damageBegin3"), t, p);
+	ok("玉身 取消弃牌时不改数值", t.num === 1 && p.__discarded === 0, { num: t.num, d: p.__discarded });
+
+	// 无牌 → 直接减伤，不要求弃
 	p = mkP({ cards: 0 });
 	t = dmg(p, 1);
-	await obj.content(skEvt("玉身", "damageBegin3", []), t, p);
-	ok("玉身 content 无牌不弃", p.__discarded === 0, p.__discarded);
-	ok("玉身 content 无牌仍减伤", t.num === 0, t.num);
+	await obj.content(skEvt("玉身", "damageBegin3"), t, p);
+	ok("玉身 无牌不弹框", p.__lastArgs === undefined, p.__lastArgs);
+	ok("玉身 无牌仍减伤", t.num === 0, t.num);
 
-	// content：3 伤只减 1
+	// 3 伤只减 1
 	p = mkP({ cards: 1 });
 	t = dmg(p, 3);
-	await obj.content(skEvt("玉身", "damageBegin3", []), t, p);
-	ok("玉身 content 只减 1 点", t.num === 2, t.num);
+	await obj.content(skEvt("玉身", "damageBegin3"), t, p);
+	ok("玉身 只减 1 点", t.num === 2, t.num);
 }
 
 // ================= 玉力（白玉蛊）：杀伤 +1，手牌上限 -1 =================
@@ -208,15 +210,18 @@ const sk = (id, name) => {
 	// 弃牌 → 对方少受 1
 	const giver = mkP({ cards: 2 });
 	let t = dmg(other, 2);
-	await obj.content(skEvt("月衣", "damageBegin3", [1]), t, giver);
-	ok("月衣 content 弃 1 张", giver.__discarded === 1, giver.__discarded);
-	ok("月衣 content 2 伤变 1", t.num === 1, t.num);
+	await obj.content(skEvt("月衣", "damageBegin3"), t, giver);
+	ok("月衣 弃 1 张", giver.__discarded === 1, giver.__discarded);
+	ok("月衣 2 伤变 1", t.num === 1, t.num);
+	const yArgs = giver.__lastArgs || {};
+	ok("月衣 弃牌位置是 he", yArgs.position === "he", yArgs.position);
+	ok("月衣 弃牌不强制（可以不管）", yArgs.forced !== true, yArgs.forced);
 
-	// 没弃牌 → 数值不动
-	const giver2 = mkP({ cards: 2 });
+	// 玩家放弃 → 数值不动
+	const giver2 = mkP({ cards: 2, discard: false });
 	t = dmg(other, 2);
-	await obj.content(skEvt("月衣", "damageBegin3", []), t, giver2);
-	ok("月衣 content 没弃牌不改数值", t.num === 2 && giver2.__discarded === 0, t.num);
+	await obj.content(skEvt("月衣", "damageBegin3"), t, giver2);
+	ok("月衣 放弃时不改数值", t.num === 2 && giver2.__discarded === 0, t.num);
 }
 
 // ================= 水幕（水罩蛊）：所有伤害 -1，手牌上限 -1 =================

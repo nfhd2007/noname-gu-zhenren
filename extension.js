@@ -1866,24 +1866,25 @@ export default function () {
 			},
 					"玉身": {
 				trigger: { player: "damageBegin3" },
+				forced: true,
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
 					return typeof event.hasNature === 'function' && !event.hasNature();
 				},
-				async cost(event, trigger, player) {
-					if (player.countDiscardableCards(player, "he") === 0) {
-						event.result = { bool: true, cards: [] };
-						return;
-					}
-					event.result = await player
-						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
-						.set("chooseonly", true)
-						.set("ai", (card) => -get.value(card))
-						.forResult();
-				},
 				async content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
-					if (event.cards && event.cards.length) await player.modedDiscard(event.cards);
+					if (player.hasDiscardableCards(player, "he")) {
+						const result = await player
+							.chooseToDiscard({
+								forced: true,
+								position: "he",
+								selectCard: () => [1, 1],
+								prompt: get.prompt2(event.skill),
+								prompt2: "弃置一张牌，令此伤害-1",
+							})
+							.forResult();
+						if (!result.bool) return;
+					}
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
@@ -1933,18 +1934,20 @@ export default function () {
 					if (name && name !== "damageBegin3") return false;
 					if (!event.player || event.player === player || !event.player.isAlive()) return false;
 					if (!event.num || event.num <= 0) return false;
-					return player.countDiscardableCards(player, "he") > 0;
-				},
-				async cost(event, trigger, player) {
-					event.result = await player
-						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
-						.set("prompt2", "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1")
-						.set("ai", (card) => -get.value(card))
-						.forResult();
+					return player.hasDiscardableCards(player, "he");
 				},
 				async content(event, trigger, player) {
-					if (!event.cards || !event.cards.length) return;
-					await player.modedDiscard(event.cards);
+					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (!trigger.num || trigger.num <= 0) return;
+					const result = await player
+						.chooseToDiscard({
+							position: "he",
+							selectCard: () => [1, 1],
+							prompt: get.prompt2(event.skill),
+							prompt2: "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1",
+						})
+						.forResult();
+					if (!result.bool || !result.cards || !result.cards.length) return;
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },

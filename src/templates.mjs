@@ -460,8 +460,11 @@ const armorThick = ({ value = 1, bonus = 1 } = {}) =>
 			}`);
 
 /** 受到某类伤害 -value，之后必须弃一张牌（白玉：护罩挡伤，但每挡一次要拿真元去补）
- *  弃牌流程照官方「坚肉」（character/old.js:1179）：cost 里 chooseToDiscard + chooseonly，
- *  content 里 modedDiscard 再改 trigger.num。没牌时直接减伤，不要求弃牌。 */
+ *  写法照官方「破体撼」（character/bingshi.js:1038）：弃牌和改数值都放在 content 里，
+ *  直接调 chooseToDiscard 让它自己弃，不要 cost + chooseonly + modedDiscard 那一套——
+ *  那条路在弃装备区的牌时会出问题（弃了牌但 damageBegin3 的数值没改）。
+ *  selectCard 写成函数是为了绕开 chooseToDiscard 的 autochoose：forced 且 selectCard 是
+ *  固定数字时框架会直接替玩家把牌弃掉，玩家就没得挑了。没牌时直接减伤，不要求弃牌。 */
 const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 	const natureCheck =
 		nature === "any"
@@ -471,24 +474,25 @@ const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 				: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`;
 	return raw(`{
 				trigger: { player: "damageBegin3" },
+				forced: true,
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
 					${natureCheck};
 				},
-				async cost(event, trigger, player) {
-					if (player.countDiscardableCards(player, "he") === 0) {
-						event.result = { bool: true, cards: [] };
-						return;
-					}
-					event.result = await player
-						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
-						.set("chooseonly", true)
-						.set("ai", (card) => -get.value(card))
-						.forResult();
-				},
 				async content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
-					if (event.cards && event.cards.length) await player.modedDiscard(event.cards);
+					if (player.hasDiscardableCards(player, "he")) {
+						const result = await player
+							.chooseToDiscard({
+								forced: true,
+								position: "he",
+								selectCard: () => [1, 1],
+								prompt: get.prompt2(event.skill),
+								prompt2: "弃置一张牌，令此伤害-${value}",
+							})
+							.forResult();
+						if (!result.bool) return;
+					}
 					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				ai: { neg: true },
@@ -496,8 +500,8 @@ const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 };
 
 /** 其他角色受到伤害时，你可弃一张牌令此伤害 -value，每回合限一次（月衣：替他挡一刀）
- *  global + damageBegin3 的可选触发照官方 mobile.js:13894：弹选择放 cost，改数值放 content。
- *  每回合限一次用框架自带的 usable 计数（triggerSkill 每回合重置），不用自己记 mark。 */
+ *  同 armorCostCard：弃牌与改数值都在 content 里，chooseToDiscard 自己弃。
+ *  这里不 forced，玩家可以取消；取消则不改数值。每回合限一次用框架自带 usable 计数。 */
 const guardOtherDamage = ({ value = 1 } = {}) =>
 	raw(`{
 				trigger: { global: "damageBegin3" },
@@ -506,18 +510,20 @@ const guardOtherDamage = ({ value = 1 } = {}) =>
 					if (name && name !== "damageBegin3") return false;
 					if (!event.player || event.player === player || !event.player.isAlive()) return false;
 					if (!event.num || event.num <= 0) return false;
-					return player.countDiscardableCards(player, "he") > 0;
-				},
-				async cost(event, trigger, player) {
-					event.result = await player
-						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
-						.set("prompt2", "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1")
-						.set("ai", (card) => -get.value(card))
-						.forResult();
+					return player.hasDiscardableCards(player, "he");
 				},
 				async content(event, trigger, player) {
-					if (!event.cards || !event.cards.length) return;
-					await player.modedDiscard(event.cards);
+					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (!trigger.num || trigger.num <= 0) return;
+					const result = await player
+						.chooseToDiscard({
+							position: "he",
+							selectCard: () => [1, 1],
+							prompt: get.prompt2(event.skill),
+							prompt2: "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-${value}",
+						})
+						.forResult();
+					if (!result.bool || !result.cards || !result.cards.length) return;
 					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				ai: { neg: true },
