@@ -1459,8 +1459,27 @@ const shaHitDraw = ({ count = 1 } = {}) =>
 				},
 			}`);
 
+/** 你受到伤害后，对伤害来源造成 value 点无来源属性伤害（冰肌：寒气顺着伤口往里钻）
+ *  range 限制"近身才反噬"，破绽是远程打你不吃这一下。 */
+const auraDamage = ({ value = 1, nature = "ice", range = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (!event.source || event.source === player || !event.source.isAlive()) return false;
+					return player.distanceTo(event.source) <= ${range};
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.source.damage(${value}, "nosource", ${JSON.stringify(nature)});
+				},
+			}`);
+
 export const templates = {
 	armorForbid,
+	auraDamage,
 	armorOnce,
 	armorHandicap,
 	armorPay,

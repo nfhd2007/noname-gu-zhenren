@@ -994,6 +994,106 @@ export default function () {
 						img: "extension/蛊真人/钢筋蛊.jpg",
 						trashBin: ["des:三转蛊虫，周身骨骼炼得跟钢筋一样，砸不烂也砍不断，就是走路一步一顿"],
 					},
+					"玉骨蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["玉骨", "玉碎", "温养"],
+						img: "extension/蛊真人/玉骨蛊.jpg",
+						trashBin: ["des:三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕，碎了也能自己长回去"],
+					},
+					"飞骨盾": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["飞盾", "骨壁", "悬盾"],
+						img: "extension/蛊真人/飞骨盾.jpg",
+						trashBin: ["des:三转蛊虫，骨片脱体飞旋，能替主人挡下一击，也能横在同伴身前"],
+					},
+					"冰肌蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["寒霜", "冰肌", "玉容"],
+						img: "extension/蛊真人/冰肌蛊.jpg",
+						trashBin: ["des:三转蛊虫，肌肤覆着一层薄冰，碰一下就被寒气顺着骨头往里钻"],
+					},
+					"冰晶蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["冰晶", "凝棱", "霜刃"],
+						img: "extension/蛊真人/冰晶蛊.jpg",
+						trashBin: ["des:三转蛊虫，吐出的寒气凝成棱晶，既可贴身当甲，也能掷出去钉人"],
+					},
+					"气囊蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["储气", "气爆", "浮空"],
+						img: "extension/蛊真人/气囊蛊.jpg",
+						trashBin: ["des:三转蛊虫，体内养着一囊浊气，憋得越久喷得越狠，胀起来还能托着人浮空"],
+					},
+					"千年寿蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["续寿", "龟息", "长眠"],
+						img: "extension/蛊真人/千年寿蛊.jpg",
+						trashBin: ["des:三转蛊虫，百年寿蛊的进阶，一枚能续千年，代价是手脚一年比一年沉"],
+					},
+					"白银舍利蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["银舍", "银辉", "净障"],
+						img: "extension/蛊真人/白银舍利蛊.jpg",
+						trashBin: ["des:三转蛊虫，舍利子外裹一层白银，光一照邪祟自散，伤口也跟着收口"],
+					},
+					"兜率花蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["花藏", "花甲", "花开"],
+						img: "extension/蛊真人/兜率花蛊.jpg",
+						trashBin: ["des:三转蛊虫，花瓣一开一合能藏下一堆物件，合拢时又硬得像块铁"],
+					},
+					"花苞蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["含苞", "绽放", "花期"],
+						img: "extension/蛊真人/花苞蛊.jpg",
+						trashBin: ["des:三转蛊虫，平时缩成一枚干苞，攒够了养分才开，一开就是满树"],
+					},
+					"人药蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["人药", "药引", "采药"],
+						img: "extension/蛊真人/人药蛊.jpg",
+						trashBin: ["des:三转蛊虫，把活人当药材炼，别人伤得越重，自己养得越足"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -1081,6 +1181,16 @@ export default function () {
 					"骨肉团圆蛊": "骨肉团圆蛊",
 					"金罡蛊": "金罡蛊",
 					"钢筋蛊": "钢筋蛊",
+					"玉骨蛊": "玉骨蛊",
+					"飞骨盾": "飞骨盾",
+					"冰肌蛊": "冰肌蛊",
+					"冰晶蛊": "冰晶蛊",
+					"气囊蛊": "气囊蛊",
+					"千年寿蛊": "千年寿蛊",
+					"白银舍利蛊": "白银舍利蛊",
+					"兜率花蛊": "兜率花蛊",
+					"花苞蛊": "花苞蛊",
+					"人药蛊": "人药蛊",
 				},
 			},
 			skill: {
@@ -3372,6 +3482,483 @@ export default function () {
 					},
 				},
 			},
+					"玉骨": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && !event.hasNature();
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"玉碎": {
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.source && event.source !== player && event.source.isAlive();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					trigger.source.loseHp(1);
+				},
+			},
+					"温养": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					if (player.hp < player.maxHp) player.recover();
+				},
+			},
+					"飞盾": {
+				trigger: { global: "damageBegin3" },
+				usable: 1,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.hasDiscardableCards(player, "he");
+				},
+				async content(event, trigger, player) {
+					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (!trigger.num || trigger.num <= 0) return;
+					const result = await player
+						.chooseToDiscard({
+							position: "he",
+							selectCard: () => [1, 1],
+							prompt: get.prompt2(event.skill),
+							prompt2: "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1",
+						})
+						.forResult();
+					if (!result.cards || !result.cards.length) return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"骨壁": {
+				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_feigu") > 0;
+					if (name && name !== "damageBegin3") return false;
+					return player.countMark("gu_feigu") < 1;
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_feigu", 0, false);
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					player.addMark("gu_feigu", 1, false);
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"悬盾": {
+				mod: {
+					globalFrom(from, to, distance) {
+						return distance + 0;
+					},
+					globalTo(from, to, distance) {
+						return distance + 1;
+					},
+				},
+			},
+					"寒霜": {
+				trigger: { player: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (!event.source || event.source === player || !event.source.isAlive()) return false;
+					return player.distanceTo(event.source) <= 1;
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.source.damage(1, "nosource", "ice");
+				},
+			},
+					"冰肌": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && event.hasNature("ice");
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"玉容": {
+				mod: {
+					maxHandcard(player, num) {
+						return num + 1;
+					},
+				},
+			},
+					"冰晶": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					let cut = 1;
+					if (player.countCards("h") > player.hp) cut += 1;
+					trigger.num = Math.max(0, trigger.num - cut);
+				},
+				ai: { neg: true },
+			},
+					"凝棱": {
+				enable: "chooseToUse",
+				usable: 1,
+				position: "h",
+				filterCard() {
+					return true;
+				},
+				selectCard: 1,
+				viewAs: { name: "sha", nature: "ice" },
+				prompt: "将一张手牌当" + get.translation("ice") + "属性【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
+				},
+				ai: {
+					order: 3,
+					result: { player: 1 },
+					effect: { player: [1, 2] },
+					threaten: 0.8,
+				},
+			},
+					"霜刃": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countCards("h") > 0 &&
+						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 2)
+					);
+				},
+				async content(event, trigger, player) {
+					const discard = await player.chooseToDiscard("h", "弃置一张手牌", 1).forResult();
+					if (!discard.bool) return;
+					const result = await player
+						.chooseTarget("视为对一名距离2以内的角色使用【杀】", (card, player, target) => {
+							return target !== player && player.distanceTo(target) <= 2;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						await player.useCard({ name: "sha" }, result.targets[0], false);
+					}
+				},
+				ai: { order: 3, result: { player: 1 } },
+			},
+					"储气": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") > 0 && player.countMark("gu_store") < 2;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 2], false)
+						.forResult();
+					if (result.bool && result.cards && result.cards.length) {
+						await player.discard(result.cards);
+						player.addMark("gu_store", result.cards.length, true);
+					}
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("gu_store");
+					},
+				},
+			},
+					"气爆": {
+				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseUseBegin") return true;
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseUseBegin") {
+						player.setMark("gu_burst", 1, false);
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					if (player.countMark("gu_burst") > 0) {
+						player.setMark("gu_burst", 0, false);
+						trigger.num += 2;
+					}
+				},
+			},
+					"浮空": {
+				mod: {
+					globalFrom(from, to, distance) {
+						return distance + -1;
+					},
+					globalTo(from, to, distance) {
+						return distance + 0;
+					},
+				},
+			},
+					"续寿": {
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player) {
+					return true;
+				},
+				content(event, trigger, player) {
+					player.awakenSkill("续寿");
+					player.gainMaxHp(3);
+					player.recover(3);
+					player.addMark("gu_life", 1, false);
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.countMark("gu_life") > 0 ? 2 : 0);
+					},
+				},
+				ai: { order: 5, result: { player: 2 } },
+			},
+					"龟息": {
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(1);
+				},
+			},
+					"长眠": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					if (player.hp < player.maxHp) player.recover();
+				},
+			},
+					"银舍": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return true;
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"银辉": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("he") > 0 && player.isDamaged();
+				},
+				async content(event, trigger, player) {
+					const result = await player.chooseToDiscard("he", "弃置一张牌，然后回复1点体力", 1).forResult();
+					if (result.bool) player.recover();
+				},
+				ai: { order: 4, result: { player: 1 } },
+			},
+					"净障": {
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(1);
+				},
+			},
+					"花藏": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") > 0 && player.countMark("gu_store") < 2;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 2], false)
+						.forResult();
+					if (result.bool && result.cards && result.cards.length) {
+						await player.discard(result.cards);
+						player.addMark("gu_store", result.cards.length, true);
+					}
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("gu_store");
+					},
+				},
+			},
+					"花甲": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
+					return typeof event.hasNature === 'function' && !event.hasNature();
+				},
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (player.hasDiscardableCards(player, "he")) {
+						const result = await player
+							.chooseToDiscard({
+								forced: true,
+								position: "he",
+								selectCard: () => [1, 1],
+								prompt: get.prompt2(event.skill),
+								prompt2: "弃置一张牌，令此伤害-1",
+							})
+							.forResult();
+						if (!result.cards || !result.cards.length) return;
+					}
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"花开": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") < player.getHandcardLimit();
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"含苞": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.countMark("gu_leaf") < 3;
+				},
+				content(event, trigger, player) {
+					player.addMark("gu_leaf", 1, false);
+				},
+			},
+					"绽放": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countMark("gu_leaf") > 0 && game.hasPlayer((current) => current.hp < current.maxHp)
+					);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("移去一个「叶」，令一名角色回复1点体力", (card, player, target) => {
+							return target.hp < target.maxHp;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					player.removeMark("gu_leaf", 1, false);
+					result.targets[0].recover(1);
+				},
+				ai: { order: 4, result: { player: 2 } },
+			},
+					"花期": {
+				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseUseBegin") return true;
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseUseBegin") {
+						player.setMark("gu_burst", 1, false);
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					if (player.countMark("gu_burst") > 0) {
+						player.setMark("gu_burst", 0, false);
+						trigger.num += 2;
+					}
+				},
+			},
+					"人药": {
+				trigger: { source: "damageEnd", player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
+					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
+				},
+				content(event, trigger, player) {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_stealhp", 0, false);
+						return;
+					}
+					if (event.triggername !== "damageEnd") return;
+					player.addMark("gu_stealhp", 1, false);
+					player.recover(1);
+				},
+			},
+					"药引": {
+				trigger: { source: "damageEnd" },
+				filter(event, player) {
+					return event.player && event.player.isAlive() && event.num > 0;
+				},
+				forced: true,
+				content(event, trigger, player) {
+					trigger.player.loseHp(1);
+				},
+			},
+					"采药": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return (
+						player.countCards("h") > 0 &&
+						game.hasPlayer((current) => current !== player && current.countCards("h") > 0)
+					);
+				},
+				async content(event, trigger, player) {
+					const pay = await player.chooseToDiscard("h", "弃置一张手牌，夺取一名角色的一张手牌", 1).forResult();
+					if (!pay.bool) return;
+					const result = await player
+						.chooseTarget("夺取一名其他角色的一张随机手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					const cards = target.getCards("h");
+					if (!cards.length) return;
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.gain(card, target, "give");
+				},
+				ai: { order: 3, result: { player: 2 } },
+			},
 				},
 				translate: {
 					"月刃": "月刃",
@@ -3652,6 +4239,66 @@ export default function () {
 					"硬骨_info": "锁定技，你的手牌上限+1。",
 					"僵直": "僵直",
 					"僵直_info": "锁定技，你计算与其他角色的距离+1。",
+					"玉骨": "玉骨",
+					"玉骨_info": "锁定技，你受到的非属性伤害-1。",
+					"玉碎": "玉碎",
+					"玉碎_info": "锁定技，你受到伤害后，伤害来源失去1点体力。",
+					"温养": "温养",
+					"温养_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+					"飞盾": "飞盾",
+					"飞盾_info": "每回合限一次，其他角色受到伤害时，你可以弃置一张牌，令此伤害-1。",
+					"骨壁": "骨壁",
+					"骨壁_info": "锁定技，每回合你受到的第一点伤害-1。",
+					"悬盾": "悬盾",
+					"悬盾_info": "锁定技，其他角色计算与你的距离+1。",
+					"寒霜": "寒霜",
+					"寒霜_info": "锁定技，你受到距离1以内的角色造成的伤害后，该角色受到1点冰属性伤害。",
+					"冰肌": "冰肌",
+					"冰肌_info": "锁定技，你受到的冰属性伤害-1。",
+					"玉容": "玉容",
+					"玉容_info": "锁定技，你的手牌上限+1。",
+					"冰晶": "冰晶",
+					"冰晶_info": "锁定技，你受到的伤害-1；若你的手牌数大于体力值，改为-2。",
+					"凝棱": "凝棱",
+					"凝棱_info": "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
+					"霜刃": "霜刃",
+					"霜刃_info": "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离2以内的角色使用【杀】。",
+					"储气": "储气",
+					"储气_info": "回合结束时，你可以将至多两张手牌置于武将牌上，每张令你的手牌上限+1。",
+					"气爆": "气爆",
+					"气爆_info": "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+					"浮空": "浮空",
+					"浮空_info": "锁定技，你计算与其他角色的距离-1。",
+					"续寿": "续寿",
+					"续寿_info": "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
+					"龟息": "龟息",
+					"龟息_info": "锁定技，每回合你第一次受到伤害后，回复1点体力。",
+					"长眠": "长眠",
+					"长眠_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+					"银舍": "银舍",
+					"银舍_info": "锁定技，你受到的任何伤害-1。",
+					"银辉": "银辉",
+					"银辉_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
+					"净障": "净障",
+					"净障_info": "锁定技，每回合你第一次受到伤害后，回复1点体力。",
+					"花藏": "花藏",
+					"花藏_info": "回合结束时，你可以将至多两张手牌置于武将牌上，每张令你的手牌上限+1。",
+					"花甲": "花甲",
+					"花甲_info": "锁定技，你受到的非属性伤害-1，随后须弃置一张牌（无牌则不弃）。",
+					"花开": "花开",
+					"花开_info": "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
+					"含苞": "含苞",
+					"含苞_info": "锁定技，回合结束时，若你的「苞」不足3枚，你获得1枚「苞」。",
+					"绽放": "绽放",
+					"绽放_info": "出牌阶段限一次，你可以移去一枚「苞」，令一名角色回复1点体力。",
+					"花期": "花期",
+					"花期_info": "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+					"人药": "人药",
+					"人药_info": "锁定技，每回合你第一次造成伤害后，回复1点体力。",
+					"药引": "药引",
+					"药引_info": "锁定技，你造成伤害后，受伤角色失去1点体力。",
+					"采药": "采药",
+					"采药_info": "出牌阶段限一次，你可以弃置一张手牌，获得一名其他角色的一张随机手牌。",
 				},
 			},
 			card: {
@@ -3751,6 +4398,16 @@ export default function () {
 				"骨.png",
 				"甲.png",
 				"骨.png",
+				"骨.png",
+				"骨.png",
+				"水.png",
+				"水.png",
+				"虫.png",
+				"丹.png",
+				"甲.png",
+				"草.png",
+				"草.png",
+				"毒.png",
 			],
 			card: [],
 			skill: [],

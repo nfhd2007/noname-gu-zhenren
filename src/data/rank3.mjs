@@ -525,4 +525,336 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 批 8：骨甲、冰寒、气道、寿养、花道、人药 10 只 =====
+
+	// 骨道强化：玉质骨骼，碎了能长
+	{
+		id: "玉骨蛊",
+		rank: 3,
+		family: "骨",
+		tier: "rank3",
+		desc: "三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕，碎了也能自己长回去",
+		art: GU,
+		skills: [
+			{
+				name: "玉骨",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "normal" },
+				info: "锁定技，你受到的非属性伤害-1。",
+			},
+			{
+				name: "玉碎",
+				kind: "template",
+				template: "reflectDamage",
+				params: { value: 1 },
+				info: "锁定技，你受到伤害后，伤害来源失去1点体力。",
+			},
+			{
+				name: "温养",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "recover", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+			},
+		],
+	},
+
+	// 骨道护人：骨片飞旋替人挡
+	{
+		id: "飞骨盾",
+		rank: 3,
+		family: "骨",
+		tier: "rank3",
+		desc: "三转蛊虫，骨片脱体飞旋，能替主人挡下一击，也能横在同伴身前",
+		art: GU,
+		skills: [
+			{
+				name: "飞盾",
+				kind: "template",
+				template: "guardOtherDamage",
+				params: { value: 1 },
+				info: "每回合限一次，其他角色受到伤害时，你可以弃置一张牌，令此伤害-1。",
+			},
+			{
+				name: "骨壁",
+				kind: "template",
+				template: "armorOnce",
+				params: { value: 1, key: "gu_feigu" },
+				info: "锁定技，每回合你受到的第一点伤害-1。",
+			},
+			{
+				name: "悬盾",
+				kind: "template",
+				template: "distanceMod",
+				params: { fromOthers: 1 },
+				info: "锁定技，其他角色计算与你的距离+1。",
+			},
+		],
+	},
+
+	// 冰道近身反噬：寒意顺伤口倒灌
+	{
+		id: "冰肌蛊",
+		rank: 3,
+		family: "水",
+		tier: "rank3",
+		desc: "三转蛊虫，肌肤覆着一层薄冰，碰一下就被寒气顺着骨头往里钻",
+		art: SHUI,
+		skills: [
+			{
+				name: "寒霜",
+				kind: "template",
+				template: "auraDamage",
+				params: { value: 1, nature: "ice", range: 1 },
+				info: "锁定技，你受到距离1以内的角色造成的伤害后，该角色受到1点冰属性伤害。",
+			},
+			{
+				name: "冰肌",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "ice" },
+				info: "锁定技，你受到的冰属性伤害-1。",
+			},
+			{
+				name: "玉容",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
+			},
+		],
+	},
+
+	// 冰道凝晶：硬，且能远程投掷
+	{
+		id: "冰晶蛊",
+		rank: 3,
+		family: "水",
+		tier: "rank3",
+		desc: "三转蛊虫，吐出的寒气凝成棱晶，既可贴身当甲，也能掷出去钉人",
+		art: SHUI,
+		skills: [
+			{
+				name: "冰晶",
+				kind: "template",
+				template: "armorThick",
+				params: { value: 1, bonus: 1 },
+				info: "锁定技，你受到的伤害-1；若你的手牌数大于体力值，改为-2。",
+			},
+			{
+				name: "凝棱",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "ice", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
+			},
+			{
+				name: "霜刃",
+				kind: "template",
+				template: "summonSha",
+				params: { range: 2 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离2以内的角色使用【杀】。",
+			},
+		],
+	},
+
+	// 气道：储气、憋劲、浮空
+	{
+		id: "气囊蛊",
+		rank: 3,
+		family: "虫",
+		tier: "rank3",
+		desc: "三转蛊虫，体内养着一囊浊气，憋得越久喷得越狠，胀起来还能托着人浮空",
+		art: CHONG,
+		skills: [
+			{
+				name: "储气",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 2 },
+				info: "回合结束时，你可以将至多两张手牌置于武将牌上，每张令你的手牌上限+1。",
+			},
+			{
+				name: "气爆",
+				kind: "template",
+				template: "burstSha",
+				params: { value: 2 },
+				info: "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+			},
+			{
+				name: "浮空",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: -1 },
+				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+		],
+	},
+
+	// 寿道进阶：续命千年，手脚变慢
+	{
+		id: "千年寿蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		desc: "三转蛊虫，百年寿蛊的进阶，一枚能续千年，代价是手脚一年比一年沉",
+		art: DAN,
+		skills: [
+			{
+				name: "续寿",
+				kind: "template",
+				template: "lifeHp",
+				params: { up: 3, handicap: 2 },
+				info: "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
+			},
+			{
+				name: "龟息",
+				kind: "template",
+				template: "recoverAfterDamaged",
+				params: { times: 1, value: 1 },
+				info: "锁定技，每回合你第一次受到伤害后，回复1点体力。",
+			},
+			{
+				name: "长眠",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "recover", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+			},
+		],
+	},
+
+	// 佛光护体：什么都挡一点，还能自净
+	{
+		id: "白银舍利蛊",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转蛊虫，舍利子外裹一层白银，光一照邪祟自散，伤口也跟着收口",
+		art: JIA,
+		skills: [
+			{
+				name: "银舍",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "any" },
+				info: "锁定技，你受到的任何伤害-1。",
+			},
+			{
+				name: "银辉",
+				kind: "template",
+				template: "cleanse",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
+			},
+			{
+				name: "净障",
+				kind: "template",
+				template: "recoverAfterDamaged",
+				params: { times: 1, value: 1 },
+				info: "锁定技，每回合你第一次受到伤害后，回复1点体力。",
+			},
+		],
+	},
+
+	// 花道：开合藏物，合起来是甲
+	{
+		id: "兜率花蛊",
+		rank: 3,
+		family: "草",
+		tier: "rank3",
+		desc: "三转蛊虫，花瓣一开一合能藏下一堆物件，合拢时又硬得像块铁",
+		art: CAO,
+		skills: [
+			{
+				name: "花藏",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 2 },
+				info: "回合结束时，你可以将至多两张手牌置于武将牌上，每张令你的手牌上限+1。",
+			},
+			{
+				name: "花甲",
+				kind: "template",
+				template: "armorCostCard",
+				params: { value: 1, nature: "normal" },
+				info: "锁定技，你受到的非属性伤害-1，随后须弃置一张牌（无牌则不弃）。",
+			},
+			{
+				name: "花开",
+				kind: "template",
+				template: "drawIfShort",
+				params: { count: 1 },
+				info: "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
+			},
+		],
+	},
+
+	// 花道蓄爆：攒苞，然后一口气开
+	{
+		id: "花苞蛊",
+		rank: 3,
+		family: "草",
+		tier: "rank3",
+		desc: "三转蛊虫，平时缩成一枚干苞，攒够了养分才开，一开就是满树",
+		art: CAO,
+		skills: [
+			{
+				name: "含苞",
+				kind: "template",
+				template: "leafToken",
+				params: { limit: 3 },
+				info: "锁定技，回合结束时，若你的「苞」不足3枚，你获得1枚「苞」。",
+			},
+			{
+				name: "绽放",
+				kind: "template",
+				template: "leafHeal",
+				params: {},
+				info: "出牌阶段限一次，你可以移去一枚「苞」，令一名角色回复1点体力。",
+			},
+			{
+				name: "花期",
+				kind: "template",
+				template: "burstSha",
+				params: { value: 2 },
+				info: "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+			},
+		],
+	},
+
+	// 人道邪法：以人为药
+	{
+		id: "人药蛊",
+		rank: 3,
+		family: "毒",
+		tier: "rank3",
+		desc: "三转蛊虫，把活人当药材炼，别人伤得越重，自己养得越足",
+		art: DU,
+		skills: [
+			{
+				name: "人药",
+				kind: "template",
+				template: "lifesteal",
+				params: {},
+				info: "锁定技，每回合你第一次造成伤害后，回复1点体力。",
+			},
+			{
+				name: "药引",
+				kind: "template",
+				template: "poisonStrike",
+				params: { value: 1 },
+				info: "锁定技，你造成伤害后，受伤角色失去1点体力。",
+			},
+			{
+				name: "采药",
+				kind: "template",
+				template: "stealCard",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，获得一名其他角色的一张随机手牌。",
+			},
+		],
+	},
 ];
