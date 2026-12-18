@@ -680,7 +680,7 @@ export const entries = [
 				name: "气爆",
 				kind: "template",
 				template: "markBurst",
-				params: { key: "gu_qi", cost: 2, value: 2 },
+				params: { key: "gu_qi", cost: 2, charge: "gu_burst", sub: "气爆·力" },
 				info: "出牌阶段限一次，你可以移去两个「气」，本回合你使用的下一张【杀】伤害+2。",
 			},
 			{
@@ -689,6 +689,16 @@ export const entries = [
 				template: "distanceMod",
 				params: { toOthers: -1 },
 				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+		],
+		// 「气爆」的伤害结算子技能，靠主技能的 group 自动获得，不进武将技能表（不占三转的三个技能位）
+		extraSkills: [
+			{
+				name: "气爆·力",
+				kind: "template",
+				template: "burstHit",
+				params: { charge: "gu_burst", value: 2 },
+				info: "",
 			},
 		],
 	},

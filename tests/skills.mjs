@@ -89,7 +89,11 @@ function mkP(opt = {}) {
 		draw: () => {},
 		damage: () => {},
 		skip: () => {},
-		addSkill: () => {},
+		addSkill: (s) => {
+			p.__skills = p.__skills || [];
+			if (!p.__skills.includes(s)) p.__skills.push(s);
+		},
+		hasSkill: (s) => !!(p.__skills && p.__skills.includes(s)),
 		// 默认「四下皆敌」，跟对决模式一致；要测友方判定就传 friends: [名字...]
 		isFriendOf: (other) => !!other && Array.isArray(opt.friends) && opt.friends.includes(other.name),
 	};
@@ -350,22 +354,30 @@ const sk = (id, name) => {
 	const { obj } = sk("气囊蛊", "气爆");
 	const p = mkP({});
 	p.setMark("gu_qi", 1);
-	ok("气爆 1 个「气」不够", obj.filter({ name: "phaseUse" }, p) === false);
+	ok("气爆 1 个「气」不够", obj.filter({ name: "chooseToUse" }, p) === false);
 
 	p.setMark("gu_qi", 2);
-	ok("气爆 2 个「气」可发动", obj.filter({ name: "phaseUse" }, p) === true);
-	await obj.content(skEvt("气爆", "enable"), { name: "phaseUse" }, p);
+	ok("气爆 2 个「气」可发动", obj.filter({ name: "chooseToUse" }, p) === true);
+	await obj.content(skEvt("气爆", "enable"), { name: "chooseToUse" }, p);
 	ok("气爆 扣掉 2 个「气」", p.countMark("gu_qi") === 0, p.countMark("gu_qi"));
 	ok("气爆 挂上蓄力标记", p.countMark("gu_burst") === 1, p.countMark("gu_burst"));
-
+	ok("气爆 发动时把子技能挂上身", p.hasSkill("气爆·力") === true, p.__skills);
+	// 主动技不能自己带 trigger：混写会让 content 拿不到触发事件（2.14 实机回归点）
+	ok("气爆 自身不带 trigger", !obj.trigger, obj.trigger);
+	ok("气爆 用 group 挂伤害子技能", JSON.stringify(obj.group) === '["气爆·力"]', obj.group);
+}
+// ================= 气爆·力（气囊蛊的子技能）：把蓄力兑成 +2 伤害 =================
+{
+	const hit = load("burstHit", { charge: "gu_burst", value: 2 });
+	const p = mkP({});
 	const t = dmg(p, 1);
-	// 关键回归点：加伤必须挂在 source 上，挂 player 等于"自己受伤时加伤"
-	ok("气爆 加伤是 source 触发", obj.trigger && obj.trigger.source === "damageBegin3", obj.trigger);
-	ok("气爆 filter 认【杀】", obj.filter(t, p, "damageBegin3") === true);
-	await obj.content(skEvt("气爆", "damageBegin3"), t, p);
-	ok("气爆 杀伤害 1+2=3", t.num === 3, t.num);
-	ok("气爆 用完清蓄力", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
-	ok("气爆 无蓄力不加伤", obj.filter(dmg(p, 1), p, "damageBegin3") === false);
+	ok("气爆·力 加伤是 source 触发", hit.trigger && hit.trigger.source === "damageBegin3", hit.trigger);
+	ok("气爆·力 无蓄力不加伤", hit.filter(t, p) === false);
+	p.setMark("gu_burst", 1);
+	ok("气爆·力 认【杀】", hit.filter(t, p) === true);
+	await hit.content(skEvt("气爆·力", "damageBegin3"), t, p);
+	ok("气爆·力 杀伤害 1+2=3", t.num === 3, t.num);
+	ok("气爆·力 用完清蓄力", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
 }
 
 // ================= 鹰翼（鹰翼蛊）：受伤后本回合距离优势失效 =================

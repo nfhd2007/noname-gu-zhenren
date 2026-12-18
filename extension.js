@@ -3772,22 +3772,14 @@ export default function () {
 					"气爆": {
 				enable: "phaseUse",
 				usable: 1,
-				trigger: { source: "damageBegin3" },
-				filter(event, player, name) {
-					if (name === "damageBegin3") {
-						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
-					}
+				group: ["气爆·力"],
+				filter(event, player) {
 					return player.countMark("gu_qi") >= 2;
 				},
 				async content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "damageBegin3") {
-						player.setMark("gu_burst", 0, false);
-						trigger.num += 2;
-						return;
-					}
 					player.removeMark("gu_qi", 2, false);
 					player.addMark("gu_burst", 1, false);
+					if (!player.hasSkill("气爆·力")) player.addSkill("气爆·力");
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
@@ -3801,6 +3793,18 @@ export default function () {
 						
 						return distance + 0;
 					},
+				},
+			},
+					"气爆·力": {
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				nopop: true,
+				filter(event, player) {
+					return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+				},
+				async content(event, trigger, player) {
+					player.setMark("gu_burst", 0, false);
+					trigger.num += 2;
 				},
 			},
 					"续寿": {
@@ -4372,6 +4376,8 @@ export default function () {
 					"气爆_info": "出牌阶段限一次，你可以移去两个「气」，本回合你使用的下一张【杀】伤害+2。",
 					"浮空": "浮空",
 					"浮空_info": "锁定技，你计算与其他角色的距离-1。",
+					"气爆·力": "气爆·力",
+					"气爆·力_info": "",
 					"续寿": "续寿",
 					"续寿_info": "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
 					"龟息": "龟息",

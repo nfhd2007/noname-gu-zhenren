@@ -610,29 +610,38 @@ const burstSha = ({ value = 2 } = {}) =>
 				},
 			}`);
 
-/** 出牌阶段限一次，移去 cost 个指定标记，本回合你使用的下一张【杀】伤害 +value（气囊：憋住的气一口气放掉） */
-const markBurst = ({ key = "gu_qi", cost = 2, value = 2, charge = "gu_burst" } = {}) =>
+/** 出牌阶段限一次，移去 cost 个指定标记，本回合下一张【杀】伤害 +value（气囊：憋住的气一口气放掉）
+ *  伤害结算交给 burstHit 子技能：enable 和 trigger 挤在同一个技能对象里时，无名杀按主动技走 content，
+ *  形参 trigger 是空的，触发器形同虚设（实测 filter 通过、content 里的加伤一行永远不执行）。 */
+const markBurst = ({ key = "gu_qi", cost = 2, charge = "gu_burst", sub = "" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
-				trigger: { source: "damageBegin3" },
-				filter(event, player, name) {
-					if (name === "damageBegin3") {
-						return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
-					}
+				${sub ? `group: [${JSON.stringify(sub)}],` : ""}
+				filter(event, player) {
 					return player.countMark(${JSON.stringify(key)}) >= ${cost};
 				},
 				async content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "damageBegin3") {
-						player.setMark(${JSON.stringify(charge)}, 0, false);
-						trigger.num += ${value};
-						return;
-					}
 					player.removeMark(${JSON.stringify(key)}, ${cost}, false);
 					player.addMark(${JSON.stringify(charge)}, 1, false);
+					${sub ? `if (!player.hasSkill(${JSON.stringify(sub)})) player.addSkill(${JSON.stringify(sub)});` : ""}
 				},
 				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 配 markBurst 的伤害结算子技能：纯触发（挂 group 里，随主技能一起获得），蓄力兑伤害 */
+const burstHit = ({ charge = "gu_burst", value = 2 } = {}) =>
+	raw(`{
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				nopop: true,
+				filter(event, player) {
+					return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
+				},
+				async content(event, trigger, player) {
+					player.setMark(${JSON.stringify(charge)}, 0, false);
+					trigger.num += ${value};
+				},
 			}`);
 
 /** 【杀】伤害 +value，但每回合只能使用 limit 张【杀】（熊力：一熊之力，一次全力） */
@@ -1573,6 +1582,7 @@ export const templates = {
 	armorTrade,
 	burstSha,
 	markBurst,
+	burstHit,
 	shaOnce,
 	paySha,
 	growSha,
