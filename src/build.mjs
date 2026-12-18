@@ -129,12 +129,6 @@ const pack = {
 		// 自己的档位按钮则用独立 CSS 类隐藏，绝不碰 nodisplay / style.display——
 		// 那两个是原生重绘和分页共用的，手动改会把整页按钮藏空。
 		try {
-			if (!document.querySelector("#gu-hp-style")) {
-				const style = document.createElement("style");
-				style.id = "gu-hp-style";
-				style.innerHTML = ".gu-hp-hide{display:none !important;}";
-				document.head.appendChild(style);
-			}
 			const raw = ui.create.characterDialog;
 			if (!raw || raw.__guWrapped) return;
 			const wrapped = function () {
@@ -157,12 +151,52 @@ const pack = {
 						return info.hp === dialog.__guHp ? res : null;
 					};
 
-					const refresh = function () {
-						for (let i = 0; i < dialog.buttons.length; i++) {
-							const btn = dialog.buttons[i];
-							const info = lib.character[btn.link];
-							btn.classList.toggle("gu-hp-hide", !!dialog.__guHp && (!info || info.hp !== dialog.__guHp));
+					// 可见性判定照搬原生重绘的三层：字母页签 currentcapt、收藏/最近 currentcapt2、势力 currentgroup
+					// （注意 btn.capt 是拼音首字母，势力在 btn.group 上，两者别搞混），最后叠加体力。
+					dialog.__guVisible = function (btn) {
+						if (dialog.currentcapt && btn.capt != dialog.getCurrentCapt(btn.link, btn.capt)) return false;
+						if (dialog.currentcapt2 && btn.capt != dialog.getCurrentCapt(btn.link, btn.capt, true)) return false;
+						if (dialog.currentgroup) {
+							if (dialog.currentgroup == "double") {
+								if (!btn._changeGroup) return false;
+							} else if (dialog.currentgroup == "ye") {
+								if (btn.group != "ye") return false;
+							} else if (btn._changeGroup || btn.group != dialog.currentgroup) return false;
 						}
+						if (dialog.__guHp) {
+							const info = lib.character[btn.link];
+							if (!info || info.hp !== dialog.__guHp) return false;
+						}
+						return true;
+					};
+
+					// 分页本身也是用 nodisplay 切页的（onPageChange 里逐页加 nodisplay），
+					// 所以筛完必须把可见集合和页大小一起交给分页器，否则只能看到第一页里命中的那几个。
+					const refresh = function () {
+						const vis = [];
+						for (let i = 0; i < dialog.buttons.length; i++) {
+							if (dialog.__guVisible(dialog.buttons[i])) vis.push(dialog.buttons[i]);
+						}
+						if (dialog.__guPageMax == null) {
+							dialog.__guPageMax = (dialog.paginationMaxCount && dialog.paginationMaxCount.get("character")) || 0;
+						}
+						// 筛选中：命中项铺成一页全给看；取消筛选：回到原来的每页数量
+						const limit = dialog.__guHp ? Math.max(vis.length, 1) : dialog.__guPageMax || Math.max(vis.length, 1);
+						for (let i = 0; i < dialog.buttons.length; i++) {
+							dialog.buttons[i].classList.add("nodisplay");
+						}
+						vis.forEach(function (btn, i) {
+							btn.classList.toggle("nodisplay", i >= limit);
+						});
+						try {
+							if (dialog.paginationMaxCount) dialog.paginationMaxCount.set("character", limit);
+							const box = dialog.content.querySelector(".buttons");
+							const p = dialog.paginationMap && box && dialog.paginationMap.get(box);
+							if (p) {
+								p.state.data = vis;
+								p.setTotalPageCount(Math.max(1, Math.ceil(vis.length / limit)));
+							}
+						} catch (e) {}
 					};
 
 					const hps = [];
@@ -193,6 +227,12 @@ const pack = {
 					const caps = dialog.content.querySelector(".caption.pointerspan");
 					if (caps && caps.parentNode) caps.parentNode.insertBefore(bar, caps.nextSibling);
 					else dialog.content.appendChild(bar);
+					// 切势力 / 切字母页签走的是原生重绘，体力条件不在它的判定里（它只看 capt 和 group），
+					// 所以点完让它再跑一遍自己的重算，否则按钮高亮着但列表是全势力。
+					dialog.content.addEventListener(lib.config.touchscreen ? "touchend" : "click", function () {
+						if (!dialog.__guHp) return;
+						setTimeout(refresh, 80);
+					});
 				} catch (e) {
 					console.error("[蛊真人] 体力筛选挂载失败", e);
 				}
