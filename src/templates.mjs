@@ -586,27 +586,34 @@ const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
 				},
 			}`);
 
-/** 出牌阶段开始蓄力，本回合下一张【杀】伤害 +value（蛮力天牛：只能维持几个呼吸） */
+/** 出牌阶段开始蓄力，本回合第一张【杀】伤害 +value（蛮力天牛：只能维持几个呼吸）
+ *  「第一张【杀】」按"使用"算，不按"命中"算：被闪掉的杀也要把蓄力用掉，
+ *  否则连弩连打时蓄力会一直留到最后一张命中的杀上（实测：两张杀被闪、第三张火杀才吃到 +2）。 */
 const burstSha = ({ value = 2 } = {}) =>
 	raw(`{
-				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
+				trigger: { player: ["phaseUseBegin", "useCard"], source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
-					if (name && name !== "damageBegin3") return false;
-					return !!event.card && get.name(event.card) === "sha";
+					if (name === "useCard") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return !!player.getStorage("gu_burst_card") && !!event.card && event.card === player.getStorage("gu_burst_card");
 				},
 				content(event, trigger, player) {
 					if (!trigger) return;
 					if (event.triggername === "phaseUseBegin") {
 						player.setMark("gu_burst", 1, false);
+						player.setStorage("gu_burst_card", null);
 						return;
 					}
-					if (event.triggername !== "damageBegin3") return;
-					if (player.countMark("gu_burst") > 0) {
+					if (event.triggername === "useCard") {
 						player.setMark("gu_burst", 0, false);
-						trigger.num += ${value};
+						player.setStorage("gu_burst_card", trigger.card);
+						return;
 					}
+					player.setStorage("gu_burst_card", null);
+					trigger.num += ${value};
 				},
 			}`);
 
@@ -629,17 +636,38 @@ const markBurst = ({ key = "gu_qi", cost = 2, charge = "gu_burst", sub = "" } = 
 				ai: { order: 3, result: { player: 1 } },
 			}`);
 
-/** 配 markBurst 的伤害结算子技能：纯触发（挂 group 里，随主技能一起获得），蓄力兑伤害 */
+/** 配 markBurst 的伤害结算子技能：纯触发（挂 group 里，随主技能一起获得），蓄力兑伤害
+ *  同样按"使用"消耗蓄力（useCard），被闪也算用掉；回合开始清掉上一回合没用掉的残留。 */
 const burstHit = ({ charge = "gu_burst", value = 2 } = {}) =>
 	raw(`{
-				trigger: { source: "damageBegin3" },
+				trigger: { player: ["useCard", "phaseBegin"], source: "damageBegin3" },
 				forced: true,
+				silent: true,
 				nopop: true,
-				filter(event, player) {
-					return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark(${JSON.stringify(charge)}) > 0;
+					if (name === "useCard") {
+						return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return (
+						!!player.getStorage(${JSON.stringify(charge + "_card")}) &&
+						!!event.card &&
+						event.card === player.getStorage(${JSON.stringify(charge + "_card")})
+					);
 				},
 				async content(event, trigger, player) {
-					player.setMark(${JSON.stringify(charge)}, 0, false);
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark(${JSON.stringify(charge)}, 0, false);
+						player.setStorage(${JSON.stringify(charge + "_card")}, null);
+						return;
+					}
+					if (event.triggername === "useCard") {
+						player.setMark(${JSON.stringify(charge)}, 0, false);
+						player.setStorage(${JSON.stringify(charge + "_card")}, trigger.card);
+						return;
+					}
+					player.setStorage(${JSON.stringify(charge + "_card")}, null);
 					trigger.num += ${value};
 				},
 			}`);

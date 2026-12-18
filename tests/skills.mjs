@@ -370,14 +370,30 @@ const sk = (id, name) => {
 {
 	const hit = load("burstHit", { charge: "gu_burst", value: 2 });
 	const p = mkP({});
-	const t = dmg(p, 1);
+	const enemy = mkP({ name: "敌人" });
+	const shaCard = { name: "sha", cardid: 1 };
+	const uc = { name: "useCard", card: shaCard, player: p };
+	const dmgEvt = { name: "damage", num: 1, card: shaCard, player: enemy, source: p, hasNature: () => false };
+
 	ok("气爆·力 加伤是 source 触发", hit.trigger && hit.trigger.source === "damageBegin3", hit.trigger);
-	ok("气爆·力 无蓄力不加伤", hit.filter(t, p) === false);
+	ok("气爆·力 无蓄力时用【杀】不消耗", hit.filter(uc, p, "useCard") === false);
 	p.setMark("gu_burst", 1);
-	ok("气爆·力 认【杀】", hit.filter(t, p) === true);
-	await hit.content(skEvt("气爆·力", "damageBegin3"), t, p);
-	ok("气爆·力 杀伤害 1+2=3", t.num === 3, t.num);
-	ok("气爆·力 用完清蓄力", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
+	ok("气爆·力 有蓄力时用【杀】即消耗", hit.filter(uc, p, "useCard") === true);
+	await hit.content(skEvt("气爆·力", "useCard"), uc, p);
+	ok("气爆·力 用出去就清蓄力（不等命中）", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
+	ok("气爆·力 认同一张杀的伤害", hit.filter(dmgEvt, p, "damageBegin3") === true);
+	await hit.content(skEvt("气爆·力", "damageBegin3"), dmgEvt, p);
+	ok("气爆·力 杀伤害 1+2=3", dmgEvt.num === 3, dmgEvt.num);
+	ok("气爆·力 结算后不再重复加伤", hit.filter(dmgEvt, p, "damageBegin3") === false);
+
+	const otherEvt = { name: "damage", num: 1, card: { name: "sha", cardid: 2 }, player: enemy, source: p, hasNature: () => false };
+	ok("气爆·力 不认别的【杀】", hit.filter(otherEvt, p, "damageBegin3") === false);
+
+	// 上一回合没用掉的蓄力不能在下一回合生效
+	p.setMark("gu_burst", 1);
+	ok("气爆·力 回合开始清残留", hit.filter({ name: "phase" }, p, "phaseBegin") === true);
+	await hit.content(skEvt("气爆·力", "phaseBegin"), { name: "phase" }, p);
+	ok("气爆·力 残留已清", p.countMark("gu_burst") === 0 && !p.getStorage("gu_burst_card", null), p.countMark("gu_burst"));
 }
 
 // ================= 鹰翼（鹰翼蛊）：受伤后本回合距离优势失效 =================
@@ -410,11 +426,29 @@ const sk = (id, name) => {
 	const { obj } = sk("花苞蛊", "花期");
 	ok("花期 加伤是 source 触发", obj.trigger && obj.trigger.source === "damageBegin3", obj.trigger);
 	const p = mkP({});
+	const enemy = mkP({ name: "敌人" });
 	await obj.content(skEvt("花期", "phaseUseBegin"), { name: "phaseUse" }, p);
 	ok("花期 出牌阶段挂蓄力", p.countMark("gu_burst") === 1, p.countMark("gu_burst"));
-	const t = dmg(p, 1);
-	await obj.content(skEvt("花期", "damageBegin3"), t, p);
-	ok("花期 杀伤害 1+2", t.num === 3, t.num);
+
+	const c1 = { name: "sha", cardid: 11 };
+	ok("花期 第一张【杀】用出就消耗", obj.filter({ name: "useCard", card: c1, player: p }, p, "useCard") === true);
+	await obj.content(skEvt("花期", "useCard"), { name: "useCard", card: c1, player: p }, p);
+	ok("花期 蓄力已清", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
+
+	const d1 = { name: "damage", num: 1, card: c1, player: enemy, source: p, hasNature: () => false };
+	await obj.content(skEvt("花期", "damageBegin3"), d1, p);
+	ok("花期 命中后伤害 1+2", d1.num === 3, d1.num);
+
+	// 连弩场景：同一回合第二张【杀】不能再吃加伤
+	const c2 = { name: "sha", cardid: 12 };
+	ok("花期 同回合第二张【杀】不再加伤", obj.filter({ name: "useCard", card: c2, player: p }, p, "useCard") === false);
+
+	// 被闪掉的【杀】也要把蓄力用掉，否则会留到最后一张命中的杀上
+	await obj.content(skEvt("花期", "phaseUseBegin"), { name: "phaseUse" }, p);
+	const c3 = { name: "sha", cardid: 13 };
+	await obj.content(skEvt("花期", "useCard"), { name: "useCard", card: c3, player: p }, p);
+	const c4 = { name: "sha", cardid: 14 };
+	ok("花期 被闪后同回合第二张补刀不再加伤", obj.filter({ name: "useCard", card: c4, player: p }, p, "useCard") === false);
 }
 
 // ---------- 结果 ----------

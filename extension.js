@@ -1625,24 +1625,29 @@ export default function () {
 				ai: { neg: true },
 			},
 					"蛮力": {
-				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
+				trigger: { player: ["phaseUseBegin", "useCard"], source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
-					if (name && name !== "damageBegin3") return false;
-					return !!event.card && get.name(event.card) === "sha";
+					if (name === "useCard") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return !!player.getStorage("gu_burst_card") && !!event.card && event.card === player.getStorage("gu_burst_card");
 				},
 				content(event, trigger, player) {
 					if (!trigger) return;
 					if (event.triggername === "phaseUseBegin") {
 						player.setMark("gu_burst", 1, false);
+						player.setStorage("gu_burst_card", null);
 						return;
 					}
-					if (event.triggername !== "damageBegin3") return;
-					if (player.countMark("gu_burst") > 0) {
+					if (event.triggername === "useCard") {
 						player.setMark("gu_burst", 0, false);
-						trigger.num += 2;
+						player.setStorage("gu_burst_card", trigger.card);
+						return;
 					}
+					player.setStorage("gu_burst_card", null);
+					trigger.num += 2;
 				},
 			},
 					"熊力": {
@@ -3796,14 +3801,34 @@ export default function () {
 				},
 			},
 					"气爆·力": {
-				trigger: { source: "damageBegin3" },
+				trigger: { player: ["useCard", "phaseBegin"], source: "damageBegin3" },
 				forced: true,
+				silent: true,
 				nopop: true,
-				filter(event, player) {
-					return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_burst") > 0;
+					if (name === "useCard") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return (
+						!!player.getStorage("gu_burst_card") &&
+						!!event.card &&
+						event.card === player.getStorage("gu_burst_card")
+					);
 				},
 				async content(event, trigger, player) {
-					player.setMark("gu_burst", 0, false);
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_burst", 0, false);
+						player.setStorage("gu_burst_card", null);
+						return;
+					}
+					if (event.triggername === "useCard") {
+						player.setMark("gu_burst", 0, false);
+						player.setStorage("gu_burst_card", trigger.card);
+						return;
+					}
+					player.setStorage("gu_burst_card", null);
 					trigger.num += 2;
 				},
 			},
@@ -3990,24 +4015,29 @@ export default function () {
 				ai: { order: 4, result: { player: 2 } },
 			},
 					"花期": {
-				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
+				trigger: { player: ["phaseUseBegin", "useCard"], source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
-					if (name && name !== "damageBegin3") return false;
-					return !!event.card && get.name(event.card) === "sha";
+					if (name === "useCard") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return !!player.getStorage("gu_burst_card") && !!event.card && event.card === player.getStorage("gu_burst_card");
 				},
 				content(event, trigger, player) {
 					if (!trigger) return;
 					if (event.triggername === "phaseUseBegin") {
 						player.setMark("gu_burst", 1, false);
+						player.setStorage("gu_burst_card", null);
 						return;
 					}
-					if (event.triggername !== "damageBegin3") return;
-					if (player.countMark("gu_burst") > 0) {
+					if (event.triggername === "useCard") {
 						player.setMark("gu_burst", 0, false);
-						trigger.num += 2;
+						player.setStorage("gu_burst_card", trigger.card);
+						return;
 					}
+					player.setStorage("gu_burst_card", null);
+					trigger.num += 2;
 				},
 			},
 					"人药": {
