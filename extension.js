@@ -1530,10 +1530,15 @@ export default function () {
 				ai: { neg: true },
 			},
 					"铁皮": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_armor") > 0;
+					if (name === "phaseBegin") {
+						return player.countMark("gu_armor") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_armor") < 1;
 				},
@@ -1541,6 +1546,11 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_armor", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -1594,9 +1604,11 @@ export default function () {
 					"蜥屋": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + 2;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 2;
 					},
 				},
@@ -1847,12 +1859,19 @@ export default function () {
 				ai: { order: 3, result: { player: 1 } },
 			},
 					"生息": {
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
 				},
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
 					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
 					player.recover(1);
 				},
@@ -1995,9 +2014,11 @@ export default function () {
 					"蛐蛐": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + -1;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 0;
 					},
 				},
@@ -2261,10 +2282,15 @@ export default function () {
 				ai: { neg: true },
 			},
 					"霓裳": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_nichang") > 0;
+					if (name === "phaseBegin") {
+						return player.countMark("gu_nichang") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_nichang") < 1;
 				},
@@ -2272,6 +2298,11 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_nichang", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -2469,9 +2500,11 @@ export default function () {
 					"蛇行": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + -1;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 0;
 					},
 				},
@@ -2794,9 +2827,11 @@ export default function () {
 					"影遁": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + -1;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 0;
 					},
 				},
@@ -3306,9 +3341,11 @@ export default function () {
 					"鹰翼": {
 				mod: {
 					globalFrom(from, to, distance) {
+						if (from.countMark("gu_winghurt") > 0) return distance;
 						return distance + -1;
 					},
 					globalTo(from, to, distance) {
+						if (to.countMark("gu_winghurt") > 0) return distance;
 						return distance + 0;
 					},
 				},
@@ -3335,10 +3372,15 @@ export default function () {
 				ai: { order: 3, result: { player: 1 } },
 			},
 					"乘风": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_yingyi") > 0;
+					if (name === "phaseBegin") {
+						return player.countMark("gu_yingyi") > 0 || player.countMark("gu_winghurt") > 0;
+					}
+					if (name === "damageEnd") {
+						return player.countMark("gu_winghurt") < 1;
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_yingyi") < 1;
 				},
@@ -3346,6 +3388,11 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_yingyi", 0, false);
+						player.setMark("gu_winghurt", 0, false);
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						player.addMark("gu_winghurt", 1, false);
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -3355,12 +3402,19 @@ export default function () {
 				ai: { neg: true },
 			},
 					"血肉": {
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
 				},
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
 					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
 					player.recover(1);
 				},
@@ -3453,10 +3507,15 @@ export default function () {
 				},
 			},
 					"钢筋": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_gangjin") > 0;
+					if (name === "phaseBegin") {
+						return player.countMark("gu_gangjin") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_gangjin") < 1;
 				},
@@ -3464,6 +3523,11 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_gangjin", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -3482,9 +3546,11 @@ export default function () {
 					"僵直": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + 1;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 0;
 					},
 				},
@@ -3558,10 +3624,15 @@ export default function () {
 				ai: { neg: true },
 			},
 					"骨壁": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_feigu") > 0;
+					if (name === "phaseBegin") {
+						return player.countMark("gu_feigu") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark("gu_feigu") < 1;
 				},
@@ -3569,6 +3640,11 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_feigu", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -3580,9 +3656,11 @@ export default function () {
 					"悬盾": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + 0;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 1;
 					},
 				},
@@ -3679,51 +3757,44 @@ export default function () {
 			},
 					"储气": {
 				trigger: { player: "phaseEnd" },
+				forced: true,
 				filter(event, player) {
-					return player.countCards("h") > 0 && player.countMark("gu_store") < 2;
+					return player.countMark("gu_qi") < 3;
 				},
-				async content(event, trigger, player) {
-					const result = await player
-						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 2], false)
-						.forResult();
-					if (result.bool && result.cards && result.cards.length) {
-						await player.discard(result.cards);
-						player.addMark("gu_store", result.cards.length, true);
-					}
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num + player.countMark("gu_store");
-					},
+				content(event, trigger, player) {
+					player.addMark("gu_qi", 1, false);
 				},
 			},
 					"气爆": {
-				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
-				forced: true,
+				enable: "phaseUse",
+				usable: 1,
+				trigger: { player: "damageBegin3" },
 				filter(event, player, name) {
-					if (name === "phaseUseBegin") return true;
-					if (name && name !== "damageBegin3") return false;
-					return !!event.card && get.name(event.card) === "sha";
-				},
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseUseBegin") {
-						player.setMark("gu_burst", 1, false);
-						return;
+					if (name === "damageBegin3") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
 					}
-					if (event.triggername !== "damageBegin3") return;
-					if (player.countMark("gu_burst") > 0) {
+					return player.countMark("gu_qi") >= 2;
+				},
+				async content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "damageBegin3") {
 						player.setMark("gu_burst", 0, false);
 						trigger.num += 2;
+						return;
 					}
+					player.removeMark("gu_qi", 2, false);
+					player.addMark("gu_burst", 1, false);
 				},
+				ai: { order: 3, result: { player: 1 } },
 			},
 					"浮空": {
 				mod: {
 					globalFrom(from, to, distance) {
+						
 						return distance + -1;
 					},
 					globalTo(from, to, distance) {
+						
 						return distance + 0;
 					},
 				},
@@ -3751,12 +3822,19 @@ export default function () {
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"龟息": {
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
 				},
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
 					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
 					player.recover(1);
 				},
@@ -3800,12 +3878,19 @@ export default function () {
 				ai: { order: 4, result: { player: 1 } },
 			},
 					"净障": {
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
 				},
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
 					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
 					player.recover(1);
 				},
@@ -4230,11 +4315,11 @@ export default function () {
 					"破空": "破空",
 					"破空_info": "锁定技，你的攻击范围+2。",
 					"鹰翼": "鹰翼",
-					"鹰翼_info": "锁定技，你计算与其他角色的距离-1。",
+					"鹰翼_info": "锁定技，你计算与其他角色的距离-1；若你本回合已受伤，此效果失效。",
 					"俯冲": "俯冲",
 					"俯冲_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
 					"乘风": "乘风",
-					"乘风_info": "锁定技，每回合你受到的第一点伤害-1。",
+					"乘风_info": "锁定技，每回合你受到的第一点伤害-1；你受到伤害后，本回合【鹰翼】失效。",
 					"血肉": "血肉",
 					"血肉_info": "锁定技，你每回合第一次受到伤害后，回复1点体力。",
 					"团圆": "团圆",
@@ -4278,9 +4363,9 @@ export default function () {
 					"霜刃": "霜刃",
 					"霜刃_info": "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离2以内的角色使用【杀】。",
 					"储气": "储气",
-					"储气_info": "回合结束时，你可以将至多两张手牌置于武将牌上，每张令你的手牌上限+1。",
+					"储气_info": "锁定技，回合结束时你获得一个「气」，至多三个。",
 					"气爆": "气爆",
-					"气爆_info": "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+					"气爆_info": "出牌阶段限一次，你可以移去两个「气」，本回合你使用的下一张【杀】伤害+2。",
 					"浮空": "浮空",
 					"浮空_info": "锁定技，你计算与其他角色的距离-1。",
 					"续寿": "续寿",

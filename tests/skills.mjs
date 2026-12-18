@@ -42,6 +42,7 @@ function mkP(opt = {}) {
 		maxHp: 3,
 		alive: opt.alive ?? true,
 		__answer: opt.discard ?? true,
+		__storage: {},
 		__discarded: 0,
 		countCards: () => cards.length,
 		countDiscardableCards: () => cards.length,
@@ -71,8 +72,15 @@ function mkP(opt = {}) {
 		addMark: (k, n) => {
 			marks[k] = (marks[k] || 0) + n;
 		},
+		removeMark: (k, n) => {
+			marks[k] = Math.max(0, (marks[k] || 0) - (n ?? 1));
+		},
 		setMark: (k, n) => {
 			marks[k] = n;
+		},
+		getStorage: (k, d) => (k in p.__storage ? p.__storage[k] : d),
+		setStorage: (k, v) => {
+			p.__storage[k] = v;
 		},
 		recover: () => {
 			p.hp++;
@@ -295,6 +303,84 @@ const sk = (id, name) => {
 		}
 	}
 	ok("全量技能数正常（>60）", n > 60, n);
+}
+
+// ================= 净障（白银舍利蛊）：被减到 0 的伤害不能白回血，计数按回合重置 =================
+{
+	const { obj } = sk("白银舍利蛊", "净障");
+	const p = mkP({ hp: 2 });
+	ok("净障 0 伤害不触发", obj.filter(dmg(p, 0), p, "damageEnd") === false);
+	ok("净障 真受伤才触发", obj.filter(dmg(p, 1), p, "damageEnd") === true);
+
+	await obj.content(skEvt("净障", "damageEnd"), dmg(p, 1), p);
+	ok("净障 受伤后回 1 点", p.hp === 3, p.hp);
+	ok("净障 本回合计数 +1", p.getStorage("gu_recover", 0) === 1, p.getStorage("gu_recover", 0));
+
+	p.hp = 2; // 再挨一刀，本回合已用过，不该再回
+	ok("净障 同回合第二次不回", obj.filter(dmg(p, 1), p, "damageEnd") === false);
+
+	ok("净障 phaseBegin 会触发清零", obj.filter({ name: "phase" }, p, "phaseBegin") === true);
+	await obj.content(skEvt("净障", "phaseBegin"), { name: "phase" }, p);
+	ok("净障 新回合计数归零", p.getStorage("gu_recover", 0) === 0, p.getStorage("gu_recover", 0));
+	ok("净障 新回合又能回", obj.filter(dmg(p, 1), p, "damageEnd") === true);
+}
+
+// ================= 储气（气囊蛊）：回合结束得「气」，上限 3，不碰共享的「叶」 =================
+{
+	const { obj } = sk("气囊蛊", "储气");
+	const p = mkP({});
+	ok("储气 filter 可加", obj.filter({ name: "phase" }, p) === true);
+	await obj.content(skEvt("储气", "phaseEnd"), { name: "phase" }, p);
+	ok("储气 得 1 个「气」", p.countMark("gu_qi") === 1, p.countMark("gu_qi"));
+	ok("储气 不写 gu_leaf", p.countMark("gu_leaf") === 0, p.countMark("gu_leaf"));
+	p.setMark("gu_qi", 3);
+	ok("储气 到 3 封顶", obj.filter({ name: "phase" }, p) === false);
+}
+
+// ================= 气爆（气囊蛊）：移 2「气」，下一张【杀】+2 =================
+{
+	const { obj } = sk("气囊蛊", "气爆");
+	const p = mkP({});
+	p.setMark("gu_qi", 1);
+	ok("气爆 1 个「气」不够", obj.filter({ name: "phaseUse" }, p) === false);
+
+	p.setMark("gu_qi", 2);
+	ok("气爆 2 个「气」可发动", obj.filter({ name: "phaseUse" }, p) === true);
+	await obj.content(skEvt("气爆", "enable"), { name: "phaseUse" }, p);
+	ok("气爆 扣掉 2 个「气」", p.countMark("gu_qi") === 0, p.countMark("gu_qi"));
+	ok("气爆 挂上蓄力标记", p.countMark("gu_burst") === 1, p.countMark("gu_burst"));
+
+	const t = dmg(p, 1);
+	ok("气爆 filter 认【杀】", obj.filter(t, p, "damageBegin3") === true);
+	await obj.content(skEvt("气爆", "damageBegin3"), t, p);
+	ok("气爆 杀伤害 1+2=3", t.num === 3, t.num);
+	ok("气爆 用完清蓄力", p.countMark("gu_burst") === 0, p.countMark("gu_burst"));
+	ok("气爆 无蓄力不加伤", obj.filter(dmg(p, 1), p, "damageBegin3") === false);
+}
+
+// ================= 鹰翼（鹰翼蛊）：受伤后本回合距离优势失效 =================
+{
+	const { obj: wing } = sk("鹰翼蛊", "鹰翼");
+	const { obj: ride } = sk("鹰翼蛊", "乘风");
+	const p = mkP({});
+	const other = mkP({ name: "敌人" });
+	ok("鹰翼 未受伤时距离 -1", wing.mod.globalFrom(p, other, 2) === 1, wing.mod.globalFrom(p, other, 2));
+
+	const t = dmg(p, 1);
+	ok("乘风 filter 收到伤害后要挂标记", ride.filter(t, p, "damageEnd") === true);
+	await ride.content(skEvt("乘风", "damageEnd"), t, p);
+	ok("乘风 受伤后挂破绽标记", p.countMark("gu_winghurt") === 1, p.countMark("gu_winghurt"));
+	ok("鹰翼 受伤后距离修正失效", wing.mod.globalFrom(p, other, 2) === 2, wing.mod.globalFrom(p, other, 2));
+
+	await ride.content(skEvt("乘风", "phaseBegin"), { name: "phase" }, p);
+	ok("乘风 新回合清破绽标记", p.countMark("gu_winghurt") === 0, p.countMark("gu_winghurt"));
+	ok("鹰翼 新回合恢复 -1", wing.mod.globalFrom(p, other, 2) === 1, wing.mod.globalFrom(p, other, 2));
+
+	const p2 = mkP({});
+	const t2 = dmg(p2, 1);
+	await ride.content(skEvt("乘风", "damageBegin3"), t2, p2);
+	ok("乘风 首点伤害仍然 -1", t2.num === 0, t2.num);
+	ok("乘风 无 markOnHit 之外的副作用（不写 gu_winghurt 到 0 以外）", p2.countMark("gu_winghurt") === 0, p2.countMark("gu_winghurt"));
 }
 
 // ---------- 结果 ----------

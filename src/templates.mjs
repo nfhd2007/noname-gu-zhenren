@@ -56,17 +56,23 @@ const maxHandcardMod = ({ value = 1 } = {}) =>
 			}`);
 
 /** 其他角色到你 +fromOthers，你到其他角色 -toOthers */
-const distanceMod = ({ fromOthers = 0, toOthers = 0 } = {}) =>
-	raw(`{
+const distanceMod = ({ fromOthers = 0, toOthers = 0, unlessMark = "" } = {}) => {
+	// unlessMark：身上带该标记时整条距离修正失效（鹰翼：受伤之后飞不起来）
+	const gFrom = unlessMark ? 'if (from.countMark("' + unlessMark + '") > 0) return distance;' : "";
+	const gTo = unlessMark ? 'if (to.countMark("' + unlessMark + '") > 0) return distance;' : "";
+	return raw(`{
 				mod: {
 					globalFrom(from, to, distance) {
+						${gFrom}
 						return distance + ${toOthers};
 					},
 					globalTo(from, to, distance) {
+						${gTo}
 						return distance + ${fromOthers};
 					},
 				},
 			}`);
+};
 
 /** 回合结束若手牌少于上限则摸 count 张 */
 const drawIfShort = ({ count = 1 } = {}) =>
@@ -162,12 +168,19 @@ const extraSha = ({ limit = 1 } = {}) =>
 /** 受到伤害后回复 value 点，每回合限 times 次 */
 const recoverAfterDamaged = ({ times = 1, value = 1 } = {}) =>
 	raw(`{
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return player.getStorage("gu_recover", 0) < ${times} && player.isDamaged();
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < ${times} && player.isDamaged();
 				},
 				forced: true,
 				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
 					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
 					player.recover(${value});
 				},
@@ -387,12 +400,25 @@ const armorForbid = ({ value = 1, nature = "normal", forbid = "shan", once = 0, 
 };
 
 /** 减伤，但每回合只能减一次（铁皮：一层壳，多段伤害能砸穿） */
-const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
-	raw(`{
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+const armorOnce = ({ value = 1, key = "gu_armor", markOnHit = "" } = {}) => {
+	// markOnHit：挨过一次伤害后挂标记，配合 distanceMod 的 unlessMark 做「受伤后失效」的破绽
+	const hurt = JSON.stringify(markOnHit);
+	const phaseGate = markOnHit
+		? `return player.countMark(${JSON.stringify(key)}) > 0 || player.countMark(${hurt}) > 0;`
+		: `return player.countMark(${JSON.stringify(key)}) > 0;`;
+	const hitGate = markOnHit ? `return player.countMark(${hurt}) < 1;` : "return false;";
+	const hitClear = markOnHit ? `player.setMark(${hurt}, 0, false);` : "";
+	const hitSet = markOnHit ? `player.addMark(${hurt}, 1, false);` : "";
+	return raw(`{
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
 				forced: true,
 				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					if (name === "phaseBegin") {
+						${phaseGate}
+					}
+					if (name === "damageEnd") {
+						${hitGate}
+					}
 					if (name && name !== "damageBegin3") return false;
 					return player.countMark(${JSON.stringify(key)}) < 1;
 				},
@@ -400,6 +426,11 @@ const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
+						${hitClear}
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						${hitSet}
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
@@ -408,6 +439,7 @@ const armorOnce = ({ value = 1, key = "gu_armor" } = {}) =>
 				},
 				ai: { neg: true },
 			}`);
+};
 
 /** 减伤 + 手牌上限惩罚（青丝：缠丝护身，行动受限） */
 const armorHandicap = ({ value = 1, nature = "normal", handicap = 1 } = {}) =>
@@ -576,6 +608,31 @@ const burstSha = ({ value = 2 } = {}) =>
 						trigger.num += ${value};
 					}
 				},
+			}`);
+
+/** 出牌阶段限一次，移去 cost 个指定标记，本回合你使用的下一张【杀】伤害 +value（气囊：憋住的气一口气放掉） */
+const markBurst = ({ key = "gu_qi", cost = 2, value = 2, charge = "gu_burst" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					if (name === "damageBegin3") {
+						return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return player.countMark(${JSON.stringify(key)}) >= ${cost};
+				},
+				async content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "damageBegin3") {
+						player.setMark(${JSON.stringify(charge)}, 0, false);
+						trigger.num += ${value};
+						return;
+					}
+					player.removeMark(${JSON.stringify(key)}, ${cost}, false);
+					player.addMark(${JSON.stringify(charge)}, 1, false);
+				},
+				ai: { order: 3, result: { player: 1 } },
 			}`);
 
 /** 【杀】伤害 +value，但每回合只能使用 limit 张【杀】（熊力：一熊之力，一次全力） */
@@ -1096,16 +1153,16 @@ const randView = () =>
 				},
 			}`);
 
-/** 回合结束获得一个「叶」，上限 limit（九叶生机草） */
-const leafToken = ({ limit = 3 } = {}) =>
+/** 回合结束获得一个标记，上限 limit（九叶生机草「叶」／气囊蛊「气」） */
+const leafToken = ({ limit = 3, key = "gu_leaf" } = {}) =>
 	raw(`{
 				trigger: { player: "phaseEnd" },
 				forced: true,
 				filter(event, player) {
-					return player.countMark("gu_leaf") < ${limit};
+					return player.countMark(${JSON.stringify(key)}) < ${limit};
 				},
 				content(event, trigger, player) {
-					player.addMark("gu_leaf", 1, false);
+					player.addMark(${JSON.stringify(key)}, 1, false);
 				},
 			}`);
 
@@ -1498,6 +1555,7 @@ export const templates = {
 	guardOtherDamage,
 	armorTrade,
 	burstSha,
+	markBurst,
 	shaOnce,
 	paySha,
 	growSha,
