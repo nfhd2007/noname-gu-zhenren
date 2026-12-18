@@ -160,4 +160,369 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 批 7：纯现成模板 11 只 =====
+
+	// 水行防御，体沉而稳
+	{
+		id: "天蓬蛊",
+		rank: 3,
+		family: "水",
+		tier: "rank3",
+		desc: "三转蛊虫，白玉蛊与水行防御蛊合炼而成，一蓬水幕罩身，攻守都不吃亏，只是身子越炼越沉",
+		art: SHUI,
+		skills: [
+			{
+				name: "天蓬",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "normal" },
+				info: "锁定技，你受到的非属性伤害-1。",
+			},
+			{
+				name: "水甲",
+				kind: "template",
+				template: "guardOthers",
+				params: { value: 1 },
+				info: "锁定技，其他角色计算与你的距离+1。",
+			},
+			{
+				name: "蓬身",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: -1 },
+				info: "锁定技，你的手牌上限-1。",
+			},
+		],
+	},
+
+	// 酒道晋升，真元醇厚
+	{
+		id: "七香酒虫",
+		rank: 3,
+		family: "酒食",
+		tier: "rank3",
+		desc: "四味酒虫再进一步，一虫七香，饮一口真元就涨一截，蛊师随身带着当补药",
+		art: SHI,
+		skills: [
+			{
+				name: "七香",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2, cost: 1 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌。",
+			},
+			{
+				name: "凝元",
+				kind: "template",
+				template: "damageBonus",
+				params: { value: 1 },
+				info: "锁定技，你的【杀】造成的伤害+1。",
+			},
+			{
+				name: "酒香",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "draw", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+			},
+		],
+	},
+
+	// 风气蛊逆炼，力气见长
+	{
+		id: "力气蛊",
+		rank: 3,
+		family: "力",
+		tier: "rank3",
+		desc: "三转蛊虫，风气蛊逆炼而成，催动时双臂鼓胀如铁，一拳下去骨头都要震裂",
+		art: LI,
+		skills: [
+			{
+				name: "力气",
+				kind: "template",
+				template: "damageBonus",
+				params: { value: 1 },
+				info: "锁定技，你的【杀】造成的伤害+1。",
+			},
+			{
+				name: "气散",
+				kind: "template",
+				template: "stingDiscard",
+				params: {},
+				info: "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+			},
+			{
+				name: "借力",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2, cost: 2 },
+				info: "出牌阶段限一次，你可以弃置两张手牌，然后摸两张牌。",
+			},
+		],
+	},
+
+	// 屋蛊一脉，三层空间
+	{
+		id: "三星洞",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转屋蛊，洞开三层，越往里越深，外人一步踏进来就再难找到出口",
+		art: JIA,
+		skills: [
+			{
+				name: "洞天",
+				kind: "template",
+				template: "guardOthers",
+				params: { value: 1 },
+				info: "锁定技，其他角色计算与你的距离+1。",
+			},
+			{
+				name: "三层",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 3 },
+				info: "回合结束时，你可以将手牌置于武将牌上，每张令你的手牌上限+1，最多三张。",
+			},
+			{
+				name: "屋窄",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: -1 },
+				info: "锁定技，你的手牌上限-1。",
+			},
+		],
+	},
+
+	// 蜥屋蛊，厚甲慢行
+	{
+		id: "大蜥屋蛊",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转屋蛊，剥大蜥之皮为屋，厚得刀砍不进，代价是挪一步都要歇半天",
+		art: JIA,
+		skills: [
+			{
+				name: "蜥甲",
+				kind: "template",
+				template: "armorThick",
+				params: { value: 1, bonus: 1 },
+				info: "锁定技，你受到的伤害-1；若你的手牌数大于体力值，此伤害再-1。",
+			},
+			{
+				name: "藏身",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 2 },
+				info: "锁定技，你的手牌上限+2。",
+			},
+			{
+				name: "屋重",
+				kind: "template",
+				template: "guardOthers",
+				params: { value: 1 },
+				info: "锁定技，其他角色计算与你的距离+1。",
+			},
+		],
+	},
+
+	// 三转攻击最强一档
+	{
+		id: "剑影蛊",
+		rank: 3,
+		family: "影",
+		tier: "rank3",
+		desc: "三转蛊虫，飞剑一出只剩一道影，剑光落地时人已经倒了，是三转攻击蛊里的顶尖",
+		art: YING,
+		skills: [
+			{
+				name: "剑影",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 1, value: 1 },
+				info: "锁定技，你的攻击范围+1；你对装备区有牌的角色使用【杀】造成伤害时，此伤害+1。",
+			},
+			{
+				name: "影击",
+				kind: "template",
+				template: "shaHitDraw",
+				params: { count: 1 },
+				info: "锁定技，你的【杀】造成伤害后，你摸一张牌。",
+			},
+			{
+				name: "剑罡",
+				kind: "template",
+				template: "shaOnce",
+				params: { value: 1, limit: 1 },
+				info: "锁定技，你每回合使用的第一张【杀】伤害+1，且不计入使用次数。",
+			},
+		],
+	},
+
+	// 破空传讯
+	{
+		id: "飞剑传书蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		desc: "三转蛊虫，把书信炼进飞剑里，破空而去，千里之外也能递到手上",
+		art: DAN,
+		skills: [
+			{
+				name: "飞书",
+				kind: "template",
+				template: "sendDraw",
+				params: {},
+				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色，然后摸一张牌。",
+			},
+			{
+				name: "飞剑",
+				kind: "template",
+				template: "summonSha",
+				params: { range: 2 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对攻击范围内一名角色使用【杀】。",
+			},
+			{
+				name: "破空",
+				kind: "template",
+				template: "attackRangeMod",
+				params: { value: 2 },
+				info: "锁定技，你的攻击范围+2。",
+			},
+		],
+	},
+
+	// 飞行机动
+	{
+		id: "鹰翼蛊",
+		rank: 3,
+		family: "虫",
+		tier: "rank3",
+		desc: "三转蛊虫，肋下生出一对鹰翼，起落之间已掠过半座山头，追不上也打不着",
+		art: CHONG,
+		skills: [
+			{
+				name: "鹰翼",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: -1 },
+				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+			{
+				name: "俯冲",
+				kind: "template",
+				template: "extraSha",
+				params: { limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+			},
+			{
+				name: "乘风",
+				kind: "template",
+				template: "armorOnce",
+				params: { value: 1, key: "gu_yingyi" },
+				info: "锁定技，每回合你受到的第一点伤害-1。",
+			},
+		],
+	},
+
+	// 血肉修补
+	{
+		id: "骨肉团圆蛊",
+		rank: 3,
+		family: "骨",
+		tier: "rank3",
+		desc: "三转蛊虫，断骨能续、烂肉能生，只要还有一口气，就能把人从鬼门关拉回来",
+		art: GU,
+		skills: [
+			{
+				name: "血肉",
+				kind: "template",
+				template: "recoverAfterDamaged",
+				params: { times: 1, value: 1 },
+				info: "锁定技，你每回合第一次受到伤害后，回复1点体力。",
+			},
+			{
+				name: "团圆",
+				kind: "template",
+				template: "healOther",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤角色回复1点体力。",
+			},
+			{
+				name: "骨肉",
+				kind: "template",
+				template: "gainMaxHp",
+				params: { value: 1, __name: "骨肉" },
+				info: "限定技，出牌阶段，你可以令你的体力上限+1并回复1点体力。",
+			},
+		],
+	},
+
+	// 金道防御，引雷入体
+	{
+		id: "金罡蛊",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转蛊虫，金罡罩体，寻常刀剑近了身就被弹开，唯雷电能穿得进去",
+		art: JIA,
+		skills: [
+			{
+				name: "金罡",
+				kind: "template",
+				template: "armorCostCard",
+				params: { value: 1, nature: "normal" },
+				info: "锁定技，你受到的非属性伤害-1，随后须弃置一张牌（无牌则不弃）。",
+			},
+			{
+				name: "罡气",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "thunder" },
+				info: "锁定技，你受到的雷属性伤害-1。",
+			},
+			{
+				name: "锋锐",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "draw", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+			},
+		],
+	},
+
+	// 金道抗打，硬而迟缓
+	{
+		id: "钢筋蛊",
+		rank: 3,
+		family: "骨",
+		tier: "rank3",
+		desc: "三转蛊虫，周身骨骼炼得跟钢筋一样，砸不烂也砍不断，就是走路一步一顿",
+		art: GU,
+		skills: [
+			{
+				name: "钢筋",
+				kind: "template",
+				template: "armorOnce",
+				params: { value: 1, key: "gu_gangjin" },
+				info: "锁定技，每回合你受到的第一点伤害-1。",
+			},
+			{
+				name: "硬骨",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
+			},
+			{
+				name: "僵直",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: 1 },
+				info: "锁定技，你计算与其他角色的距离+1。",
+			},
+		],
+	},
 ];

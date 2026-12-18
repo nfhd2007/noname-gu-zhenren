@@ -11,7 +11,8 @@
 // content 的 event 是技能事件（triggername 才有值），伤害数值在 trigger.num 上。
 
 import { templates } from "../src/templates.mjs";
-import { entries } from "../src/data/rank2.mjs";
+import { entries as rank2 } from "../src/data/rank2.mjs";
+import { entries as rank3 } from "../src/data/rank3.mjs";
 
 // ---------- mock ----------
 const get = {
@@ -106,8 +107,9 @@ function ok(label, cond, detail) {
 }
 
 // ---------- 取技能 ----------
+const all = [...rank2, ...rank3];
 const byId = (id) => {
-	const e = entries.find((x) => x.id === id);
+	const e = all.find((x) => x.id === id);
 	if (!e) throw new Error("找不到武将：" + id);
 	return e;
 };
@@ -255,10 +257,10 @@ const sk = (id, name) => {
 	ok("回流 不付牌不回血", noPay.hp === hp2, noPay.hp);
 }
 
-// ================= 全量冒烟：每种模板都能被 eval 成合法技能对象 =================
+// ================= 全量冒烟：每种模板都能被 eval 成合法技能对象（二转 + 三转） =================
 {
 	let n = 0;
-	for (const c of entries) {
+	for (const c of all) {
 		for (const s of c.skills) {
 			if (s.kind !== "template") continue;
 			n++;
@@ -273,7 +275,7 @@ const sk = (id, name) => {
 			ok("模板可加载 " + c.id + "/" + s.name, !!shaped, Object.keys(obj || {}));
 		}
 	}
-	ok("全量技能数正常（>30）", n > 30, n);
+	ok("全量技能数正常（>60）", n > 60, n);
 }
 
 // ---------- 结果 ----------

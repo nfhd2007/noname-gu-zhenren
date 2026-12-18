@@ -8,13 +8,13 @@
 	{
 		"id": "铁皮蛊",
 		"file": "甲.png",
-		"palette": "#b07b57",
+		"palette": "#b07757",
 		"seed": 72189
 	},
 	{
 		"id": "青丝蛊",
 		"file": "甲.png",
-		"palette": "#bb986f",
+		"palette": "#bb916f",
 		"seed": 81631
 	},
 	{
@@ -26,13 +26,13 @@
 	{
 		"id": "玉皮蛊",
 		"file": "甲.png",
-		"palette": "#9b8049",
+		"palette": "#9b7449",
 		"seed": 99845
 	},
 	{
 		"id": "蜥屋蛊",
 		"file": "甲.png",
-		"palette": "#b09f57",
+		"palette": "#b08d57",
 		"seed": 14660
 	},
 	{
@@ -62,37 +62,37 @@
 	{
 		"id": "花豕蛊",
 		"file": "力.png",
-		"palette": "#c03f3a",
+		"palette": "#c03c3a",
 		"seed": 358
 	},
 	{
 		"id": "黑豕蛊",
 		"file": "力.png",
-		"palette": "#cb6753",
+		"palette": "#cb6253",
 		"seed": 19558
 	},
 	{
 		"id": "白豕蛊",
 		"file": "力.png",
-		"palette": "#a55532",
+		"palette": "#a54d32",
 		"seed": 98194
 	},
 	{
 		"id": "鳄力蛊",
 		"file": "力.png",
-		"palette": "#c0753a",
+		"palette": "#c0693a",
 		"seed": 56915
 	},
 	{
 		"id": "骨枪蛊",
 		"file": "骨.png",
-		"palette": "#c3ced5",
+		"palette": "#c3cfd5",
 		"seed": 5096
 	},
 	{
 		"id": "骨竹蛊",
 		"file": "骨.png",
-		"palette": "#c3cad5",
+		"palette": "#c3cdd5",
 		"seed": 58329
 	},
 	{
@@ -146,31 +146,31 @@
 	{
 		"id": "饭袋草蛊",
 		"file": "酒食.png",
-		"palette": "#d9965c",
+		"palette": "#d9955c",
 		"seed": 69247
 	},
 	{
 		"id": "粉豕蛊",
 		"file": "酒食.png",
-		"palette": "#e0b379",
+		"palette": "#e0b079",
 		"seed": 85822
 	},
 	{
 		"id": "黄骆天牛蛊",
 		"file": "酒食.png",
-		"palette": "#d2a03f",
+		"palette": "#d29a3f",
 		"seed": 36758
 	},
 	{
 		"id": "皓珠蛊",
 		"file": "酒食.png",
-		"palette": "#d9ba5c",
+		"palette": "#d9b45c",
 		"seed": 25245
 	},
 	{
 		"id": "狼吞蛊",
 		"file": "酒食.png",
-		"palette": "#e0d079",
+		"palette": "#e0ca79",
 		"seed": 90056
 	},
 	{
@@ -188,19 +188,19 @@
 	{
 		"id": "龙丸蛐蛐蛊",
 		"file": "虫.png",
-		"palette": "#7fb7c9",
+		"palette": "#7fb8c9",
 		"seed": 2891
 	},
 	{
 		"id": "闪光蛊",
 		"file": "虫.png",
-		"palette": "#98bdd4",
+		"palette": "#98c0d4",
 		"seed": 60843
 	},
 	{
 		"id": "溪流蛊",
 		"file": "水.png",
-		"palette": "#4fb0c7",
+		"palette": "#4fb7c7",
 		"seed": 26675
 	},
 	{
@@ -218,55 +218,55 @@
 	{
 		"id": "十年寿蛊",
 		"file": "丹.png",
-		"palette": "#e0813c",
+		"palette": "#e07f3c",
 		"seed": 37150
 	},
 	{
 		"id": "跳僵蛊",
 		"file": "丹.png",
-		"palette": "#e5a25b",
+		"palette": "#e59f5b",
 		"seed": 98760
 	},
 	{
 		"id": "黑鬃蛊",
 		"file": "力.png",
-		"palette": "#cb9853",
+		"palette": "#cb8a53",
 		"seed": 36056
 	},
 	{
 		"id": "月芒蛊",
 		"file": "虫.png",
-		"palette": "#6691be",
+		"palette": "#6697be",
 		"seed": 18048
 	},
 	{
 		"id": "螺旋骨枪蛊",
 		"file": "骨.png",
-		"palette": "#babdce",
+		"palette": "#bac3ce",
 		"seed": 89431
 	},
 	{
 		"id": "白玉蛊",
 		"file": "甲.png",
-		"palette": "#bbb76f",
+		"palette": "#bba46f",
 		"seed": 1406
 	},
 	{
 		"id": "月霓裳",
 		"file": "影.png",
-		"palette": "#5a678a",
+		"palette": "#5a698a",
 		"seed": 81320
 	},
 	{
 		"id": "水罩蛊",
 		"file": "水.png",
-		"palette": "#6aa6d0",
+		"palette": "#6ab1d0",
 		"seed": 65333
 	},
 	{
 		"id": "隐鳞蛊",
 		"file": "影.png",
-		"palette": "#6a6f9e",
+		"palette": "#6a739e",
 		"seed": 20188
 	},
 	{
@@ -284,19 +284,19 @@
 	{
 		"id": "蛇信蛊",
 		"file": "虫.png",
-		"palette": "#7f99c9",
+		"palette": "#7fa0c9",
 		"seed": 25808
 	},
 	{
 		"id": "强取蛊",
 		"file": "影.png",
-		"palette": "#4e4c74",
+		"palette": "#4c4d74",
 		"seed": 27086
 	},
 	{
 		"id": "纸鹤蛊",
 		"file": "虫.png",
-		"palette": "#98a5d4",
+		"palette": "#98acd4",
 		"seed": 66334
 	},
 	{
@@ -308,49 +308,49 @@
 	{
 		"id": "四味酒虫",
 		"file": "酒食.png",
-		"palette": "#d2ca3f",
+		"palette": "#d2bf3f",
 		"seed": 66417
 	},
 	{
 		"id": "大肚蛙",
 		"file": "酒食.png",
-		"palette": "#d4d95c",
+		"palette": "#d9d35c",
 		"seed": 88006
 	},
 	{
 		"id": "石窍蛊",
 		"file": "丹.png",
-		"palette": "#d69022",
+		"palette": "#d68a22",
 		"seed": 16496
 	},
 	{
 		"id": "赤铁舍利蛊",
 		"file": "丹.png",
-		"palette": "#e0b03c",
+		"palette": "#e0a83c",
 		"seed": 18289
 	},
 	{
 		"id": "百年寿蛊",
 		"file": "丹.png",
-		"palette": "#e5c95b",
+		"palette": "#e5c15b",
 		"seed": 81761
 	},
 	{
 		"id": "游僵蛊",
 		"file": "丹.png",
-		"palette": "#d6c422",
+		"palette": "#d6b722",
 		"seed": 92557
 	},
 	{
 		"id": "影殇蛊",
 		"file": "影.png",
-		"palette": "#655a8a",
+		"palette": "#5f5a8a",
 		"seed": 67956
 	},
 	{
 		"id": "雪球蛊",
 		"file": "水.png",
-		"palette": "#3a68b8",
+		"palette": "#3a7db8",
 		"seed": 82449
 	},
 	{
@@ -362,7 +362,73 @@
 	{
 		"id": "光牢蛊",
 		"file": "丹.png",
-		"palette": "#e0df3c",
+		"palette": "#e0d13c",
 		"seed": 39697
+	},
+	{
+		"id": "天蓬蛊",
+		"file": "水.png",
+		"palette": "#4f7bc7",
+		"seed": 24199
+	},
+	{
+		"id": "七香酒虫",
+		"file": "酒食.png",
+		"palette": "#dce079",
+		"seed": 31215
+	},
+	{
+		"id": "力气蛊",
+		"file": "力.png",
+		"palette": "#a57332",
+		"seed": 14481
+	},
+	{
+		"id": "三星洞",
+		"file": "甲.png",
+		"palette": "#9b8849",
+		"seed": 36264
+	},
+	{
+		"id": "大蜥屋蛊",
+		"file": "甲.png",
+		"palette": "#b0a357",
+		"seed": 34653
+	},
+	{
+		"id": "剑影蛊",
+		"file": "影.png",
+		"palette": "#766a9e",
+		"seed": 43082
+	},
+	{
+		"id": "飞剑传书蛊",
+		"file": "丹.png",
+		"palette": "#e5e45b",
+		"seed": 79249
+	},
+	{
+		"id": "鹰翼蛊",
+		"file": "虫.png",
+		"palette": "#6679be",
+		"seed": 28350
+	},
+	{
+		"id": "骨肉团圆蛊",
+		"file": "骨.png",
+		"palette": "#c3c9d5",
+		"seed": 15973
+	},
+	{
+		"id": "金罡蛊",
+		"file": "甲.png",
+		"palette": "#bbb76f",
+		"seed": 18554
+	},
+	{
+		"id": "钢筋蛊",
+		"file": "骨.png",
+		"palette": "#c3c6d5",
+		"seed": 79009
 	}
 ]
