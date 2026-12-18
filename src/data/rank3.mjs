@@ -867,4 +867,336 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 批 9：攻杀系 10 只 =====
+
+	// 火道爆发：一把丹火烧穿
+	{
+		id: "丹火蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		desc: "三转蛊虫，丹田里炼着一炉火，出手是火，收手是丹，火气越积越旺",
+		art: DAN,
+		skills: [
+			{
+				name: "丹火",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "fire", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当火属性【杀】使用。",
+			},
+			{
+				name: "炼丹",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2 },
+				info: "出牌阶段限一次，你可以摸两张牌。",
+			},
+			{
+				name: "火毒",
+				kind: "template",
+				template: "damageBonus",
+				params: { value: 1 },
+				info: "锁定技，你使用【杀】造成的伤害+1。",
+			},
+		],
+	},
+
+	// 骨道穿透：无视距离，专治有甲的人
+	{
+		id: "骨刺蛊",
+		rank: 3,
+		family: "骨",
+		tier: "rank3",
+		desc: "三转蛊虫，骨里抽出一根刺，隔着半张桌子也能捅进去，偏生骨薄怕属性",
+		art: GU,
+		skills: [
+			{
+				name: "骨刺",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 9, value: 0 },
+				info: "锁定技，你的攻击范围+9。",
+			},
+			{
+				name: "穿刺",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张牌。",
+			},
+			{
+				name: "骨脆",
+				kind: "template",
+				template: "armorTrade",
+				params: { value: -1, penalty: 0 },
+				info: "锁定技，你受到的属性伤害+1。",
+			},
+		],
+	},
+
+	// 毒道：叠毒、给毒、自己还能化毒
+	{
+		id: "毒蝎蛊",
+		rank: 3,
+		family: "毒",
+		tier: "rank3",
+		desc: "三转蛊虫，尾钩上挂着蝎毒，一钩不致命，两钩就要命",
+		art: DU,
+		skills: [
+			{
+				name: "蝎钩",
+				kind: "template",
+				template: "poisonStack",
+				params: { need: 2, value: 1 },
+				info: "锁定技，你造成伤害后，受伤角色获得1个「毒」；其回合结束时若「毒」达到2个，失去1点体力并清空。",
+			},
+			{
+				name: "尾刺",
+				kind: "template",
+				template: "poisonGive",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色获得1个「毒」。",
+			},
+			{
+				name: "毒抗",
+				kind: "template",
+				template: "cleanse",
+				params: {},
+				info: "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
+			},
+		],
+	},
+
+	// 雷道机动：跑得快、打得远、怕雷
+	{
+		id: "雷翼蛊",
+		rank: 3,
+		family: "影",
+		tier: "rank3",
+		desc: "三转蛊虫，背上生出一对带电的翅，振一下就到眼前，翅膜却薄得经不起雷",
+		art: YING,
+		skills: [
+			{
+				name: "雷翼",
+				kind: "template",
+				template: "distanceMod",
+				params: { toOthers: -1 },
+				info: "锁定技，你到其他角色的距离-1。",
+			},
+			{
+				name: "雷鸣",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "thunder", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+			},
+			{
+				name: "翼脆",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: -1, nature: "thunder" },
+				info: "锁定技，你受到的雷属性伤害+1。",
+			},
+		],
+	},
+
+	// 火道近战：贴身烧，手一空就抓不动
+	{
+		id: "火爪蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		desc: "三转蛊虫，五指化成火爪，抓上去连甲带肉一起燎，可爪上没火就钝了",
+		art: DAN,
+		skills: [
+			{
+				name: "火爪",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "fire", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当火属性【杀】使用。",
+			},
+			{
+				name: "灼烧",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张牌。",
+			},
+			{
+				name: "爪钝",
+				kind: "template",
+				template: "damageBonus",
+				params: { value: 0, emptyValue: -1 },
+				info: "锁定技，你使用【杀】造成的伤害+0；若你没有手牌，改为-1。",
+			},
+		],
+	},
+
+	// 流血：打一下挂一道，自己回合开始也渗
+	{
+		id: "血月蛊",
+		rank: 3,
+		family: "毒",
+		tier: "rank3",
+		desc: "三转蛊虫，月一红就往外渗血，别人的伤口渗，自己的也渗",
+		art: DU,
+		skills: [
+			{
+				name: "血月",
+				kind: "template",
+				template: "damageBonus",
+				params: { value: 1 },
+				info: "锁定技，你使用【杀】造成的伤害+1。",
+			},
+			{
+				name: "流血",
+				kind: "template",
+				template: "poisonStack",
+				params: { need: 2, value: 1 },
+				info: "锁定技，你造成伤害后，受伤角色获得1个「毒」；其回合结束时若「毒」达到2个，失去1点体力并清空。",
+			},
+			{
+				name: "渗血",
+				kind: "template",
+				template: "hpDrain",
+				params: { value: 1 },
+				info: "锁定技，你的回合开始时，你失去1点体力（体力为1时不发动）。",
+			},
+		],
+	},
+
+	// 群攻：一撞一片，牌留不住
+	{
+		id: "横冲蛊",
+		rank: 3,
+		family: "力",
+		tier: "rank3",
+		desc: "三转蛊虫，横着撞过去，一条线上的人全被掀翻，撞完自己也散架",
+		art: LI,
+		skills: [
+			{
+				name: "横冲",
+				kind: "template",
+				template: "aoeActive",
+				params: { value: 1, range: 1 },
+				info: "出牌阶段限一次，你可以对距离1以内的所有其他角色各造成1点伤害。",
+			},
+			{
+				name: "侧击",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张牌。",
+			},
+			{
+				name: "横尽",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: -1 },
+				info: "锁定技，你的手牌上限-1。",
+			},
+		],
+	},
+
+	// 雷道爆发：一炸一片，炸完自己也震
+	{
+		id: "炸雷蛊",
+		rank: 3,
+		family: "力",
+		tier: "rank3",
+		desc: "三转蛊虫，贴身炸开一团雷，周围三尺都跟着抖，炸完自己手也麻",
+		art: LI,
+		skills: [
+			{
+				name: "炸雷",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "thunder", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+			},
+			{
+				name: "爆裂",
+				kind: "template",
+				template: "aoeOnHit",
+				params: { value: 1, range: 1, nature: "thunder" },
+				info: "锁定技，你的【杀】造成伤害后，对距离1以内、除受伤角色外的其他角色各造成1点雷属性伤害。",
+			},
+			{
+				name: "余震",
+				kind: "template",
+				template: "hpCostOnSha",
+				params: { value: 1 },
+				info: "锁定技，你每使用一张【杀】，失去1点体力。",
+			},
+		],
+	},
+
+	// 虫道吸血：一群蝠扑上去，独食时自己也瘦
+	{
+		id: "刀翅血蝠蛊",
+		rank: 3,
+		family: "虫",
+		tier: "rank3",
+		desc: "三转蛊虫，翅缘薄如刀，一群扑上来各咬一口，血全归自己",
+		art: CHONG,
+		skills: [
+			{
+				name: "血蝠",
+				kind: "template",
+				template: "lifesteal",
+				params: {},
+				info: "锁定技，每回合你第一次造成伤害后，回复1点体力。",
+			},
+			{
+				name: "蝠群",
+				kind: "template",
+				template: "aoeActive",
+				params: { value: 1, range: 1 },
+				info: "出牌阶段限一次，你可以对距离1以内的所有其他角色各造成1点伤害。",
+			},
+			{
+				name: "孤雄",
+				kind: "template",
+				template: "damageForHp",
+				params: { value: 1, hp: 1 },
+				info: "锁定技，游戏开始时你的体力上限-1；你使用【杀】造成的伤害+1。",
+			},
+		],
+	},
+
+	// 突进：隔两个人也能撞，撞中直接翻面
+	{
+		id: "直撞蛊",
+		rank: 3,
+		family: "力",
+		tier: "rank3",
+		desc: "三转蛊虫，不绕弯，一条直线撞过去，撞上了人就被掀得翻过来",
+		art: LI,
+		skills: [
+			{
+				name: "直撞",
+				kind: "template",
+				template: "summonSha",
+				params: { range: 2 },
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】。",
+			},
+			{
+				name: "冲势",
+				kind: "template",
+				template: "turnOverOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，受伤角色翻面。",
+			},
+			{
+				name: "受阻",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 0, value: -1 },
+				info: "锁定技，你的【杀】对装备区有牌的角色造成的伤害-1。",
+			},
+		],
+	},
 ];

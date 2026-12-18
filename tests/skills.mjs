@@ -22,7 +22,14 @@ const get = {
 	name: (c) => (c && c.name) || "sha",
 	color: () => "red",
 };
-const game = { hasPlayer: () => true };
+const game = {
+	players: [],
+	// players 为空时退回旧行为（一律 true / 空表），避免影响早期只测单侧逻辑的用例
+	hasPlayer: (fn) =>
+		game.players.length === 0 ? true : game.players.filter((p) => p && p.isAlive() !== false).some((p) => fn(p)),
+	filterPlayer: (fn) =>
+		game.players.length === 0 ? [] : game.players.filter((p) => p && p.isAlive() !== false && fn(p)),
+};
 const ui = {};
 
 function load(templateName, params) {
@@ -85,9 +92,36 @@ function mkP(opt = {}) {
 		recover: () => {
 			p.hp++;
 		},
+		loseHp: (n = 1) => {
+			p.hp -= n;
+			p.__lostHp = (p.__lostHp || 0) + n;
+		},
+		loseMaxHp: (n = 1) => {
+			p.maxHp -= n;
+			if (p.hp > p.maxHp) p.hp = p.maxHp;
+			p.__lostMaxHp = (p.__lostMaxHp || 0) + n;
+		},
+		gainMaxHp: (n = 1) => {
+			p.maxHp += n;
+		},
+		turnOver: () => {
+			p.turnedOver = !p.turnedOver;
+		},
+		isTurnedOver: () => !!p.turnedOver,
+		update: () => {},
+		// 默认与所有人距离 1；要测距离门槛传 dist: { 名字: 2 }，或用 p.dist = {...} 随时改
+		distanceTo: (t) => {
+			if (p.dist && t && t.name in p.dist) return p.dist[t.name];
+			if (opt.dist && t && t.name in opt.dist) return opt.dist[t.name];
+			return 1;
+		},
 		judge: () => ({ forResult: async () => ({ judge: 1 }) }),
 		draw: () => {},
-		damage: () => {},
+		damage: (num = 1, nature, source) => {
+			p.__dmg = p.__dmg || [];
+			p.__dmg.push({ num, nature, source });
+			p.hp -= num;
+		},
 		skip: () => {},
 		addSkill: (s) => {
 			p.__skills = p.__skills || [];
@@ -449,6 +483,201 @@ const sk = (id, name) => {
 	await obj.content(skEvt("花期", "useCard"), { name: "useCard", card: c3, player: p }, p);
 	const c4 = { name: "sha", cardid: 14 };
 	ok("花期 被闪后同回合第二张补刀不再加伤", obj.filter({ name: "useCard", card: c4, player: p }, p, "useCard") === false);
+}
+
+// ================= 批 9 攻杀系 10 只 =================
+
+// 丹火：属性杀 + 摸两张 + 【杀】伤害 +1
+{
+	const { obj: fire } = sk("丹火蛊", "丹火");
+	const { obj: draw } = sk("丹火蛊", "炼丹");
+	const { obj: bonus } = sk("丹火蛊", "火毒");
+	ok("丹火 是火属性杀", fire.enable === "chooseToUse" && fire.viewAs.name === "sha" && fire.viewAs.nature === "fire", fire.viewAs);
+	ok("炼丹 出牌阶段摸 2", draw.usable === 1 && /draw\(2\)/.test(String(draw.content)), String(draw.content).slice(0, 40));
+	const p = mkP({});
+	const t = dmg(mkP({ name: "敌人" }), 1, null, [], p);
+	await bonus.content(skEvt("火毒", "damageBegin3"), t, p);
+	ok("火毒 【杀】伤害 1+1", t.num === 2, t.num);
+	const t2 = dmg(mkP({ name: "敌人" }), 1, null, [], p);
+	t2.card = { name: "tao" };
+	ok("火毒 不认非【杀】牌", bonus.filter(t2, p, "damageBegin3") === false, t2.card);
+}
+
+// 骨刺：无限距离 + 有甲才挑 + 属性伤 +1
+{
+	const { obj: pierce } = sk("骨刺蛊", "骨刺");
+	const { obj: brittle } = sk("骨刺蛊", "骨脆");
+	const p = mkP({});
+	ok("骨刺 攻击范围 +9", pierce.mod.attackRange(p, 1) === 10, pierce.mod.attackRange(p, 1));
+
+	const armored = mkP({ name: "有甲", cards: 1 });
+	armored.countCards = (pos) => (pos === "e" ? 1 : 0);
+	const t = dmg(armored, 1, null, [], p);
+	await pierce.content(skEvt("骨刺", "damageBegin3"), t, p);
+	ok("骨刺 对无甲角色不加伤", t.num === 1, t.num);
+	ok("骨刺 filter 有甲才生效", pierce.filter(t, p, "damageBegin3") === true);
+
+	// 骨脆：属性伤害 +1，普通伤害不变
+	const p3 = mkP({});
+	const natureHit = dmg(p3, 1, "fire");
+	await brittle.content(skEvt("骨脆", "damageBegin3"), natureHit, p3);
+	ok("骨脆 属性伤害 1+1", natureHit.num === 2, natureHit.num);
+	const normalHit = dmg(p3, 1, null);
+	await brittle.content(skEvt("骨脆", "damageBegin3"), normalHit, p3);
+	ok("骨脆 普通伤害不加", normalHit.num === 1, normalHit.num);
+}
+
+// 毒蝎：叠毒 / 给毒 / 化毒回血
+{
+	const { obj: stack } = sk("毒蝎蛊", "蝎钩");
+	const { obj: give } = sk("毒蝎蛊", "尾刺");
+	const { obj: resist } = sk("毒蝎蛊", "毒抗");
+	const enemy = mkP({ name: "敌人" });
+	const p = mkP({});
+	const t = dmg(enemy, 1, null, [], p);
+	await stack.content(skEvt("蝎钩", "damageEnd"), t, p);
+	ok("蝎钩 造成伤害叠 1 个毒", enemy.countMark("gu_poison") === 1, enemy.countMark("gu_poison"));
+	ok("尾刺 有牌且场上有别人才能用", give.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === true);
+	ok("毒抗 受伤才可发动", resist.filter({ name: "phaseUse" }, mkP({ cards: 1, hp: 2 }), "phaseUse") === true);
+}
+
+// 雷翼：距离 -1 / 雷杀 / 受雷伤 +1
+{
+	const { obj: wing } = sk("雷翼蛊", "雷翼");
+	const { obj: brittle } = sk("雷翼蛊", "翼脆");
+	const p = mkP({});
+	const other = mkP({ name: "敌人" });
+	ok("雷翼 到别人距离 -1", wing.mod.globalFrom(p, other, 2) === 1, wing.mod.globalFrom(p, other, 2));
+
+	const thunder = dmg(p, 1, "thunder");
+	await brittle.content(skEvt("翼脆", "damageBegin3"), thunder, p);
+	ok("翼脆 雷伤 1+1", thunder.num === 2, thunder.num);
+	const fireHit = dmg(p, 1, "fire");
+	ok("翼脆 只认雷属性", brittle.filter(fireHit, p, "damageBegin3") === false);
+}
+
+// 火爪：无手牌时【杀】伤害 -1
+{
+	const { obj: dull } = sk("火爪蛊", "爪钝");
+	const armed = mkP({ cards: 2 });
+	const t1 = dmg(mkP({ name: "敌人" }), 1, null, [], armed);
+	await dull.content(skEvt("爪钝", "damageBegin3"), t1, armed);
+	ok("爪钝 有手牌时不加不减", t1.num === 1, t1.num);
+
+	const empty = mkP({ cards: 0 });
+	const t2 = dmg(mkP({ name: "敌人" }), 2, null, [], empty);
+	await dull.content(skEvt("爪钝", "damageBegin3"), t2, empty);
+	ok("爪钝 空手时【杀】伤害 -1", t2.num === 1, t2.num);
+}
+
+// 横冲：群攻 1 点 / 手牌上限 -1
+{
+	const { obj: charge } = sk("横冲蛊", "横冲");
+	const { obj: limit } = sk("横冲蛊", "横尽");
+	const a = mkP({ name: "A", hp: 4 });
+	const near = mkP({ name: "近" });
+	const far = mkP({ name: "远" });
+	const p = mkP({ name: "我", dist: { 近: 1, 远: 2 } });
+	game.players = [p, near, far];
+	ok("横冲 有距离 1 目标才可用", charge.filter({ name: "phaseUse" }, p, "phaseUse") === true);
+	await charge.content(skEvt("横冲", "phaseUse"), { name: "phaseUse" }, p);
+	ok("横冲 打到距离 1 的 1 人", near.__dmg && near.__dmg.length === 1, near.__dmg);
+	ok("横冲 打不到距离 2 的人", !far.__dmg || far.__dmg.length === 0, far.__dmg);
+	ok("横冲 自己不受伤", !p.__dmg || p.__dmg.length === 0, p.__dmg);
+	game.players = [];
+	ok("横尽 手牌上限 -1", limit.mod.maxHandcard(a, 4) === 3, limit.mod.maxHandcard(a, 4));
+}
+
+// 炸雷：命中后溅射雷伤 / 用杀自损
+{
+	const { obj: blast } = sk("炸雷蛊", "爆裂");
+	const { obj: after } = sk("炸雷蛊", "余震");
+	const p = mkP({ name: "我" });
+	const hit = mkP({ name: "目标" });
+	const near = mkP({ name: "近" });
+	const far = mkP({ name: "远" });
+	p.dist = { 近: 1, 远: 2 };
+	game.players = [p, hit, near, far];
+	const t = { name: "damage", num: 1, player: hit, source: p, card: { name: "sha" }, hasNature: () => false };
+	ok("爆裂 命中后可发动", blast.filter(t, p, "damageEnd") === true);
+	await blast.content(skEvt("爆裂", "damageEnd"), t, p);
+	ok("爆裂 溅到距离 1 的另一人", near.__dmg && near.__dmg[0].num === 1 && near.__dmg[0].nature === "thunder", near.__dmg);
+	ok("爆裂 不重复打受伤目标", !hit.__dmg || hit.__dmg.length === 0, hit.__dmg);
+	ok("爆裂 不打距离 2 的人", !far.__dmg || far.__dmg.length === 0, far.__dmg);
+	game.players = [];
+
+	const p2 = mkP({ hp: 3 });
+	ok("余震 只认【杀】", after.filter({ name: "useCard", card: { name: "sha" } }, p2, "useCard") === true);
+	ok("余震 非【杀】不触发", after.filter({ name: "useCard", card: { name: "tao" } }, p2, "useCard") === false);
+	await after.content(skEvt("余震", "useCard"), { name: "useCard", card: { name: "sha" } }, p2);
+	ok("余震 用一张杀失 1 体力", p2.hp === 2, p2.hp);
+}
+
+// 血月：伤害 +1 / 叠毒 / 回合开始渗血
+{
+	const { obj: bonus } = sk("血月蛊", "血月");
+	const { obj: drain } = sk("血月蛊", "渗血");
+	const p = mkP({ hp: 3 });
+	const t = dmg(mkP({ name: "敌人" }), 1, null, [], p);
+	await bonus.content(skEvt("血月", "damageBegin3"), t, p);
+	ok("血月 【杀】伤害 +1", t.num === 2, t.num);
+
+	ok("渗血 体力 3 时可发动", drain.filter({ name: "phaseBegin" }, p, "phaseBegin") === true);
+	await drain.content(skEvt("渗血", "phaseBegin"), { name: "phase" }, p);
+	ok("渗血 回合开始失 1 体力", p.hp === 2, p.hp);
+
+	const low = mkP({ hp: 1 });
+	ok("渗血 体力 1 时不自杀", drain.filter({ name: "phaseBegin" }, low, "phaseBegin") === false);
+}
+
+// 刀翅血蝠：吸血 / 群攻 / 换上限换伤害
+{
+	const { obj: suck } = sk("刀翅血蝠蛊", "血蝠");
+	const { obj: swarm } = sk("刀翅血蝠蛊", "蝠群");
+	const { obj: solo } = sk("刀翅血蝠蛊", "孤雄");
+	ok("血蝠 每回合限一次吸血", /gu_stealhp/.test(String(suck.filter)), "missing mark");
+	ok("蝠群 出牌阶段限一次", swarm.usable === 1);
+
+	const p = mkP({ hp: 3 });
+	p.maxHp = 3;
+	await solo.content(skEvt("孤雄", "gameStart"), { name: "gameStart" }, p);
+	ok("孤雄 开局体力上限 -1", p.maxHp === 2, p.maxHp);
+	const t = dmg(mkP({ name: "敌人" }), 1, null, [], p);
+	await solo.content(skEvt("孤雄", "damageBegin3"), t, p);
+	ok("孤雄 【杀】伤害 +1", t.num === 2, t.num);
+	const t2 = dmg(mkP({ name: "敌人" }), 1, null, [], p);
+	t2.card = { name: "tao" };
+	ok("孤雄 不认非【杀】牌", solo.filter(t2, p, "damageBegin3") === false);
+}
+
+// 直撞：视为杀 / 撞中翻面 / 怕防具
+{
+	const { obj: ram } = sk("直撞蛊", "直撞");
+	const { obj: flip } = sk("直撞蛊", "冲势");
+	const { obj: blocked } = sk("直撞蛊", "受阻");
+	const p = mkP({ name: "我", dist: { 敌人: 2, 远: 3 } });
+	const near = mkP({ name: "敌人" });
+	const far = mkP({ name: "远" });
+	game.players = [p, near, far];
+	ok("直撞 距离 2 内有人才可用", ram.filter({ name: "phaseUse" }, p, "phaseUse") === true);
+	game.players = [];
+
+	const enemy = mkP({ name: "目标" });
+	const t = { name: "damage", num: 1, player: enemy, source: p, card: { name: "sha" }, hasNature: () => false };
+	ok("冲势 命中后可翻面", flip.filter(t, p, "damageEnd") === true);
+	await flip.content(skEvt("冲势", "damageEnd"), t, p);
+	ok("冲势 目标被翻面", enemy.isTurnedOver() === true);
+	ok("冲势 已翻面不再重复", flip.filter(t, p, "damageEnd") === false);
+
+	const armored = mkP({ name: "有甲" });
+	armored.countCards = (pos) => (pos === "e" ? 1 : 0);
+	const t2 = dmg(armored, 2, null, [], p);
+	await blocked.content(skEvt("受阻", "damageBegin3"), t2, p);
+	ok("受阻 对有装备的人 -1", t2.num === 1, t2.num);
+	const bare = mkP({ name: "光板" });
+	bare.countCards = (pos) => (pos === "e" ? 0 : 2);
+	const t3 = dmg(bare, 2, null, [], p);
+	ok("受阻 对光板不生效", blocked.filter(t3, p, "damageBegin3") === false);
 }
 
 // ---------- 结果 ----------

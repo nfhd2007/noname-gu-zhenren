@@ -45,11 +45,12 @@ const attackRangeMod = ({ value = 1 } = {}) =>
 				},
 			}`);
 
-/** 手牌上限 +value */
-const maxHandcardMod = ({ value = 1 } = {}) =>
+/** 手牌上限 +value；传 onlyMark 时，仅在该标记数 >0 时生效（横尽） */
+const maxHandcardMod = ({ value = 1, onlyMark = "" } = {}) =>
 	raw(`{
 				mod: {
 					maxHandcard(player, num) {
+						${onlyMark ? `if (player.countMark(${JSON.stringify(onlyMark)}) <= 0) return num;` : ""}
 						return num + ${value};
 					},
 				},
@@ -126,8 +127,8 @@ const viewHandcard = () =>
 				ai: { order: 1, result: { player: 0.5 } },
 			}`);
 
-/** 你使用【杀】造成的伤害 +value */
-const damageBonus = ({ value = 1 } = {}) =>
+/** 你使用【杀】造成的伤害 +value；传 emptyValue 时，无手牌则改为 +emptyValue（火爪：爪钝） */
+const damageBonus = ({ value = 1, emptyValue = null } = {}) =>
 	raw(`{
 				trigger: { source: "damageBegin3" },
 				filter(event, player, name) {
@@ -136,7 +137,15 @@ const damageBonus = ({ value = 1 } = {}) =>
 				},
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num += ${value};
+					${
+						emptyValue === null
+							? `trigger.num += ${value};`
+							: `if (player.countCards("h") === 0) {
+						trigger.num += ${emptyValue};
+						return;
+					}
+					trigger.num += ${value};`
+					}
 				},
 				forced: true,
 			}`);
@@ -668,6 +677,108 @@ const burstHit = ({ charge = "gu_burst", value = 2 } = {}) =>
 						return;
 					}
 					player.setStorage(${JSON.stringify(charge + "_card")}, null);
+					trigger.num += ${value};
+				},
+			}`);
+
+/** 回合开始时失去 value 点体力（血月：渗血） */
+const hpDrain = ({ value = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseBegin" },
+				forced: true,
+				filter(event, player) {
+					return player.hp > 1;
+				},
+				async content(event, trigger, player) {
+					await player.loseHp(${value});
+				},
+			}`);
+
+/** 每次使用【杀】后自己失去 value 点体力（炸雷：余震） */
+const hpCostOnSha = ({ value = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "useCard" },
+				forced: true,
+				filter(event, player) {
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				async content(event, trigger, player) {
+					await player.loseHp(${value});
+				},
+			}`);
+
+/** 【杀】造成伤害后，对距离 range 内除目标外的其他角色各造成 value 点属性伤害（炸雷：爆裂） */
+const aoeOnHit = ({ value = 1, range = 1, nature = "thunder" } = {}) =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player) {
+					if (!event.card || get.name(event.card) !== "sha" || event.num <= 0) return false;
+					return game.hasPlayer(
+						(current) => current !== player && current !== event.player && current.isAlive() && player.distanceTo(current) <= ${range}
+					);
+				},
+				async content(event, trigger, player) {
+					const targets = game.filterPlayer(
+						(current) => current !== player && current !== trigger.player && current.isAlive() && player.distanceTo(current) <= ${range}
+					);
+					for (const target of targets) {
+						await target.damage(${value}, ${JSON.stringify(nature)}, player);
+					}
+				},
+			}`);
+
+/** 出牌阶段限一次，对距离 range 内其他角色各造成 value 点伤害（横冲 / 蝠群） */
+const aoeActive = ({ value = 1, range = 1 } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.isAlive() && player.distanceTo(current) <= ${range});
+				},
+				async content(event, trigger, player) {
+					const targets = game.filterPlayer((current) => current !== player && current.isAlive() && player.distanceTo(current) <= ${range});
+					for (const target of targets) {
+						await target.damage(${value}, undefined, player);
+					}
+				},
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 【杀】造成伤害后令目标翻面（直撞：冲势） */
+const turnOverOnHit = () =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player) {
+					return (
+						!!event.card &&
+						get.name(event.card) === "sha" &&
+						event.num > 0 &&
+						event.player.isAlive() &&
+						!event.player.isTurnedOver()
+					);
+				},
+				async content(event, trigger, player) {
+					await trigger.player.turnOver();
+				},
+			}`);
+
+/** 锁定：游戏开始时体力上限 -hp，此后你使用【杀】造成的伤害 +value（刀翅血蝠：孤雄——独食一口，自己也薄一层） */
+const damageForHp = ({ value = 1, hp = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "gameStart", source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "gameStart") return true;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "gameStart") {
+						player.loseMaxHp(${hp});
+						return;
+					}
 					trigger.num += ${value};
 				},
 			}`);
@@ -1672,6 +1783,12 @@ export const templates = {
 	deflectSha,
 	lightFocus,
 	shaHitDraw,
+	hpDrain,
+	hpCostOnSha,
+	aoeOnHit,
+	aoeActive,
+	turnOverOnHit,
+	damageForHp,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */
