@@ -459,6 +459,70 @@ const armorThick = ({ value = 1, bonus = 1 } = {}) =>
 				ai: { neg: true },
 			}`);
 
+/** 受到某类伤害 -value，之后必须弃一张牌（白玉：护罩挡伤，但每挡一次要拿真元去补）
+ *  弃牌流程照官方「坚肉」（character/old.js:1179）：cost 里 chooseToDiscard + chooseonly，
+ *  content 里 modedDiscard 再改 trigger.num。没牌时直接减伤，不要求弃牌。 */
+const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
+	const natureCheck =
+		nature === "any"
+			? "return true"
+			: nature === "normal"
+				? "return typeof event.hasNature === 'function' && !event.hasNature()"
+				: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`;
+	return raw(`{
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					${natureCheck};
+				},
+				async cost(event, trigger, player) {
+					if (player.countDiscardableCards(player, "he") === 0) {
+						event.result = { bool: true, cards: [] };
+						return;
+					}
+					event.result = await player
+						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
+						.set("chooseonly", true)
+						.set("ai", (card) => -get.value(card))
+						.forResult();
+				},
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (event.cards && event.cards.length) await player.modedDiscard(event.cards);
+					trigger.num = Math.max(0, trigger.num - ${value});
+				},
+				ai: { neg: true },
+			}`);
+};
+
+/** 其他角色受到伤害时，你可弃一张牌令此伤害 -value，每回合限一次（月衣：替他挡一刀）
+ *  global + damageBegin3 的可选触发照官方 mobile.js:13894：弹选择放 cost，改数值放 content。
+ *  每回合限一次用框架自带的 usable 计数（triggerSkill 每回合重置），不用自己记 mark。 */
+const guardOtherDamage = ({ value = 1 } = {}) =>
+	raw(`{
+				trigger: { global: "damageBegin3" },
+				usable: 1,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countDiscardableCards(player, "he") > 0;
+				},
+				async cost(event, trigger, player) {
+					event.result = await player
+						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
+						.set("prompt2", "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1")
+						.set("ai", (card) => -get.value(card))
+						.forResult();
+				},
+				async content(event, trigger, player) {
+					if (!event.cards || !event.cards.length) return;
+					await player.modedDiscard(event.cards);
+					trigger.num = Math.max(0, trigger.num - ${value});
+				},
+				ai: { neg: true },
+			}`);
+
 /** 属性伤害 -value，普通伤害 +penalty（清热：专克属性，怕刀剑） */
 const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
 	raw(`{
@@ -1393,6 +1457,8 @@ export const templates = {
 	armorHandicap,
 	armorPay,
 	armorThick,
+	armorCostCard,
+	guardOtherDamage,
 	armorTrade,
 	burstSha,
 	shaOnce,

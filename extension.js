@@ -562,7 +562,7 @@ export default function () {
 						hujia: 0,
 						skills: ["玉身", "玉力"],
 						img: "extension/蛊真人/白玉蛊.jpg",
-						trashBin: ["des:由黑豕蛊与白豕蛊合炼而成，攻守兼备，是二转防御蛊里的名品"],
+						trashBin: ["des:由白豕蛊与玉皮蛊合炼而成，攻守兼备，是二转防御蛊里的名品"],
 					},
 					"月霓裳": {
 						sex: "none",
@@ -570,7 +570,7 @@ export default function () {
 						hp: 2,
 						maxHp: 2,
 						hujia: 0,
-						skills: ["月衣", "霓裳"],
+						skills: ["霓裳", "月衣"],
 						img: "extension/蛊真人/月霓裳.jpg",
 						trashBin: ["des:化月光为衣，轻盈却坚韧，是月光蛊一脉少见的纯防御路线"],
 					},
@@ -582,7 +582,7 @@ export default function () {
 						hujia: 0,
 						skills: ["水幕", "回流"],
 						img: "extension/蛊真人/水罩蛊.jpg",
-						trashBin: ["des:催动后周身裹一层水幕，任何伤害都被水卸去一分，代价是水中难出杀招"],
+						trashBin: ["des:催动后周身裹一层水幕，任何伤害都被水卸去一分，代价是必须维持圆球状，行动滞重"],
 					},
 					"隐鳞蛊": {
 						sex: "none",
@@ -1865,31 +1865,26 @@ export default function () {
 				},
 			},
 					"玉身": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: "damageBegin3" },
 				filter(event, player, name) {
-					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
-					if (name === "phaseBegin") return player.countMark("gu_yushen") > 0;
 					if (name && name !== "damageBegin3") return false;
-					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
-					if (player.countMark("gu_yushen") >= 1) return false;
-					return true;
+					return typeof event.hasNature === 'function' && !event.hasNature();
 				},
-				forced: true,
-				content(event, trigger, player) {
-					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_yushen", 0, false);
+				async cost(event, trigger, player) {
+					if (player.countDiscardableCards(player, "he") === 0) {
+						event.result = { bool: true, cards: [] };
 						return;
 					}
-					if (event.triggername !== "damageBegin3") return;
-					player.addMark("gu_yushen", 1, false);
-					trigger.num = Math.max(0, trigger.num - 1);
+					event.result = await player
+						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
+						.set("chooseonly", true)
+						.set("ai", (card) => -get.value(card))
+						.forResult();
 				},
-				mod: {
-					cardEnabled2(card) {
-						if (get.name(card) === "tao") return false;
-					},
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (event.cards && event.cards.length) await player.modedDiscard(event.cards);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
@@ -1911,72 +1906,63 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
-					"月衣": {
+					"霓裳": {
 				trigger: { player: ["damageBegin3", "phaseBegin"] },
-				filter(event, player, name) {
-					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
-					if (name === "phaseBegin") return player.countMark("gu_yueyi") > 0;
-					if (name && name !== "damageBegin3") return false;
-					if (typeof event.hasNature !== 'function' || event.hasNature()) return false;
-					if (player.countMark("gu_yueyi") >= 1) return false;
-					return true;
-				},
 				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_nichang") > 0;
+					if (name && name !== "damageBegin3") return false;
+					return player.countMark("gu_nichang") < 1;
+				},
 				content(event, trigger, player) {
-					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_yueyi", 0, false);
+						player.setMark("gu_nichang", 0, false);
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
-					player.addMark("gu_yueyi", 1, false);
+					player.addMark("gu_nichang", 1, false);
 					trigger.num = Math.max(0, trigger.num - 1);
-				},
-				mod: {
-					cardEnabled2(card) {
-						if (get.name(card) === "sha") return false;
-					},
 				},
 				ai: { neg: true },
 			},
-					"霓裳": {
-				trigger: { player: "damageBegin3" },
-				filter(event, player) {
-					return player.countCards("he") > 0;
+					"月衣": {
+				trigger: { global: "damageBegin3" },
+				usable: 1,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countDiscardableCards(player, "he") > 0;
+				},
+				async cost(event, trigger, player) {
+					event.result = await player
+						.chooseToDiscard(get.prompt2(event.skill), 1, "he")
+						.set("prompt2", "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1")
+						.set("ai", (card) => -get.value(card))
+						.forResult();
 				},
 				async content(event, trigger, player) {
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					const result = await player.chooseToDiscard("he", "兽皮：弃置一张牌，令此伤害-1", 1).forResult();
-					if (result.bool) trigger.num = Math.max(0, trigger.num - 1);
+					if (!event.cards || !event.cards.length) return;
+					await player.modedDiscard(event.cards);
+					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
 			},
 					"水幕": {
-				trigger: { player: ["damageBegin3", "phaseBegin"] },
+				trigger: { player: "damageBegin3" },
 				filter(event, player, name) {
-					// 触发阶段名在第三个参数里（damage 事件的 event.name 恒为 "damage"）
-					if (name === "phaseBegin") return player.countMark("gu_shuimu") > 0;
 					if (name && name !== "damageBegin3") return false;
-					
-					if (player.countMark("gu_shuimu") >= 1) return false;
 					return true;
 				},
 				forced: true,
 				content(event, trigger, player) {
-					// content 的 event 是技能事件，trigger 是 damage / phaseBegin 事件
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_shuimu", 0, false);
-						return;
-					}
-					if (event.triggername !== "damageBegin3") return;
-					player.addMark("gu_shuimu", 1, false);
+					if (!trigger || event.triggername !== "damageBegin3") return;
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				mod: {
-					cardEnabled2(card) {
-						if (get.name(card) === "sha") return false;
+					maxHandcard(player, num) {
+						return num - 1;
 					},
 				},
 				ai: { neg: true },
@@ -2823,15 +2809,15 @@ export default function () {
 					"穿骨": "穿骨",
 					"穿骨_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 					"玉身": "玉身",
-					"玉身_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【桃】。",
+					"玉身_info": "锁定技，你受到的非属性伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 					"玉力": "玉力",
 					"玉力_info": "锁定技，你的【杀】伤害+1；你的手牌上限-1。",
-					"月衣": "月衣",
-					"月衣_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【杀】。",
 					"霓裳": "霓裳",
-					"霓裳_info": "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
+					"霓裳_info": "锁定技，每回合你受到的第一点伤害-1。",
+					"月衣": "月衣",
+					"月衣_info": "每回合限一次，其他角色受到伤害时，你可弃置一张牌，令此伤害-1。",
 					"水幕": "水幕",
-					"水幕_info": "锁定技，每回合你受到的第一点伤害-1；你不能使用【杀】。",
+					"水幕_info": "锁定技，你受到的所有伤害-1；你的手牌上限-1。",
 					"回流": "回流",
 					"回流_info": "你受到伤害后，可弃置一张手牌，进行一次判定，若结果为红色，你回复1点体力。",
 					"藏鳞": "藏鳞",

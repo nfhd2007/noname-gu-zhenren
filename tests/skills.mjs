@@ -1,0 +1,282 @@
+// 蛊真人扩展 · 技能单元测试（不依赖游戏窗口）
+//
+// 用法：node tests/skills.mjs
+//
+// 原理：src/data/*.mjs 里的技能都是「模板名 + 参数」的数据，模板函数返回一段对象字面量源码。
+// 这里把源码 eval 成真对象，再用 mock 的 player / get / game 直接调 filter / cost / content，
+// 断言数值与弃牌行为。改完技能跑一遍，比开游戏点一局快得多。
+//
+// 覆盖：二转防御系六技能（玉身、玉力、霓裳、月衣、水幕、回流）。
+// 事件参数口径：filter 第 1 参是 damage 事件本体（不是阶段名），阶段名在第 3 参；
+// content 的 event 是技能事件（triggername 才有值），伤害数值在 trigger.num 上。
+
+import { templates } from "../src/templates.mjs";
+import { entries } from "../src/data/rank2.mjs";
+
+// ---------- mock ----------
+const get = {
+	prompt2: () => "prompt",
+	value: () => 5,
+	translation: (x) => (typeof x === "string" ? x : "[某角色]"),
+	name: (c) => (c && c.name) || "sha",
+	color: () => "red",
+};
+const game = { hasPlayer: () => true };
+const ui = {};
+
+function load(templateName, params) {
+	const tpl = templates[templateName];
+	if (!tpl) throw new Error("模板不存在：" + templateName);
+	const res = tpl(params || {});
+	const text = res && res.__raw__ ? res.text : String(res);
+	return new Function("get", "game", "ui", "return (" + text + ")")(get, game, ui);
+}
+
+function mkP(opt = {}) {
+	const cards = Array.from({ length: opt.cards ?? 2 }, (_, i) => ({ id: i, name: "sha" }));
+	const marks = {};
+	const p = {
+		name: opt.name || "测试者",
+		hp: opt.hp ?? 3,
+		maxHp: 3,
+		alive: opt.alive ?? true,
+		__answer: opt.discard ?? true,
+		__discarded: 0,
+		countCards: () => cards.length,
+		countDiscardableCards: () => cards.length,
+		isAlive: () => p.alive,
+		isDamaged: () => p.hp < p.maxHp,
+		chooseToDiscard: () => {
+			const self = {
+				set() {
+					return self;
+				},
+				forResult: async () => (p.__answer ? { bool: true, cards: [cards[0]] } : { bool: false, cards: [] }),
+			};
+			return self;
+		},
+		modedDiscard: async (cs) => {
+			p.__discarded += cs.length;
+		},
+		countMark: (k) => marks[k] || 0,
+		addMark: (k, n) => {
+			marks[k] = (marks[k] || 0) + n;
+		},
+		setMark: (k, n) => {
+			marks[k] = n;
+		},
+		recover: () => {
+			p.hp++;
+		},
+		judge: () => ({ forResult: async () => ({ judge: 1 }) }),
+		draw: () => {},
+		damage: () => {},
+		skip: () => {},
+		addSkill: () => {},
+	};
+	return p;
+}
+
+// 造一个 damage 事件本体：hasNature() 无参表示「有没有属性」
+const dmg = (p, num = 1, nature = null, cards = []) => ({
+	name: "damage",
+	num,
+	player: p,
+	card: { name: "sha" },
+	cards,
+	hasNature: (n) => (n ? nature === n : !!nature),
+});
+// content 收到的技能事件
+const skEvt = (name, triggername, cards = []) => ({ name, triggername, skill: { name }, cards });
+
+// ---------- 断言 ----------
+let pass = 0;
+const fails = [];
+function ok(label, cond, detail) {
+	if (cond) pass++;
+	else fails.push(label + (detail ? "  ← " + JSON.stringify(detail) : ""));
+}
+
+// ---------- 取技能 ----------
+const byId = (id) => {
+	const e = entries.find((x) => x.id === id);
+	if (!e) throw new Error("找不到武将：" + id);
+	return e;
+};
+const sk = (id, name) => {
+	const s = byId(id).skills.find((x) => x.name === name);
+	if (!s) throw new Error("找不到技能：" + id + "/" + name);
+	return { s, obj: load(s.template, s.params) };
+};
+
+// ================= 玉身（白玉蛊）：非属性伤害 -1，挡一次弃一张 =================
+{
+	const { obj } = sk("白玉蛊", "玉身");
+
+	let p = mkP({ cards: 2 });
+	ok("玉身 filter 普通伤害", obj.filter(dmg(p, 1, null), p, "damageBegin3") === true);
+	ok("玉身 filter 火伤害被挡", obj.filter(dmg(p, 1, "fire"), p, "damageBegin3") === false);
+	ok("玉身 filter 阶段名不符", obj.filter(dmg(p, 1), p, "damageBegin4") === false);
+
+	// cost：有牌且愿意弃
+	p = mkP({ cards: 2, discard: true });
+	let ev = { skill: { name: "玉身" } };
+	await obj.cost(ev, dmg(p, 1), p);
+	ok("玉身 cost 弃牌后 bool", ev.result && ev.result.bool === true, ev.result);
+	ok("玉身 cost 带出 1 张牌", ev.result && ev.result.cards.length === 1, ev.result);
+
+	// cost：有牌但拒绝
+	p = mkP({ cards: 2, discard: false });
+	ev = { skill: { name: "玉身" } };
+	await obj.cost(ev, dmg(p, 1), p);
+	ok("玉身 cost 拒绝时不发动", ev.result && ev.result.bool === false, ev.result);
+
+	// cost：无牌照样减伤
+	p = mkP({ cards: 0 });
+	ev = { skill: { name: "玉身" } };
+	await obj.cost(ev, dmg(p, 1), p);
+	ok("玉身 cost 无牌直接发动", ev.result && ev.result.bool === true && ev.result.cards.length === 0, ev.result);
+
+	// content：带牌 → 弃 1 张 + 减 1
+	p = mkP({ cards: 2 });
+	let t = dmg(p, 1);
+	await obj.content(skEvt("玉身", "damageBegin3", [1]), t, p);
+	ok("玉身 content 弃 1 张", p.__discarded === 1, p.__discarded);
+	ok("玉身 content 1 伤变 0", t.num === 0, t.num);
+
+	// content：不带牌 → 不弃 + 减 1
+	p = mkP({ cards: 0 });
+	t = dmg(p, 1);
+	await obj.content(skEvt("玉身", "damageBegin3", []), t, p);
+	ok("玉身 content 无牌不弃", p.__discarded === 0, p.__discarded);
+	ok("玉身 content 无牌仍减伤", t.num === 0, t.num);
+
+	// content：3 伤只减 1
+	p = mkP({ cards: 1 });
+	t = dmg(p, 3);
+	await obj.content(skEvt("玉身", "damageBegin3", []), t, p);
+	ok("玉身 content 只减 1 点", t.num === 2, t.num);
+}
+
+// ================= 玉力（白玉蛊）：杀伤 +1，手牌上限 -1 =================
+{
+	const { obj } = sk("白玉蛊", "玉力");
+	const p = mkP({});
+	ok("玉力 mod 手牌上限 -1", obj.mod.maxHandcard(p, 4) === 3, obj.mod.maxHandcard(p, 4));
+	ok("玉力 filter 认杀", obj.filter(dmg(p, 1), p, "damageBegin3") === true);
+	ok("玉力 filter 不认非杀", obj.filter({ name: "damage", card: { name: "jink" } }, p, "damageBegin3") === false);
+	const t = dmg(p, 1);
+	await obj.content(skEvt("玉力", "damageBegin3"), t, p);
+	ok("玉力 content 杀伤 +1", t.num === 2, t.num);
+}
+
+// ================= 霓裳（月霓裳）：每回合第一点伤害 -1 =================
+{
+	const { obj } = sk("月霓裳", "霓裳");
+	const p = mkP({});
+	ok("霓裳 filter 开局可挡", obj.filter(dmg(p, 1), p, "damageBegin3") === true);
+
+	let t = dmg(p, 1);
+	await obj.content(skEvt("霓裳", "damageBegin3"), t, p);
+	ok("霓裳 content 1 伤变 0", t.num === 0, t.num);
+	ok("霓裳 用过后留标记", p.countMark("gu_nichang") === 1, p.countMark("gu_nichang"));
+	ok("霓裳 filter 同回合第二次不挡", obj.filter(dmg(p, 1), p, "damageBegin3") === false);
+
+	ok("霓裳 回合开始清标记的 filter", obj.filter({ name: "phase" }, p, "phaseBegin") === true);
+	await obj.content(skEvt("霓裳", "phaseBegin"), { name: "phase" }, p);
+	ok("霓裳 回合开始后标记归零", p.countMark("gu_nichang") === 0, p.countMark("gu_nichang"));
+	ok("霓裳 新回合又能挡", obj.filter(dmg(p, 1), p, "damageBegin3") === true);
+}
+
+// ================= 月衣（月霓裳）：他人受伤弃一张牌 -1，每回合一次 =================
+{
+	const { obj } = sk("月霓裳", "月衣");
+	ok("月衣 有 usable 限次", obj.usable === 1, obj.usable);
+
+	const self = mkP({ name: "自己" });
+	const other = mkP({ name: "队友" });
+	ok("月衣 filter 他人受伤", obj.filter(dmg(other, 1), self, "damageBegin3") === true);
+	ok("月衣 filter 自己受伤不拦", obj.filter(dmg(self, 1), self, "damageBegin3") === false);
+
+	const dead = mkP({ name: "尸体", alive: false });
+	ok("月衣 filter 已死不拦", obj.filter(dmg(dead, 1), self, "damageBegin3") === false);
+	ok("月衣 filter 0 伤不拦", obj.filter(dmg(other, 0), self, "damageBegin3") === false);
+
+	const poor = mkP({ name: "空手", cards: 0 });
+	ok("月衣 filter 无牌不拦", obj.filter(dmg(other, 1), poor, "damageBegin3") === false);
+
+	// 弃牌 → 对方少受 1
+	const giver = mkP({ cards: 2 });
+	let t = dmg(other, 2);
+	await obj.content(skEvt("月衣", "damageBegin3", [1]), t, giver);
+	ok("月衣 content 弃 1 张", giver.__discarded === 1, giver.__discarded);
+	ok("月衣 content 2 伤变 1", t.num === 1, t.num);
+
+	// 没弃牌 → 数值不动
+	const giver2 = mkP({ cards: 2 });
+	t = dmg(other, 2);
+	await obj.content(skEvt("月衣", "damageBegin3", []), t, giver2);
+	ok("月衣 content 没弃牌不改数值", t.num === 2 && giver2.__discarded === 0, t.num);
+}
+
+// ================= 水幕（水罩蛊）：所有伤害 -1，手牌上限 -1 =================
+{
+	const { obj } = sk("水罩蛊", "水幕");
+	const p = mkP({});
+	ok("水幕 filter 普通伤害", obj.filter(dmg(p, 1, null), p, "damageBegin3") === true);
+	ok("水幕 filter 属性伤害也吃", obj.filter(dmg(p, 1, "fire"), p, "damageBegin3") === true);
+	ok("水幕 mod 手牌上限 -1", obj.mod.maxHandcard(p, 4) === 3, obj.mod.maxHandcard(p, 4));
+	const t = dmg(p, 2);
+	await obj.content(skEvt("水幕", "damageBegin3"), t, p);
+	ok("水幕 content 2 伤变 1", t.num === 1, t.num);
+}
+
+// ================= 回流（水罩蛊）：受伤弃一张手牌判定，红则回血 =================
+{
+	const { obj } = sk("水罩蛊", "回流");
+	const p = mkP({ cards: 1, hp: 2 });
+	ok("回流 filter 受伤且可付牌", obj.filter(dmg(p, 1), p) === true);
+
+	const full = mkP({ cards: 1, hp: 3 });
+	ok("回流 filter 满血不发动", obj.filter(dmg(full, 1), full) === false);
+
+	const hpBefore = p.hp;
+	await obj.content(skEvt("回流", "damageEnd"), dmg(p, 1), p);
+	ok("回流 判定红色回 1 血", p.hp === hpBefore + 1, p.hp);
+
+	const noPay = mkP({ cards: 1, hp: 2, discard: false });
+	const hp2 = noPay.hp;
+	await obj.content(skEvt("回流", "damageEnd"), dmg(noPay, 1), noPay);
+	ok("回流 不付牌不回血", noPay.hp === hp2, noPay.hp);
+}
+
+// ================= 全量冒烟：每种模板都能被 eval 成合法技能对象 =================
+{
+	let n = 0;
+	for (const c of entries) {
+		for (const s of c.skills) {
+			if (s.kind !== "template") continue;
+			n++;
+			let obj = null;
+			try {
+				obj = load(s.template, s.params);
+			} catch (e) {
+				ok("模板可加载 " + c.id + "/" + s.name, false, e.message);
+				continue;
+			}
+			const shaped = obj && (obj.trigger || obj.mod || obj.enable || obj.viewAs);
+			ok("模板可加载 " + c.id + "/" + s.name, !!shaped, Object.keys(obj || {}));
+		}
+	}
+	ok("全量技能数正常（>30）", n > 30, n);
+}
+
+// ---------- 结果 ----------
+const total = pass + fails.length;
+if (fails.length) {
+	console.log("FAIL " + fails.length + "/" + total);
+	for (const f of fails) console.log("  ✗ " + f);
+	process.exitCode = 1;
+} else {
+	console.log("PASS " + total + "/" + total + " — 二转防御系六技能全部通过");
+}

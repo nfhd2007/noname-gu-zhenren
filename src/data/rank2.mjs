@@ -119,15 +119,15 @@ export const entries = [
 		rank: 2,
 		family: "甲",
 		tier: "rank2",
-		desc: "由黑豕蛊与白豕蛊合炼而成，攻守兼备，是二转防御蛊里的名品",
+		desc: "由白豕蛊与玉皮蛊合炼而成，攻守兼备，是二转防御蛊里的名品",
 		art: JIA,
 		skills: [
 			{
 				name: "玉身",
 				kind: "template",
-				template: "armorForbid",
-				params: { value: 1, nature: "normal", forbid: "tao", once: 1, key: "gu_yushen" },
-				info: "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【桃】。",
+				template: "armorCostCard",
+				params: { value: 1, nature: "normal" },
+				info: "锁定技，你受到的非属性伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 			},
 			{
 				name: "玉力",
@@ -147,18 +147,18 @@ export const entries = [
 		art: YING,
 		skills: [
 			{
-				name: "月衣",
-				kind: "template",
-				template: "armorForbid",
-				params: { value: 1, nature: "normal", forbid: "sha", once: 1, key: "gu_yueyi" },
-				info: "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用【杀】。",
-			},
-			{
 				name: "霓裳",
 				kind: "template",
-				template: "armorPay",
+				template: "armorOnce",
+				params: { value: 1, key: "gu_nichang" },
+				info: "锁定技，每回合你受到的第一点伤害-1。",
+			},
+			{
+				name: "月衣",
+				kind: "template",
+				template: "guardOtherDamage",
 				params: { value: 1 },
-				info: "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
+				info: "每回合限一次，其他角色受到伤害时，你可弃置一张牌，令此伤害-1。",
 			},
 		],
 	},
@@ -167,15 +167,15 @@ export const entries = [
 		rank: 2,
 		family: "水",
 		tier: "rank2",
-		desc: "催动后周身裹一层水幕，任何伤害都被水卸去一分，代价是水中难出杀招",
+		desc: "催动后周身裹一层水幕，任何伤害都被水卸去一分，代价是必须维持圆球状，行动滞重",
 		art: SHUI,
 		skills: [
 			{
 				name: "水幕",
 				kind: "template",
-				template: "armorForbid",
-				params: { value: 1, nature: "any", forbid: "sha", once: 1, key: "gu_shuimu" },
-				info: "锁定技，每回合你受到的第一点伤害-1；你不能使用【杀】。",
+				template: "armorHandicap",
+				params: { value: 1, nature: "any", handicap: 1 },
+				info: "锁定技，你受到的所有伤害-1；你的手牌上限-1。",
 			},
 			{
 				name: "回流",
