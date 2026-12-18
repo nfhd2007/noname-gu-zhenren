@@ -335,6 +335,14 @@ const sk = (id, name) => {
 	ok("储气 不写 gu_leaf", p.countMark("gu_leaf") === 0, p.countMark("gu_leaf"));
 	p.setMark("gu_qi", 3);
 	ok("储气 到 3 封顶", obj.filter({ name: "phase" }, p) === false);
+
+	// 2.12：开局就给 1 个「气」，第一次爆发提前到第 2 回合
+	const p2 = mkP({});
+	ok("储气 挂了 gameStart 触发", JSON.stringify(obj.trigger).includes("gameStart"), obj.trigger);
+	await obj.content(skEvt("储气", "gameStart"), { name: "gameStart" }, p2);
+	ok("储气 开局 1 个「气」", p2.countMark("gu_qi") === 1, p2.countMark("gu_qi"));
+	await obj.content(skEvt("储气", "phaseEnd"), { name: "phase" }, p2);
+	ok("储气 首回合结束积到 2", p2.countMark("gu_qi") === 2, p2.countMark("gu_qi"));
 }
 
 // ================= 气爆（气囊蛊）：移 2「气」，下一张【杀】+2 =================
@@ -351,6 +359,8 @@ const sk = (id, name) => {
 	ok("气爆 挂上蓄力标记", p.countMark("gu_burst") === 1, p.countMark("gu_burst"));
 
 	const t = dmg(p, 1);
+	// 关键回归点：加伤必须挂在 source 上，挂 player 等于"自己受伤时加伤"
+	ok("气爆 加伤是 source 触发", obj.trigger && obj.trigger.source === "damageBegin3", obj.trigger);
 	ok("气爆 filter 认【杀】", obj.filter(t, p, "damageBegin3") === true);
 	await obj.content(skEvt("气爆", "damageBegin3"), t, p);
 	ok("气爆 杀伤害 1+2=3", t.num === 3, t.num);
@@ -381,6 +391,18 @@ const sk = (id, name) => {
 	await ride.content(skEvt("乘风", "damageBegin3"), t2, p2);
 	ok("乘风 首点伤害仍然 -1", t2.num === 0, t2.num);
 	ok("乘风 无 markOnHit 之外的副作用（不写 gu_winghurt 到 0 以外）", p2.countMark("gu_winghurt") === 0, p2.countMark("gu_winghurt"));
+}
+
+// ================= 花期（花苞蛊）：burstSha 的加伤同样必须挂 source =================
+{
+	const { obj } = sk("花苞蛊", "花期");
+	ok("花期 加伤是 source 触发", obj.trigger && obj.trigger.source === "damageBegin3", obj.trigger);
+	const p = mkP({});
+	await obj.content(skEvt("花期", "phaseUseBegin"), { name: "phaseUse" }, p);
+	ok("花期 出牌阶段挂蓄力", p.countMark("gu_burst") === 1, p.countMark("gu_burst"));
+	const t = dmg(p, 1);
+	await obj.content(skEvt("花期", "damageBegin3"), t, p);
+	ok("花期 杀伤害 1+2", t.num === 3, t.num);
 }
 
 // ---------- 结果 ----------

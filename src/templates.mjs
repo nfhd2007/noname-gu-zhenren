@@ -589,7 +589,7 @@ const armorTrade = ({ value = 1, penalty = 1 } = {}) =>
 /** 出牌阶段开始蓄力，本回合下一张【杀】伤害 +value（蛮力天牛：只能维持几个呼吸） */
 const burstSha = ({ value = 2 } = {}) =>
 	raw(`{
-				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
@@ -615,7 +615,7 @@ const markBurst = ({ key = "gu_qi", cost = 2, value = 2, charge = "gu_burst" } =
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
-				trigger: { player: "damageBegin3" },
+				trigger: { source: "damageBegin3" },
 				filter(event, player, name) {
 					if (name === "damageBegin3") {
 						return player.countMark(${JSON.stringify(charge)}) > 0 && !!event.card && get.name(event.card) === "sha";
@@ -1166,6 +1166,23 @@ const leafToken = ({ limit = 3, key = "gu_leaf" } = {}) =>
 				},
 			}`);
 
+/** 开局先给 start 个标记，之后回合结束各获得一个，上限 limit（气囊蛊：一上场就憋着一口气） */
+const leafTokenStart = ({ limit = 3, key = "gu_leaf", start = 1 } = {}) =>
+	raw(`{
+				trigger: { global: "gameStart", player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.countMark(${JSON.stringify(key)}) < ${limit};
+				},
+				content(event, trigger, player) {
+					if (event.triggername === "gameStart") {
+						player.addMark(${JSON.stringify(key)}, ${start}, false);
+						return;
+					}
+					player.addMark(${JSON.stringify(key)}, 1, false);
+				},
+			}`);
+
 /** 出牌阶段限一次，移去一个「叶」，令一名角色回复 1 点体力（九叶生机草） */
 const leafHeal = () =>
 	raw(`{
@@ -1604,6 +1621,7 @@ export const templates = {
 	poisonGive,
 	randView,
 	leafToken,
+	leafTokenStart,
 	leafHeal,
 	stealCard,
 	lifesteal,

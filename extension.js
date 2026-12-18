@@ -1625,7 +1625,7 @@ export default function () {
 				ai: { neg: true },
 			},
 					"蛮力": {
-				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
@@ -3756,19 +3756,23 @@ export default function () {
 				ai: { order: 3, result: { player: 1 } },
 			},
 					"储气": {
-				trigger: { player: "phaseEnd" },
+				trigger: { global: "gameStart", player: "phaseEnd" },
 				forced: true,
 				filter(event, player) {
 					return player.countMark("gu_qi") < 3;
 				},
 				content(event, trigger, player) {
+					if (event.triggername === "gameStart") {
+						player.addMark("gu_qi", 1, false);
+						return;
+					}
 					player.addMark("gu_qi", 1, false);
 				},
 			},
 					"气爆": {
 				enable: "phaseUse",
 				usable: 1,
-				trigger: { player: "damageBegin3" },
+				trigger: { source: "damageBegin3" },
 				filter(event, player, name) {
 					if (name === "damageBegin3") {
 						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
@@ -3982,7 +3986,7 @@ export default function () {
 				ai: { order: 4, result: { player: 2 } },
 			},
 					"花期": {
-				trigger: { player: ["phaseUseBegin", "damageBegin3"] },
+				trigger: { player: "phaseUseBegin", source: "damageBegin3" },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseUseBegin") return true;
@@ -4363,7 +4367,7 @@ export default function () {
 					"霜刃": "霜刃",
 					"霜刃_info": "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离2以内的角色使用【杀】。",
 					"储气": "储气",
-					"储气_info": "锁定技，回合结束时你获得一个「气」，至多三个。",
+					"储气_info": "锁定技，游戏开始时你获得一个「气」；此后回合结束时获得一个「气」，至多三个。",
 					"气爆": "气爆",
 					"气爆_info": "出牌阶段限一次，你可以移去两个「气」，本回合你使用的下一张【杀】伤害+2。",
 					"浮空": "浮空",

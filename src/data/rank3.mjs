@@ -672,9 +672,9 @@ export const entries = [
 			{
 				name: "储气",
 				kind: "template",
-				template: "leafToken",
-				params: { limit: 3, key: "gu_qi" },
-				info: "锁定技，回合结束时你获得一个「气」，至多三个。",
+				template: "leafTokenStart",
+				params: { limit: 3, key: "gu_qi", start: 1 },
+				info: "锁定技，游戏开始时你获得一个「气」；此后回合结束时获得一个「气」，至多三个。",
 			},
 			{
 				name: "气爆",
