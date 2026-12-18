@@ -2579,22 +2579,57 @@ export default function () {
 				ai: { order: 4, result: { player: 1 } },
 			},
 					"折射": {
-				trigger: { player: "useCardToTargeted" },
+				trigger: { target: "useCardToTarget" },
 				filter(event, player, name) {
-					if (name && name !== "useCardToTargeted") return false;
+					if (name && name !== "useCardToTarget") return false;
 					if (!event.card || get.name(event.card) !== "sha") return false;
-					return player.countCards("he") > 0;
+					if (player.countCards("he") === 0) return false;
+					return game.hasPlayer((current) => {
+						return (
+							current !== player &&
+							current !== event.player &&
+							player.inRange(current) &&
+							!!lib.filter.targetEnabled(event.card, event.player, current)
+						);
+					});
 				},
-				forced: true,
+				async cost(event, trigger, player) {
+					event.result = await player
+						.chooseCardTarget({
+							filterCard: lib.filter.cardDiscardable,
+							position: "he",
+							prompt: "折射：弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色",
+							source: trigger.player,
+							card: trigger.card,
+							filterTarget(card, player2, target) {
+								const trigger2 = typeof _status !== "undefined" ? _status.event : null;
+								if (!trigger2) return player2.inRange(target);
+								if (target === player2) return false;
+								if (trigger2.source && target === trigger2.source) return false;
+								if (!player2.inRange(target)) return false;
+								return !!lib.filter.targetEnabled(trigger2.card, trigger2.source, target);
+							},
+							ai1(card) {
+								return get.value(card) + 6;
+							},
+							ai2(target) {
+								return -get.attitude(get.player(), target) - 1;
+							},
+						})
+						.forResult();
+				},
 				async content(event, trigger, player) {
-					if (!trigger || event.triggername !== "useCardToTargeted") return;
-					const result = await player.chooseToDiscard("he", "折射：弃一张牌，令此【杀】对你无效并摸一张牌", 1).forResult();
-					if (!result.bool) return;
-					if (trigger.targets) {
-						if (typeof trigger.targets.remove === "function") trigger.targets.remove(player);
-						else trigger.targets = trigger.targets.filter((current) => current !== player);
+					const target = event.targets && event.targets[0];
+					const evt = trigger && typeof trigger.getParent === "function" ? trigger.getParent() : null;
+					if (!target || !evt) return;
+					if (evt.triggeredTargets2 && typeof evt.triggeredTargets2.remove === "function") {
+						evt.triggeredTargets2.remove(player);
 					}
-					player.draw();
+					if (evt.targets) {
+						evt.targets.remove(player);
+						evt.targets.push(target);
+					}
+					if (event.cards && event.cards.length) await player.discard({ cards: event.cards });
 				},
 				ai: { neg: true },
 			},
@@ -2874,7 +2909,7 @@ export default function () {
 					"光牢": "光牢",
 					"光牢_info": "出牌阶段限一次，你可以令一名角色翻面，然后其摸两张牌。",
 					"折射": "折射",
-					"折射_info": "锁定技，当你成为【杀】的目标时，你弃置一张牌，令此【杀】对你无效，然后摸一张牌。",
+					"折射_info": "当你成为【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色。",
 					"聚光": "聚光",
 					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
 					"留影": "留影",

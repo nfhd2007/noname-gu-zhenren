@@ -116,7 +116,7 @@ export const entries = [
 				kind: "template",
 				template: "deflectSha",
 				params: {},
-				info: "锁定技，当你成为【杀】的目标时，你弃置一张牌，令此【杀】对你无效，然后摸一张牌。",
+				info: "当你成为【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色。",
 			},
 			{
 				name: "聚光",
