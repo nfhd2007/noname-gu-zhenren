@@ -82,15 +82,18 @@ function mkP(opt = {}) {
 		damage: () => {},
 		skip: () => {},
 		addSkill: () => {},
+		// 默认「四下皆敌」，跟对决模式一致；要测友方判定就传 friends: [名字...]
+		isFriendOf: (other) => !!other && Array.isArray(opt.friends) && opt.friends.includes(other.name),
 	};
 	return p;
 }
 
 // 造一个 damage 事件本体：hasNature() 无参表示「有没有属性」
-const dmg = (p, num = 1, nature = null, cards = []) => ({
+const dmg = (p, num = 1, nature = null, cards = [], source = null) => ({
 	name: "damage",
 	num,
 	player: p,
+	source,
 	card: { name: "sha" },
 	cards,
 	hasNature: (n) => (n ? nature === n : !!nature),
@@ -224,6 +227,22 @@ const sk = (id, name) => {
 	t = dmg(other, 2);
 	await obj.content(skEvt("月衣", "damageBegin3"), t, giver2);
 	ok("月衣 放弃时不改数值", t.num === 2 && giver2.__discarded === 0, t.num);
+
+	// 自己打出去的伤害不该自己减（实机确认：打敌人时也会弹框，荒谬）
+	const enemy = mkP({ name: "敌人" });
+	ok("月衣 filter 自己当来源不拦", obj.filter(dmg(enemy, 1, null, [], self), self, "damageBegin3") === false);
+	const giver3 = mkP({ cards: 2 });
+	let t3 = dmg(enemy, 2, null, [], giver3);
+	await obj.content(skEvt("月衣", "damageBegin3"), t3, giver3);
+	ok("月衣 content 自己当来源不改数值", t3.num === 2 && giver3.__discarded === 0, { num: t3.num, d: giver3.__discarded });
+
+	// 非锁定技必须有 check：否则托管代理没法决策，整局挂在「是否发动」上不动
+	ok("月衣 有 check", typeof obj.check === "function");
+	const ally = mkP({ name: "友军" });
+	const host = mkP({ name: "我", friends: ["友军"] });
+	ok("月衣 check 友方受伤才发动", obj.check(dmg(ally, 1), host) === true);
+	ok("月衣 check 敌方受伤不发动", obj.check(dmg(enemy, 1), host) === false);
+	ok("月衣 check 自己当来源不发动", obj.check(dmg(ally, 1, null, [], host), host) === false);
 }
 
 // ================= 水幕（水罩蛊）：所有伤害 -1，手牌上限 -1 =================

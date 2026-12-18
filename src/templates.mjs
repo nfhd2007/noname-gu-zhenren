@@ -503,7 +503,10 @@ const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 
 /** 其他角色受到伤害时，你可弃一张牌令此伤害 -value，每回合限一次（月衣：替他挡一刀）
  *  同 armorCostCard：弃牌与改数值都在 content 里，chooseToDiscard 自己弃。
- *  这里不 forced，玩家可以取消；取消则不改数值。每回合限一次用框架自带 usable 计数。 */
+ *  这里不 forced，玩家可以取消；取消则不改数值。每回合限一次用框架自带 usable 计数。
+ *  两个必须点：①自己当伤害来源时不过问——自己打出去的刀没有替对面挡的道理（实机确认过
+ *  打敌人时也会弹框）；②非锁定技必须给 check，否则托管代理没法决策这个询问，整局会挂在
+ *  "是否发动"上永远不推进（实机确认：画面计时在走、事件不动）。check 只替友方挡。 */
 const guardOtherDamage = ({ value = 1 } = {}) =>
 	raw(`{
 				trigger: { global: "damageBegin3" },
@@ -511,11 +514,18 @@ const guardOtherDamage = ({ value = 1 } = {}) =>
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
 					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (event.source === player) return false;
 					if (!event.num || event.num <= 0) return false;
 					return player.hasDiscardableCards(player, "he");
 				},
+				check(event, player) {
+					if (!event || !event.player) return false;
+					if (event.source === player) return false;
+					return player.isFriendOf(event.player);
+				},
 				async content(event, trigger, player) {
 					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (trigger.source === player) return;
 					if (!trigger.num || trigger.num <= 0) return;
 					const result = await player
 						.chooseToDiscard({

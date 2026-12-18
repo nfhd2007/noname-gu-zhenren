@@ -2286,11 +2286,18 @@ export default function () {
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
 					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (event.source === player) return false;
 					if (!event.num || event.num <= 0) return false;
 					return player.hasDiscardableCards(player, "he");
 				},
+				check(event, player) {
+					if (!event || !event.player) return false;
+					if (event.source === player) return false;
+					return player.isFriendOf(event.player);
+				},
 				async content(event, trigger, player) {
 					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (trigger.source === player) return;
 					if (!trigger.num || trigger.num <= 0) return;
 					const result = await player
 						.chooseToDiscard({
@@ -3524,11 +3531,18 @@ export default function () {
 				filter(event, player, name) {
 					if (name && name !== "damageBegin3") return false;
 					if (!event.player || event.player === player || !event.player.isAlive()) return false;
+					if (event.source === player) return false;
 					if (!event.num || event.num <= 0) return false;
 					return player.hasDiscardableCards(player, "he");
 				},
+				check(event, player) {
+					if (!event || !event.player) return false;
+					if (event.source === player) return false;
+					return player.isFriendOf(event.player);
+				},
 				async content(event, trigger, player) {
 					if (!trigger || !trigger.player || trigger.player === player) return;
+					if (trigger.source === player) return;
 					if (!trigger.num || trigger.num <= 0) return;
 					const result = await player
 						.chooseToDiscard({
