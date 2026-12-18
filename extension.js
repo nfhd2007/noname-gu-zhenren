@@ -2124,7 +2124,7 @@ export default function () {
 								prompt2: "弃置一张牌，令此伤害-1",
 							})
 							.forResult();
-						if (!result.bool) return;
+						if (!result.cards || !result.cards.length) return;
 					}
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
@@ -2188,7 +2188,7 @@ export default function () {
 							prompt2: "弃置一张牌，令" + get.translation(trigger.player) + "受到的此伤害-1",
 						})
 						.forResult();
-					if (!result.bool || !result.cards || !result.cards.length) return;
+					if (!result.cards || !result.cards.length) return;
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
 				ai: { neg: true },
@@ -3299,7 +3299,7 @@ export default function () {
 								prompt2: "弃置一张牌，令此伤害-1",
 							})
 							.forResult();
-						if (!result.bool) return;
+						if (!result.cards || !result.cards.length) return;
 					}
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
