@@ -142,7 +142,7 @@ export const entries = [
 				kind: "template",
 				template: "viewNoSha",
 				params: {},
-				info: "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】。",
+				info: "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】（本回合已使用过【杀】则不能发动）。",
 			},
 			{
 				name: "存声",
@@ -1180,8 +1180,8 @@ export const entries = [
 				name: "直撞",
 				kind: "template",
 				template: "summonSha",
-				params: { range: 2 },
-				info: "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】。",
+				params: { range: 2, needUseLimit: true },
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】（此【杀】计入本回合出杀次数）。",
 			},
 			{
 				name: "冲势",

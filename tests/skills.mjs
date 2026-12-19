@@ -66,6 +66,11 @@ function mkP(opt = {}) {
 		// 标记图标：真实 Player 有 markSkill / unmarkSkill（画图标用），这里只要不炸
 		markSkill() {},
 		unmarkSkill() {},
+		// 真实代码里 player.storage 是标记与临时状态的落点（countMark 读它）
+		storage: {},
+		// 出杀次数：getCardUsable 返回剩余可用次数，countUsed 返回本回合已用次数
+		getCardUsable: () => 1,
+		countUsed: () => 0,
 		isAlive: () => p.alive,
 		isDamaged: () => p.hp < p.maxHp,
 		chooseToDiscard: (a, b) => {

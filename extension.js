@@ -2172,6 +2172,7 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					
 					return (
 						player.countCards("h") > 0 &&
 						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 1)
@@ -3400,15 +3401,12 @@ export default function () {
 					"留影": {
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player, name) {
-					if (name === "phaseEnd") return player.countMark("gu_view") > 0;
-					return !player.hasMark("gu_view") && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				filter(event, player) {
+					if (player.countUsed("sha") > 0) return false;
+					if (_status.currentPhase === player && player.storage["gu_view"] === game.phaseNumber) return false;
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
 				},
 				async content(event, trigger, player) {
-					if (trigger && event.triggername === "phaseEnd") {
-						player.setMark("gu_view", 0, false);
-						return;
-					}
 					const result = await player
 						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
 							return target !== player && target.countCards("h") > 0;
@@ -3416,13 +3414,16 @@ export default function () {
 						.forResult();
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					await player.viewHandcards(result.targets[0]);
-					player.addMark("gu_view", 1, false);
+					// 记下发动时的全局阶段序号，跨进下一个阶段自动失效
+					player.storage["gu_view"] = game.phaseNumber;
 				},
-				trigger: { player: "phaseEnd" },
-				forced: true,
 				mod: {
 					cardEnabled2(card, player) {
-						if (get.name(card) === "sha" && player.countMark("gu_view") > 0) return false;
+						if (get.name(card) !== "sha") return;
+						// 别人回合里的"打出【杀】"（南蛮入侵、决斗）不受留影影响
+						if (_status.currentPhase !== player) return;
+						if (player.storage["gu_view"] !== game.phaseNumber) return;
+						return false;
 					},
 				},
 				ai: { order: 1, result: { player: 0.5 } },
@@ -3679,6 +3680,7 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					
 					return (
 						player.countCards("h") > 0 &&
 						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 2)
@@ -4107,6 +4109,7 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					
 					return (
 						player.countCards("h") > 0 &&
 						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 2)
@@ -4898,6 +4901,7 @@ export default function () {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					if (player.getCardUsable("sha") <= 0) return false;
 					return (
 						player.countCards("h") > 0 &&
 						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 2)
@@ -5763,7 +5767,7 @@ export default function () {
 					"聚光": "聚光",
 					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
 					"留影": "留影",
-					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】。",
+					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】（本回合已使用过【杀】则不能发动）。",
 					"存声": "存声",
 					"存声_info": "锁定技，你的【杀】造成伤害后，你摸一张牌。",
 					"余音": "余音",
@@ -5951,7 +5955,7 @@ export default function () {
 					"孤雄": "孤雄",
 					"孤雄_info": "锁定技，游戏开始时你的体力上限-1；你使用【杀】造成的伤害+1。",
 					"直撞": "直撞",
-					"直撞_info": "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】。",
+					"直撞_info": "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】（此【杀】计入本回合出杀次数）。",
 					"冲势": "冲势",
 					"冲势_info": "锁定技，你的【杀】造成伤害后，受伤角色翻面。",
 					"受阻": "受阻",

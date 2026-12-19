@@ -1107,19 +1107,26 @@ const sendDraw = ({ label = "纸鹤" } = {}) =>
 			}`);
 
 /** 出牌阶段限一次，看一名其他角色手牌；代价是本回合不能使用【杀】（留影：记录要专注） */
+/** 出牌阶段限一次：观看一名其他角色的手牌，本回合不能使用【杀】（留影存声：留影）
+ *  三个坑：
+ *  1. "本回合"用 game.phaseNumber（全局阶段序号）判定，不用 player.phaseNumber ——
+ *     后者只在自己进入阶段时递增，跨到别人回合时值不变，禁杀会一直带到下个自己回合。
+ *  2. 不能挂 phaseEnd 触发器去清标记：会跟同一时机的其它技能（余音）抢排序，每回合弹
+ *     "选择下一个触发的技能"。
+ *  3. 只能拦"使用"，不能拦"打出"：卡牌的 cardEnabled2 同时被 cardEnabled 和
+ *     cardRespondable 读取（library/index.js:11055 / 11109），不判 _status.currentPhase
+ *     的话，别人回合的南蛮入侵/决斗要你打出【杀】也会变灰。
+ *  另：代价必须实付，本回合已经出过【杀】就不能再发动。 */
 const viewNoSha = ({ key = "gu_view" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
-				filter(event, player, name) {
-					if (name === "phaseEnd") return player.countMark(${JSON.stringify(key)}) > 0;
-					return !player.hasMark(${JSON.stringify(key)}) && game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				filter(event, player) {
+					if (player.countUsed("sha") > 0) return false;
+					if (_status.currentPhase === player && player.storage[${JSON.stringify(key)}] === game.phaseNumber) return false;
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
 				},
 				async content(event, trigger, player) {
-					if (trigger && event.triggername === "phaseEnd") {
-						player.setMark(${JSON.stringify(key)}, 0, false);
-						return;
-					}
 					const result = await player
 						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
 							return target !== player && target.countCards("h") > 0;
@@ -1127,13 +1134,16 @@ const viewNoSha = ({ key = "gu_view" } = {}) =>
 						.forResult();
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					await player.viewHandcards(result.targets[0]);
-					player.addMark(${JSON.stringify(key)}, 1, false);
+					// 记下发动时的全局阶段序号，跨进下一个阶段自动失效
+					player.storage[${JSON.stringify(key)}] = game.phaseNumber;
 				},
-				trigger: { player: "phaseEnd" },
-				forced: true,
 				mod: {
 					cardEnabled2(card, player) {
-						if (get.name(card) === "sha" && player.countMark(${JSON.stringify(key)}) > 0) return false;
+						if (get.name(card) !== "sha") return;
+						// 别人回合里的"打出【杀】"（南蛮入侵、决斗）不受留影影响
+						if (_status.currentPhase !== player) return;
+						if (player.storage[${JSON.stringify(key)}] !== game.phaseNumber) return;
+						return false;
 					},
 				},
 				ai: { order: 1, result: { player: 0.5 } },
@@ -1499,11 +1509,15 @@ const plusBan = ({ sha = 0, maxHandcard = 0, ban = "" } = {}) => {
 };
 
 /** 出牌阶段限一次，弃一张手牌，视为对距离 range 以内的角色使用【杀】 */
-const summonSha = ({ range = 1 } = {}) =>
+/** 出牌阶段限一次：弃一张牌视为对 range 内角色使用【杀】
+ *  needUseLimit：是否受本回合出杀次数限制。player.useCard() 是直调，不走 chooseToUse 的
+ *  可用性检查——不勾这个开关就能在已经出过【杀】之后再补一刀，等于白赚一张杀。 */
+const summonSha = ({ range = 1, needUseLimit = false } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player) {
+					${needUseLimit ? 'if (player.getCardUsable("sha") <= 0) return false;' : ""}
 					return (
 						player.countCards("h") > 0 &&
 						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= ${range})

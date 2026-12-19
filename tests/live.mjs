@@ -144,10 +144,41 @@
 	ok("天蓬 蓬身上限-1 → 4", modv("蓬身", "maxHandcard", H, 5) === 4);
 	ok("元老 倚老上限+2 → 7", modv("倚老", "maxHandcard", H, 5) === 7);
 	ok("剑罡 每回合杀限1次", modv("剑罡", "cardUsable", { name: "sha" }, H, 5) === 1);
-	H.setMark("gu_view", 1, false);
+	// 留影：本回合标记改用 game.phaseNumber（全局阶段序号）判定，不再挂 phaseEnd 触发器（避免跟余音抢排序）
+	// 并且只拦“使用”不拦“打出”——cardEnabled2 同时被 cardRespondable 读取，所以要看 _status.currentPhase
+	const S = globalThis._status;
+	const prevPhase = S && S.currentPhase;
+	const asMe = () => {
+		if (S) S.currentPhase = H;
+	};
+	const asOther = () => {
+		if (S) S.currentPhase = O;
+	};
+	asMe();
+	H.storage["gu_view"] = game.phaseNumber;
 	ok("留影 发动后本回合不能用杀", modv("留影", "cardEnabled2", { name: "sha" }, H) === false);
-	clearGuMarks(H);
-	ok("留影 未发动时可以用杀", modv("留影", "cardEnabled2", { name: "sha" }, H) !== false);
+	H.storage["gu_view"] = game.phaseNumber - 1;
+	ok("留影 跨过阶段后自动恢复可出杀", modv("留影", "cardEnabled2", { name: "sha" }, H) !== false);
+	H.storage["gu_view"] = game.phaseNumber;
+	asOther();
+	ok("留影 别人回合要打出杀（南蛮/决斗）不受影响", modv("留影", "cardEnabled2", { name: "sha" }, H) !== false);
+	asMe();
+	ok("留影 本回合内仍然禁杀", modv("留影", "cardEnabled2", { name: "sha" }, H) === false);
+	ok("留影 只拦【杀】，不拦其它牌", modv("留影", "cardEnabled2", { name: "tao" }, H) !== false);
+	if (S && prevPhase !== undefined) S.currentPhase = prevPhase;
+	delete H.storage["gu_view"];
+	ok("留影 不带触发时机（结束阶段不再弹技能排序）", !lib.skill["留影"].trigger);
+	// 留影与直撞：次数校验走 getCardUsable
+	{
+		const blocked = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 0 });
+		const open = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 1 });
+		ok("直撞 已无出杀次数时不能发动", lib.skill["直撞"].filter({ name: "phaseUse" }, blocked) === false);
+		ok("直撞 还有次数时可以发动", lib.skill["直撞"].filter({ name: "phaseUse" }, open) === true);
+		const used = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 1, getCardUsable: () => 1 });
+		ok("留影 本回合已出过杀时不能发动", lib.skill["留影"].filter({ name: "phaseUse" }, used) === false);
+		const fresh = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 1 });
+		ok("留影 本回合未出过杀时可以发动", lib.skill["留影"].filter({ name: "phaseUse" }, fresh) === true);
+	}
 
 	// 带标记条件的上限类：无标记时不扣
 	ok("三层 无牌堆叠时上限不变", modv("三层", "maxHandcard", H, 5) === 5);
