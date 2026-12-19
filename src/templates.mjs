@@ -959,7 +959,9 @@ const pickOnHit = () =>
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			}`);
 
@@ -1010,7 +1012,7 @@ const stingDiscard = () =>
 					return event.num > 0 && event.player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "he", true);
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			}`);
 
@@ -1188,7 +1190,7 @@ const reflectDiscard = () =>
 					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.source, "he", true);
+					await player.discardPlayerCard({ target: trigger.source, position: "he", forced: true, filterOk: () => true });
 				},
 			}`);
 

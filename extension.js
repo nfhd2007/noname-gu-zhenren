@@ -2123,7 +2123,9 @@ export default function () {
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"蛛毒": {
@@ -2160,7 +2162,7 @@ export default function () {
 					return event.num > 0 && event.player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "he", true);
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"犬噬": {
@@ -2561,7 +2563,9 @@ export default function () {
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"玉身": {
@@ -3158,7 +3162,7 @@ export default function () {
 					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.source, "he", true);
+					await player.discardPlayerCard({ target: trigger.source, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"影遁": {
@@ -3529,7 +3533,7 @@ export default function () {
 					return event.num > 0 && event.player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "he", true);
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"借力": {
@@ -4522,7 +4526,9 @@ export default function () {
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"骨脆": {
@@ -4660,7 +4666,9 @@ export default function () {
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"爪钝": {
@@ -4750,7 +4758,9 @@ export default function () {
 					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "h", true);
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"横尽": {
@@ -5127,7 +5137,7 @@ export default function () {
 					return event.num > 0 && event.player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "he", true);
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"乱心": {
@@ -5409,7 +5419,7 @@ export default function () {
 					return event.num > 0 && event.player.countCards("he") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.discardPlayerCard(trigger.player, "he", true);
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"惊魂": {
