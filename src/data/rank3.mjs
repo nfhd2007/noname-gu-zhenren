@@ -962,9 +962,9 @@ export const entries = [
 			{
 				name: "毒抗",
 				kind: "template",
-				template: "cleanse",
+				template: "poisonImmune",
 				params: {},
-				info: "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
+				info: "锁定技，你因「毒」失去体力时，防止之。",
 			},
 		],
 	},
@@ -1081,7 +1081,7 @@ export const entries = [
 				name: "横冲",
 				kind: "template",
 				template: "aoeActive",
-				params: { value: 1, range: 1 },
+				params: { value: 1, range: 1, mark: "gu_chong" },
 				info: "出牌阶段限一次，你可以对距离1以内的所有其他角色各造成1点伤害。",
 			},
 			{
@@ -1094,9 +1094,9 @@ export const entries = [
 			{
 				name: "横尽",
 				kind: "template",
-				template: "maxHandcardMod",
-				params: { value: -1 },
-				info: "锁定技，你的手牌上限-1。",
+				template: "maxHandcardWhileMark",
+				params: { value: -1, key: "gu_chong" },
+				info: "锁定技，本回合你发动过「横冲」后，你的手牌上限-1（回合结束后恢复）。",
 			},
 		],
 	},

@@ -56,6 +56,28 @@ const maxHandcardMod = ({ value = 1, onlyMark = "" } = {}) =>
 				},
 			}`);
 
+/** 手牌上限 +value，但只在本回合挂过 key 标记时生效；本回合阶段结束后自动清掉标记（横冲：横尽）
+ *  mod 与 trigger 可以共存（互相冲突的只有 enable 与 trigger），所以这里不拆技能。 */
+const maxHandcardWhileMark = ({ value = -1, key = "" } = {}) =>
+	raw(`{
+				mod: {
+					maxHandcard(player, num) {
+						return player.countMark(${JSON.stringify(key)}) > 0 ? num + ${value} : num;
+					},
+				},
+				trigger: { player: "phaseAfter" },
+				forced: true,
+				silent: true,
+				nopop: true,
+				filter(event, player) {
+					if (!event.player || event.player !== player) return false;
+					return player.countMark(${JSON.stringify(key)}) > 0;
+				},
+				content(event, trigger, player) {
+					player.setMark(${JSON.stringify(key)}, 0, false);
+				},
+			}`);
+
 /** 其他角色到你 +fromOthers，你到其他角色 -toOthers */
 const distanceMod = ({ fromOthers = 0, toOthers = 0, unlessMark = "" } = {}) => {
 	// unlessMark：身上带该标记时整条距离修正失效（鹰翼：受伤之后飞不起来）
@@ -728,8 +750,9 @@ const aoeOnHit = ({ value = 1, range = 1, nature = "thunder" } = {}) =>
 				},
 			}`);
 
-/** 出牌阶段限一次，对距离 range 内其他角色各造成 value 点伤害（横冲 / 蝠群） */
-const aoeActive = ({ value = 1, range = 1 } = {}) =>
+/** 出牌阶段限一次，对距离 range 内其他角色各造成 value 点伤害（横冲 / 蝠群）
+ *  传 mark 时，发动后给自己挂一枚该标记，供「用过后才生效」的代价技能读取 */
+const aoeActive = ({ value = 1, range = 1, mark = "" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -741,6 +764,7 @@ const aoeActive = ({ value = 1, range = 1 } = {}) =>
 					for (const target of targets) {
 						await target.damage(${value}, undefined, player);
 					}
+					${mark ? `player.addMark(${JSON.stringify(mark)}, 1, false);` : ""}
 				},
 				ai: { order: 3, result: { player: 1 } },
 			}`);
@@ -959,7 +983,25 @@ const poisonStack = ({ need = 2, value = 1 } = {}) =>
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					target.loseHp(${value});
+					const evt = target.loseHp(${value});
+					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
+					if (evt) evt.guPoison = true;
+				},
+			}`);
+
+/** 锁定技：因「毒」失去体力时，防止之（毒蝎：毒抗）
+ *  拦截点是 loseHp 事件本身——content.loseHp 开头是 `if (event.num <= 0) return`，
+ *  而技能触发先于 content，所以把 num 改成 0 就能整次抵掉（已读源码 content.js:11389）。 */
+const poisonImmune = ({ tag = "guPoison" } = {}) =>
+	raw(`{
+				trigger: { player: "loseHp" },
+				forced: true,
+				silent: true,
+				filter(event, player) {
+					return event.${tag} === true && event.num > 0;
+				},
+				content(event, trigger, player) {
+					trigger.num = 0;
 				},
 			}`);
 
@@ -1789,6 +1831,8 @@ export const templates = {
 	aoeActive,
 	turnOverOnHit,
 	damageForHp,
+	maxHandcardWhileMark,
+	poisonImmune,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */

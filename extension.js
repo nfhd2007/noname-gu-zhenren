@@ -1937,7 +1937,9 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					target.loseHp(1);
+					const evt = target.loseHp(1);
+					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
+					if (evt) evt.guPoison = true;
 				},
 			},
 					"蝎毒": {
@@ -2542,7 +2544,9 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					target.loseHp(2);
+					const evt = target.loseHp(2);
+					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
+					if (evt) evt.guPoison = true;
 				},
 			},
 					"施毒": {
@@ -4312,7 +4316,9 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					target.loseHp(1);
+					const evt = target.loseHp(1);
+					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
+					if (evt) evt.guPoison = true;
 				},
 			},
 					"尾刺": {
@@ -4336,16 +4342,15 @@ export default function () {
 				ai: { order: 4, result: { player: 1 } },
 			},
 					"毒抗": {
-				enable: "phaseUse",
-				usable: 1,
+				trigger: { player: "loseHp" },
+				forced: true,
+				silent: true,
 				filter(event, player) {
-					return player.countCards("he") > 0 && player.isDamaged();
+					return event.guPoison === true && event.num > 0;
 				},
-				async content(event, trigger, player) {
-					const result = await player.chooseToDiscard("he", "弃置一张牌，然后回复1点体力", 1).forResult();
-					if (result.bool) player.recover();
+				content(event, trigger, player) {
+					trigger.num = 0;
 				},
-				ai: { order: 4, result: { player: 1 } },
 			},
 					"雷翼": {
 				mod: {
@@ -4470,7 +4475,9 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					target.loseHp(1);
+					const evt = target.loseHp(1);
+					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
+					if (evt) evt.guPoison = true;
 				},
 			},
 					"渗血": {
@@ -4494,6 +4501,7 @@ export default function () {
 					for (const target of targets) {
 						await target.damage(1, undefined, player);
 					}
+					player.addMark("gu_chong", 1, false);
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
@@ -4510,9 +4518,19 @@ export default function () {
 					"横尽": {
 				mod: {
 					maxHandcard(player, num) {
-						
-						return num + -1;
+						return player.countMark("gu_chong") > 0 ? num + -1 : num;
 					},
+				},
+				trigger: { player: "phaseAfter" },
+				forced: true,
+				silent: true,
+				nopop: true,
+				filter(event, player) {
+					if (!event.player || event.player !== player) return false;
+					return player.countMark("gu_chong") > 0;
+				},
+				content(event, trigger, player) {
+					player.setMark("gu_chong", 0, false);
 				},
 			},
 					"炸雷": {
@@ -4594,6 +4612,7 @@ export default function () {
 					for (const target of targets) {
 						await target.damage(1, undefined, player);
 					}
+					
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
@@ -5027,7 +5046,7 @@ export default function () {
 					"尾刺": "尾刺",
 					"尾刺_info": "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色获得1个「毒」。",
 					"毒抗": "毒抗",
-					"毒抗_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
+					"毒抗_info": "锁定技，你因「毒」失去体力时，防止之。",
 					"雷翼": "雷翼",
 					"雷翼_info": "锁定技，你到其他角色的距离-1。",
 					"雷鸣": "雷鸣",
@@ -5051,7 +5070,7 @@ export default function () {
 					"侧击": "侧击",
 					"侧击_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张牌。",
 					"横尽": "横尽",
-					"横尽_info": "锁定技，你的手牌上限-1。",
+					"横尽_info": "锁定技，本回合你发动过「横冲」后，你的手牌上限-1（回合结束后恢复）。",
 					"炸雷": "炸雷",
 					"炸雷_info": "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
 					"爆裂": "爆裂",

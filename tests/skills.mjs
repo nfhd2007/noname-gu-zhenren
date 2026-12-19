@@ -95,7 +95,12 @@ function mkP(opt = {}) {
 		loseHp: (n = 1) => {
 			p.hp -= n;
 			p.__lostHp = (p.__lostHp || 0) + n;
+			// 返回事件对象：模板里要给它打来源标记（毒 → guPoison）
+			const evt = { name: "loseHp", num: n, player: p };
+			p.__lastLoseHp = evt;
+			return evt;
 		},
+		hasMark: (k) => (marks[k] || 0) > 0,
 		loseMaxHp: (n = 1) => {
 			p.maxHp -= n;
 			if (p.hp > p.maxHp) p.hp = p.maxHp;
@@ -527,7 +532,7 @@ const sk = (id, name) => {
 	ok("骨脆 普通伤害不加", normalHit.num === 1, normalHit.num);
 }
 
-// 毒蝎：叠毒 / 给毒 / 化毒回血
+// 毒蝎：叠毒 / 给毒 / 免疫毒失血
 {
 	const { obj: stack } = sk("毒蝎蛊", "蝎钩");
 	const { obj: give } = sk("毒蝎蛊", "尾刺");
@@ -538,7 +543,25 @@ const sk = (id, name) => {
 	await stack.content(skEvt("蝎钩", "damageEnd"), t, p);
 	ok("蝎钩 造成伤害叠 1 个毒", enemy.countMark("gu_poison") === 1, enemy.countMark("gu_poison"));
 	ok("尾刺 有牌且场上有别人才能用", give.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === true);
-	ok("毒抗 受伤才可发动", resist.filter({ name: "phaseUse" }, mkP({ cards: 1, hp: 2 }), "phaseUse") === true);
+
+	// 结算侧：2 层毒到回合结束 → 失 1 体力并清空，且这次失血带毒标记
+	const victim = mkP({ name: "中毒者", hp: 3 });
+	victim.addMark("gu_poison", 2);
+	ok("蝎钩 2 层毒回合结束可结算", stack.filter({ name: "phaseEnd", player: victim }, p, "phaseEnd") === true);
+	await stack.content(skEvt("蝎钩", "phaseEnd"), { name: "phaseEnd", player: victim }, p);
+	ok("蝎钩 结算后清空毒", victim.countMark("gu_poison") === 0, victim.countMark("gu_poison"));
+	ok("蝎钩 结算失 1 体力", victim.hp === 2, victim.hp);
+	ok("蝎钩 失血事件带毒来源标记", victim.__lastLoseHp && victim.__lastLoseHp.guPoison === true, victim.__lastLoseHp);
+	ok("蝎钩 1 层毒不够结算", stack.filter({ name: "phaseEnd", player: mkP({ name: "只1层" }) }, p, "phaseEnd") === false);
+
+	// 毒抗：只拦「毒」造成的 loseHp，且拦得住
+	const poisonEvt = victim.__lastLoseHp;
+	ok("毒抗 认毒失血", resist.filter(poisonEvt, victim, "loseHp") === true);
+	await resist.content(skEvt("毒抗", "loseHp"), poisonEvt, victim);
+	ok("毒抗 把这次失血清零", poisonEvt.num === 0, poisonEvt.num);
+
+	const plain = { name: "loseHp", num: 1, player: mkP({ name: "普通" }) };
+	ok("毒抗 不拦非毒失血", resist.filter(plain, plain.player, "loseHp") === false);
 }
 
 // 雷翼：距离 -1 / 雷杀 / 受雷伤 +1
@@ -570,11 +593,10 @@ const sk = (id, name) => {
 	ok("爪钝 空手时【杀】伤害 -1", t2.num === 1, t2.num);
 }
 
-// 横冲：群攻 1 点 / 手牌上限 -1
+// 横冲：群攻 1 点 / 发动后手牌上限 -1（回合结束恢复）
 {
 	const { obj: charge } = sk("横冲蛊", "横冲");
 	const { obj: limit } = sk("横冲蛊", "横尽");
-	const a = mkP({ name: "A", hp: 4 });
 	const near = mkP({ name: "近" });
 	const far = mkP({ name: "远" });
 	const p = mkP({ name: "我", dist: { 近: 1, 远: 2 } });
@@ -584,8 +606,18 @@ const sk = (id, name) => {
 	ok("横冲 打到距离 1 的 1 人", near.__dmg && near.__dmg.length === 1, near.__dmg);
 	ok("横冲 打不到距离 2 的人", !far.__dmg || far.__dmg.length === 0, far.__dmg);
 	ok("横冲 自己不受伤", !p.__dmg || p.__dmg.length === 0, p.__dmg);
+	ok("横冲 发动后挂「横冲」标记", p.countMark("gu_chong") === 1, p.countMark("gu_chong"));
 	game.players = [];
-	ok("横尽 手牌上限 -1", limit.mod.maxHandcard(a, 4) === 3, limit.mod.maxHandcard(a, 4));
+
+	// 横尽：只有本回合发动过横冲，手牌上限才 -1
+	const a2 = mkP({ name: "B" });
+	ok("横尽 未发动横冲时手牌上限不变", limit.mod.maxHandcard(a2, 4) === 4, limit.mod.maxHandcard(a2, 4));
+	a2.addMark("gu_chong", 1);
+	ok("横尽 发动过后手牌上限 -1", limit.mod.maxHandcard(a2, 4) === 3, limit.mod.maxHandcard(a2, 4));
+	ok("横尽 自己的回合结束才清标记", limit.filter({ name: "phaseAfter", player: a2 }, a2, "phaseAfter") === true);
+	ok("横尽 别人回合结束不清自己的", limit.filter({ name: "phaseAfter", player: mkP({ name: "别人" }) }, a2, "phaseAfter") === false);
+	await limit.content(skEvt("横尽", "phaseAfter"), { name: "phaseAfter", player: a2 }, a2);
+	ok("横尽 回合结束后标记清空、上限恢复", a2.countMark("gu_chong") === 0 && limit.mod.maxHandcard(a2, 4) === 4, a2.countMark("gu_chong"));
 }
 
 // 炸雷：命中后溅射雷伤 / 用杀自损
