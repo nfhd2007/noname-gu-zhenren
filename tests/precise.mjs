@@ -37,6 +37,7 @@
 			equip: o.equip === undefined ? 0 : o.equip,
 			dist: o.dist === undefined ? 1 : o.dist,
 			hist: o.hist || [],
+			targets: o.targets || [],
 			marks: {},
 			storage: {},
 			log: [],
@@ -147,7 +148,14 @@
 				return { forResult: () => Promise.resolve({ bool: true, cards: [{ name: "sha" }, { name: "shan" }] }) };
 			},
 			chooseTarget() {
-				return { forResult: () => Promise.resolve({ bool: true, targets: [] }) };
+				return { forResult: () => Promise.resolve({ bool: true, targets: this.targets || [] }) };
+			},
+			setStorage(k, v) {
+				this.storage[k] = v;
+				this.log.push("setStorage:" + k);
+			},
+			getStorage(k) {
+				return this.storage[k];
 			},
 			chooseToUse() {
 				return { forResult: () => Promise.resolve({ bool: true }) };
@@ -530,6 +538,52 @@
 		ok("孤雄 filter 认【杀】", s3.filter(t, G, "damageBegin3") === true);
 		await run("孤雄", "damageBegin3", t, G);
 		ok("孤雄 杀伤害 1→2", t.num === 2, t.num);
+	}
+
+	// ===== 花苞蛊：回合结束攒「苞」（上限3）/ 移苞治疗 / 首张杀 +2 =====
+	{
+		const P = mk();
+		const s = lib.skill["含苞"];
+		ok("含苞 0 枚时可获得", s.filter({}, P) === true, P.countMark("gu_leaf"));
+		await run("含苞", "phaseEnd", { player: P }, P);
+		ok("含苞 回合结束获得 1 枚「苞」", P.countMark("gu_leaf") === 1, P.countMark("gu_leaf"));
+		P.marks.gu_leaf = 3;
+		ok("含苞 满 3 枚后不再获得", s.filter({}, P) === false);
+
+		const H = lib.skill["绽放"];
+		const A = mk();
+		A.marks.gu_leaf = 1;
+		ok("绽放 无「苞」不可发动", H.filter({}, mk()) === false);
+		const T = mk({ hp: 2, maxHp: 4 });
+		A.targets = [T];
+		let oh = game.hasPlayer;
+		game.hasPlayer = (fn) => [A, T].some(fn);
+		try {
+			ok("绽放 有苞且有受伤角色可发动", H.filter({}, A) === true);
+			await run("绽放", "phaseUse", { player: A }, A);
+			ok("绽放 移去 1 枚「苞」", A.countMark("gu_leaf") === 0, A.countMark("gu_leaf"));
+			ok("绽放 目标回复 1 点（2→3）", T.hp === 3, T.hp);
+			game.hasPlayer = () => false;
+			ok("绽放 无人受伤时不可发动", H.filter({}, A) === false);
+		} finally {
+			game.hasPlayer = oh;
+		}
+
+		const B = lib.skill["花期"];
+		const Q = mk();
+		await run("花期", "phaseUseBegin", { player: Q }, Q);
+		ok("花期 出牌阶段开始蓄力（gu_burst=1）", Q.countMark("gu_burst") === 1, Q.countMark("gu_burst"));
+		const sha = { name: "sha" };
+		ok("花期 useCard filter（蓄力中且是【杀】）", B.filter({ card: sha }, Q, "useCard") === true);
+		await run("花期", "useCard", { card: sha }, Q);
+		ok("花期 用出第一张【杀】即消耗蓄力", Q.countMark("gu_burst") === 0, Q.countMark("gu_burst"));
+		ok("花期 记下吃到蓄力的那张【杀】", Q.getStorage("gu_burst_card") === sha);
+		const t = dmg(1, { card: sha, source: Q });
+		ok("花期 damage filter（就是这张杀）", B.filter(t, Q, "damageBegin3") === true);
+		await run("花期", "damageBegin3", t, Q);
+		ok("花期 首杀伤害 1→3（+2）", t.num === 3, t.num);
+		const t2 = dmg(1, { card: { name: "sha" }, source: Q });
+		ok("花期 之后的【杀】不再加伤", B.filter(t2, Q, "damageBegin3") === false);
 	}
 
 	return "\n数值精确断言：通过 " + pass + " / 失败 " + fail + "\n" + R.join("\n");
