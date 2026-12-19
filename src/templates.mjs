@@ -729,7 +729,9 @@ const hpCostOnSha = ({ value = 1 } = {}) =>
 				},
 			}`);
 
-/** 【杀】造成伤害后，对距离 range 内除目标外的其他角色各造成 value 点属性伤害（炸雷：爆裂） */
+/** 【杀】造成伤害后，对受伤者距离 range 内除受伤者外的其他角色各造成 value 点属性伤害（炸雷：爆裂）
+ *  半径以「被炸伤的那个人」为圆心，不是以技能持有者为圆心：
+ *  否则旁边的队友会被无条件误伤，而单挑时永远没有可溅射对象。 */
 const aoeOnHit = ({ value = 1, range = 1, nature = "thunder" } = {}) =>
 	raw(`{
 				trigger: { source: "damageEnd" },
@@ -737,12 +739,12 @@ const aoeOnHit = ({ value = 1, range = 1, nature = "thunder" } = {}) =>
 				filter(event, player) {
 					if (!event.card || get.name(event.card) !== "sha" || event.num <= 0) return false;
 					return game.hasPlayer(
-						(current) => current !== player && current !== event.player && current.isAlive() && player.distanceTo(current) <= ${range}
+						(current) => current !== player && current !== event.player && current.isAlive() && event.player.distanceTo(current) <= ${range}
 					);
 				},
 				async content(event, trigger, player) {
 					const targets = game.filterPlayer(
-						(current) => current !== player && current !== trigger.player && current.isAlive() && player.distanceTo(current) <= ${range}
+						(current) => current !== player && current !== trigger.player && current.isAlive() && trigger.player.distanceTo(current) <= ${range}
 					);
 					for (const target of targets) {
 						await target.damage(${value}, ${JSON.stringify(nature)}, player);

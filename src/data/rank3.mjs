@@ -1122,7 +1122,7 @@ export const entries = [
 				kind: "template",
 				template: "aoeOnHit",
 				params: { value: 1, range: 1, nature: "thunder" },
-				info: "锁定技，你的【杀】造成伤害后，对距离1以内、除受伤角色外的其他角色各造成1点雷属性伤害。",
+				info: "锁定技，你的【杀】造成伤害后，对距离受伤角色1以内、除受伤角色外的其他角色各造成1点雷属性伤害。",
 			},
 			{
 				name: "余震",

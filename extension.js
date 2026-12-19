@@ -4807,12 +4807,12 @@ export default function () {
 				filter(event, player) {
 					if (!event.card || get.name(event.card) !== "sha" || event.num <= 0) return false;
 					return game.hasPlayer(
-						(current) => current !== player && current !== event.player && current.isAlive() && player.distanceTo(current) <= 1
+						(current) => current !== player && current !== event.player && current.isAlive() && event.player.distanceTo(current) <= 1
 					);
 				},
 				async content(event, trigger, player) {
 					const targets = game.filterPlayer(
-						(current) => current !== player && current !== trigger.player && current.isAlive() && player.distanceTo(current) <= 1
+						(current) => current !== player && current !== trigger.player && current.isAlive() && trigger.player.distanceTo(current) <= 1
 					);
 					for (const target of targets) {
 						await target.damage(1, "thunder", player);
@@ -5906,7 +5906,7 @@ export default function () {
 					"炸雷": "炸雷",
 					"炸雷_info": "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
 					"爆裂": "爆裂",
-					"爆裂_info": "锁定技，你的【杀】造成伤害后，对距离1以内、除受伤角色外的其他角色各造成1点雷属性伤害。",
+					"爆裂_info": "锁定技，你的【杀】造成伤害后，对距离受伤角色1以内、除受伤角色外的其他角色各造成1点雷属性伤害。",
 					"余震": "余震",
 					"余震_info": "锁定技，你每使用一张【杀】，失去1点体力。",
 					"血蝠": "血蝠",

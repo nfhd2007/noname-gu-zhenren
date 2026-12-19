@@ -677,14 +677,17 @@ const sk = (id, name) => {
 	const hit = mkP({ name: "目标" });
 	const near = mkP({ name: "近" });
 	const far = mkP({ name: "远" });
-	p.dist = { 近: 1, 远: 2 };
+	// 半径以「受伤者」为圆心：远 离目标 2（不该溅），但它离我只有 1（改成受伤者圆心后会误伤，正好反证）
+	hit.dist = { 近: 1, 远: 2 };
+	p.dist = { 近: 1, 远: 1 };
 	game.players = [p, hit, near, far];
 	const t = { name: "damage", num: 1, player: hit, source: p, card: { name: "sha" }, hasNature: () => false };
 	ok("爆裂 命中后可发动", blast.filter(t, p, "damageEnd") === true);
 	await blast.content(skEvt("爆裂", "damageEnd"), t, p);
 	ok("爆裂 溅到距离 1 的另一人", near.__dmg && near.__dmg[0].num === 1 && near.__dmg[0].nature === "thunder", near.__dmg);
 	ok("爆裂 不重复打受伤目标", !hit.__dmg || hit.__dmg.length === 0, hit.__dmg);
-	ok("爆裂 不打距离 2 的人", !far.__dmg || far.__dmg.length === 0, far.__dmg);
+	ok("爆裂 不打离受伤者 2 的人（半径按受伤者算，不按持有者）", !far.__dmg || far.__dmg.length === 0, far.__dmg);
+	ok("爆裂 也不打自己", !p.__dmg || p.__dmg.length === 0, p.__dmg);
 	game.players = [];
 
 	const p2 = mkP({ hp: 3 });
