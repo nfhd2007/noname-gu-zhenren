@@ -4,13 +4,14 @@ import { lib, game, ui, get, ai, _status } from "noname";
 export const type = "extension";
 
 // 控制条分隔线：同一时机有多个技能时，框架会把它们塞进同一个按钮条
-// （#control > .control > div > div），内层子按钮之间没有任何视觉分隔，
-// 两个 2 字技能名并排就像"丹火炼丹"一个词，玩家分不清是两个可点项。
-// 这里补一条极轻的竖线，只命中"第二个及以后"的子按钮，单按钮的条完全不受影响。
+// （#control > .control > div > div，父 block + 子 inline-block，两个 2 字技能各 66px 正好铺满 132px），
+// 内层子按钮之间没有任何视觉分隔，两个 2 字技能名并排就像"丹火炼丹"一个词，玩家分不清是两个可点项。
+// 这里补一条 2px 竖线，选择器 div + div 只命中"第二个及以后"的子按钮，单按钮的条完全不受影响。
+// 只改 box-shadow（inset），不占布局，不压缩按钮宽度，长技能名也不会被挤出去。
 if (typeof document !== "undefined" && !document.getElementById("gu-zhenren-style")) {
 	const style = document.createElement("style");
 	style.id = "gu-zhenren-style";
-	style.textContent = "#control > .control > div + div { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.4); }";
+	style.textContent = "#control > .control > div + div { box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.55); }";
 	document.head.appendChild(style);
 }
 
