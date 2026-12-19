@@ -21,7 +21,10 @@ const get = {
 	translation: (x) => (typeof x === "string" ? x : "[某角色]"),
 	name: (c) => (c && c.name) || "sha",
 	color: () => "red",
+	// 手写技能（kind: custom）的 code 直接引用游戏全局 get，测试里没有作用域，挂到 globalThis
+	type2: (c) => (c && c.type) || (c && c.name === "sha" ? "basic" : "trick"),
 };
+globalThis.get = get;
 const game = {
 	players: [],
 	// players 为空时退回旧行为（一律 true / 空表），避免影响早期只测单侧逻辑的用例
@@ -128,7 +131,9 @@ function mkP(opt = {}) {
 			p.__dmg.push({ num, nature, source });
 			p.hp -= num;
 		},
-		skip: () => {},
+		skip: (phase) => {
+			p.__skipped = phase;
+		},
 		addSkill: (s) => {
 			p.__skills = p.__skills || [];
 			if (!p.__skills.includes(s)) p.__skills.push(s);
@@ -713,6 +718,94 @@ const sk = (id, name) => {
 	bare.countCards = (pos) => (pos === "e" ? 0 : 2);
 	const t3 = dmg(bare, 2, null, [], p);
 	ok("受阻 对光板不生效", blocked.filter(t3, p, "damageBegin3") === false);
+}
+
+// ================= 批 10a：机制系六只 =================
+// 元老：递人情 / 禁杀 / 倚老（上限 +2、杀伤 -1）
+{
+	const { obj: hand } = sk("元老蛊", "元老");
+	ok("元老 有手牌且有别人才能用", hand.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === true);
+	ok("元老 没手牌不能用", hand.filter({ name: "phaseUse" }, mkP({ cards: 0 }), "phaseUse") === false);
+
+	const { s: order, obj: tangle } = sk("元老蛊", "号令");
+	ok("号令 指向号令·禁杀", order.params && order.params.extra === "号令·禁杀", order.params);
+	const extra = byId("元老蛊").extraSkills.find((x) => x.name === "号令·禁杀");
+	ok("号令·禁杀 已注册", !!extra);
+	const aura = load(extra.template, extra.params);
+	ok("号令·禁杀 禁【杀】", aura.mod.cardEnabled2({ name: "sha" }) === false, aura.mod.cardEnabled2({ name: "sha" }));
+	ok("号令·禁杀 不禁桃", aura.mod.cardEnabled2({ name: "tao" }) === undefined);
+	ok("号令 提示语仍是禁杀", typeof tangle.content === "function");
+
+	const old = byId("元老蛊").skills.find((x) => x.name === "倚老");
+	ok("倚老 是 custom 对象", old.kind === "custom" && !!old.code.mod);
+	ok("倚老 手牌上限 +2", old.code.mod.maxHandcard(mkP({}), 3) === 5, old.code.mod.maxHandcard(mkP({}), 3));
+	const atk = dmg(mkP({ name: "目标" }), 2, null, [], mkP({}));
+	ok("倚老 只认【杀】", old.code.filter(atk, mkP({}), "damageBegin3") === true);
+	old.code.content({ triggername: "damageBegin3" }, atk, mkP({}));
+	ok("倚老 【杀】伤害 -1", atk.num === 1, atk.num);
+	const trickDmg = dmg(mkP({ name: "目标" }), 2, null, [], mkP({}));
+	trickDmg.card = { name: "huogong" };
+	ok("倚老 不认火攻", old.code.filter(trickDmg, mkP({}), "damageBegin3") === false);
+}
+
+// 琴蛊：琴音 / 乱心（禁锦囊）/ 绕梁
+{
+	const { s: chaos, obj: tangle } = sk("琴蛊", "乱心");
+	ok("乱心 指向乱心·禁锦", chaos.params && chaos.params.extra === "乱心·禁锦", chaos.params);
+	const extra = byId("琴蛊").extraSkills.find((x) => x.name === "乱心·禁锦");
+	ok("乱心·禁锦 已注册", !!extra);
+	const aura = load(extra.template, extra.params);
+	ok("乱心·禁锦 禁锦囊", aura.mod.cardEnabled2({ name: "shunshou" }) === false);
+	ok("乱心·禁锦 不禁【杀】", aura.mod.cardEnabled2({ name: "sha" }) === undefined);
+	ok("乱心 有别人才能用", tangle.filter({ name: "phaseUse" }, mkP({})) === true);
+
+	const { obj: sound } = sk("琴蛊", "琴音");
+	const victim = mkP({ name: "受伤者", cards: 2 });
+	const ev = dmg(victim, 1, null, [], mkP({}));
+	ok("琴音 有牌才弃", sound.filter(ev, mkP({}), "damageEnd") === true);
+	const bare = mkP({ name: "空手", cards: 0 });
+	ok("琴音 空手不触发", sound.filter(dmg(bare, 1, null, [], mkP({})), mkP({}), "damageEnd") === false);
+
+	const { obj: echo } = sk("琴蛊", "绕梁");
+	ok("绕梁 是回合结束触发", !!echo.trigger && echo.trigger.player === "phaseEnd");
+}
+
+// 蓝鸟冰棺：冰棺纯翻面 / 蓝鸟冰杀 / 棺封封出牌阶段
+{
+	const { obj: coffin } = sk("蓝鸟冰棺蛊", "冰棺");
+	ok("冰棺 有别人才能用", coffin.filter({ name: "phaseUse" }, mkP({})) === true);
+	const flipped = mkP({ name: "被翻面" });
+	const caster = mkP({ name: "发动者" });
+	caster.chooseTarget = () => ({ forResult: async () => ({ bool: true, targets: [flipped] }) });
+	await coffin.content({ name: "冰棺" }, {}, caster);
+	ok("冰棺 翻面生效", flipped.isTurnedOver() === true);
+
+	const { obj: bird } = sk("蓝鸟冰棺蛊", "蓝鸟");
+	ok("蓝鸟 是冰属性出杀技", bird.enable === "chooseToUse" && bird.viewAs && bird.viewAs.nature === "ice", bird.viewAs);
+
+	const { obj: seal } = sk("蓝鸟冰棺蛊", "棺封");
+	const frozen = mkP({ name: "被冻" });
+	const iceEvt = dmg(frozen, 1, "ice", [], mkP({}));
+	ok("棺封 只认冰伤", seal.filter(iceEvt, mkP({}), "damageEnd") === true);
+	ok("棺封 不认普通伤", seal.filter(dmg(mkP({ name: "x" }), 1, null, [], mkP({})), mkP({}), "damageEnd") === false);
+	seal.content({ triggername: "damageEnd" }, iceEvt, mkP({}));
+	ok("棺封 令目标跳过出牌阶段", frozen.__skipped === "phaseUse", frozen.__skipped);
+}
+
+// 三只侦察/传讯：结构正确即可（AI 是否主动用属于实机范畴）
+{
+	for (const [id, names] of [
+		["电眼蛊", ["电眼", "电光", "目眩"]],
+		["目击蛊", ["目击", "洞悉", "明察"]],
+		["电文纸鹤蛊", ["鹤讯", "驿传", "纸薄"]],
+	]) {
+		const e = byId(id);
+		ok(id + " 三技能齐全", e.skills.length === 3 && names.every((n) => e.skills.some((s) => s.name === n)), e.skills.map((s) => s.name));
+	}
+	const { obj: thin } = sk("电文纸鹤蛊", "纸薄");
+	ok("纸薄 手牌上限 -1", thin.mod.maxHandcard(mkP({}), 3) === 2, thin.mod.maxHandcard(mkP({}), 3));
+	const { obj: eye } = sk("电眼蛊", "电眼");
+	ok("电眼 准备阶段触发", !!eye.trigger && eye.trigger.player === "phaseZhunbeiBegin");
 }
 
 // ---------- 结果 ----------

@@ -1075,7 +1075,7 @@ const healOther = () =>
 			}`);
 
 /** 出牌阶段限一次，交给一名其他角色一张手牌，然后摸一张（纸鹤：传信要有回信） */
-const sendDraw = () =>
+const sendDraw = ({ label = "纸鹤" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1083,7 +1083,7 @@ const sendDraw = () =>
 					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
 				},
 				async content(event, trigger, player) {
-					const card = await player.chooseCard("h", "纸鹤：将一张手牌交给一名其他角色，然后你摸一张牌", 1).forResult();
+					const card = await player.chooseCard("h", ${JSON.stringify(label + "：将一张手牌交给一名其他角色，然后你摸一张牌")}, 1).forResult();
 					if (!card.bool) return;
 					const result = await player
 						.chooseTarget("选择一名其他角色", (c, player, target) => {
@@ -1318,7 +1318,7 @@ const poisonGive = () =>
 			}`);
 
 /** 准备阶段，观看一名其他角色的一张随机手牌（蛇信） */
-const randView = () =>
+const randView = ({ label = "吐信" } = {}) =>
 	raw(`{
 				trigger: { player: "phaseZhunbeiBegin" },
 				filter(event, player) {
@@ -1335,7 +1335,7 @@ const randView = () =>
 					const cards = target.getCards("h");
 					if (!cards.length) return;
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.showCards(card, "吐信");
+					await player.showCards(card, ${JSON.stringify(label)});
 				},
 			}`);
 
@@ -1576,7 +1576,7 @@ const idleReward = ({ kind = "draw", count = 1 } = {}) =>
 			}`);
 
 /** 出牌阶段限一次，令一名角色本回合不能使用【杀】（缠绕：缠缚） */
-const tangleSha = ({ extra = "缠缚" } = {}) =>
+const tangleSha = ({ extra = "缠缚", label = "缠绕" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1586,7 +1586,7 @@ const tangleSha = ({ extra = "缠缚" } = {}) =>
 				},
 				async content(event, trigger, player) {
 					const result = await player
-						.chooseTarget("缠绕：令一名角色本回合不能使用【杀】", (card, player, target) => {
+						.chooseTarget(${JSON.stringify(label + "：令一名角色本回合不能使用【杀】")}, (card, player, target) => {
 							return target !== player;
 						})
 						.forResult();
@@ -1610,8 +1610,8 @@ const banShaAura = () =>
 				},
 			}`);
 
-/** 出牌阶段限一次，令一名角色翻面，然后其摸 count 张（光牢：锁住，但光总会透一点） */
-const turnOverDraw = ({ count = 2 } = {}) =>
+/** 出牌阶段限一次，令一名角色本回合不能使用锦囊牌（食言 / 乱心） */
+const tangleTrick = ({ extra = "禁锦", label = "食言" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1621,17 +1621,76 @@ const turnOverDraw = ({ count = 2 } = {}) =>
 				},
 				async content(event, trigger, player) {
 					const result = await player
-						.chooseTarget("光牢：令一名角色翻面，然后其摸" + ${count} + "张牌", (card, player, target) => {
+						.chooseTarget(${JSON.stringify(label + "：令一名角色本回合不能使用锦囊牌")}, (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			}`);
+
+/** 被施加的禁锦囊技能（不挂在武将上，由 tangleTrick 临时赋予） */
+const banTrickAura = () =>
+	raw(`{
+				mod: {
+					cardEnabled2(card) {
+						if (get.type2(card) === "trick") return false;
+					},
+				},
+			}`);
+
+/** 出牌阶段限一次，交给一名其他角色一张手牌，然后其摸 draw 张（元老：递一份人情） */
+const handOff = ({ draw = 1, label = "元老" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", ${JSON.stringify(label + "：交给一名其他角色一张手牌，然后其摸一张牌")}, 1).forResult();
+					if (!card.bool || !card.cards || !card.cards.length) return;
+					const result = await player
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].gain(card.cards, player);
+					result.targets[0].draw(${draw});
+				},
+				ai: { order: 1, result: { player: 0.8 } },
+			}`);
+
+/** 出牌阶段限一次，令一名角色翻面，然后其摸 count 张（光牢：锁住，但光总会透一点）
+ *  count 传 0 就是纯翻面（蓝鸟冰棺：冰棺）。
+ *  注意 count 用裸 ${count} 插值会把 0 变成空串，必须走 JSON.stringify。 */
+const turnOverDraw = ({ count = 2, label = "光牢" } = {}) => {
+	const prompt = count > 0 ? `${label}：令一名角色翻面，然后其摸${count}张牌` : `${label}：令一名角色翻面`;
+	return raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget(${JSON.stringify(prompt)}, (card, player, target) => {
 							return target !== player;
 						})
 						.forResult();
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					await target.turnOver();
-					target.draw(${count});
+					target.draw(${JSON.stringify(count)});
 				},
 				ai: { order: 4, result: { player: 1 } },
 			}`);
+};
 
 /** 当你成为【杀】的目标时，弃一张牌，将此【杀】转移给你攻击范围内的另一名角色（折射）
  *  写法对照官方「流离」（character/standard.js:1964）：触发键是 target + "useCardToTarget"，
@@ -1817,6 +1876,9 @@ export const templates = {
 	idleReward,
 	tangleSha,
 	banShaAura,
+	tangleTrick,
+	banTrickAura,
+	handOff,
 	turnOverDraw,
 	deflectSha,
 	lightFocus,

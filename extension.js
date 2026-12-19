@@ -1194,6 +1194,66 @@ export default function () {
 						img: "extension/蛊真人/直撞蛊.jpg",
 						trashBin: ["des:三转蛊虫，不绕弯，一条直线撞过去，撞上了人就被掀得翻过来"],
 					},
+					"电眼蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["电眼", "电光", "目眩"],
+						img: "extension/蛊真人/电眼蛊.jpg",
+						trashBin: ["des:三转蛊虫，复眼蓄雷，看一眼便知底细，动起来一路霹雳"],
+					},
+					"目击蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["目击", "洞悉", "明察"],
+						img: "extension/蛊真人/目击蛊.jpg",
+						trashBin: ["des:三转蛊虫，孤眼独睁，见过了便记住了，反倒是动手会坏了自己的耳目"],
+					},
+					"电文纸鹤蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["鹤讯", "驿传", "纸薄"],
+						img: "extension/蛊真人/电文纸鹤蛊.jpg",
+						trashBin: ["des:三转蛊虫，化纸为鹤，一夜千里传书，只是纸薄，攥不住太多东西"],
+					},
+					"元老蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["元老", "号令", "倚老"],
+						img: "extension/蛊真人/元老蛊.jpg",
+						trashBin: ["des:三转蛊虫，壳上刻满年轮，坐得最久的那一只，说一句话比别人的刀还重"],
+					},
+					"琴蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["琴音", "乱心", "绕梁"],
+						img: "extension/蛊真人/琴蛊.jpg",
+						trashBin: ["des:三转蛊虫，翼如琴弦，一振乱人心神，二振夺人手中物"],
+					},
+					"蓝鸟冰棺蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["冰棺", "蓝鸟", "棺封"],
+						img: "extension/蛊真人/蓝鸟冰棺蛊.jpg",
+						trashBin: ["des:三转蛊虫，蓝羽一振成棺，冻住的不是血，是那口想出招的气"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -1301,6 +1361,12 @@ export default function () {
 					"炸雷蛊": "炸雷蛊",
 					"刀翅血蝠蛊": "刀翅血蝠蛊",
 					"直撞蛊": "直撞蛊",
+					"电眼蛊": "电眼蛊",
+					"目击蛊": "目击蛊",
+					"电文纸鹤蛊": "电文纸鹤蛊",
+					"元老蛊": "元老蛊",
+					"琴蛊": "琴蛊",
+					"蓝鸟冰棺蛊": "蓝鸟冰棺蛊",
 				},
 			},
 			skill: {
@@ -3079,7 +3145,7 @@ export default function () {
 				},
 				async content(event, trigger, player) {
 					const result = await player
-						.chooseTarget("光牢：令一名角色翻面，然后其摸" + 2 + "张牌", (card, player, target) => {
+						.chooseTarget("光牢：令一名角色翻面，然后其摸2张牌", (card, player, target) => {
 							return target !== player;
 						})
 						.forResult();
@@ -4696,6 +4762,301 @@ export default function () {
 					trigger.num += -1;
 				},
 			},
+					"电眼": {
+				trigger: { player: "phaseZhunbeiBegin" },
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("观看一名其他角色的一张随机手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					const cards = target.getCards("h");
+					if (!cards.length) return;
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.showCards(card, "电眼");
+				},
+			},
+					"电光": {
+				enable: "chooseToUse",
+				usable: 1,
+				position: "h",
+				filterCard() {
+					return true;
+				},
+				selectCard: 1,
+				viewAs: { name: "sha", nature: "thunder" },
+				prompt: "将一张手牌当" + get.translation("thunder") + "属性【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
+				},
+				ai: {
+					order: 3,
+					result: { player: 1 },
+					effect: { player: [1, 2] },
+					threaten: 0.8,
+				},
+			},
+					"目眩": {
+				trigger: { player: "phaseZhunbeiBegin" },
+				content(event, trigger, player) {
+					player.chooseToGuanxing(2);
+				},
+			},
+					"目击": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("观看一名其他角色的手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						await player.viewHandcards(result.targets[0]);
+					}
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			},
+					"洞悉": {
+				trigger: { player: "phaseZhunbeiBegin" },
+				content(event, trigger, player) {
+					player.chooseToGuanxing(2);
+				},
+			},
+					"明察": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"鹤讯": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("令一名其他角色摸1张牌", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						result.targets[0].draw(1);
+					}
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			},
+					"驿传": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", "驿传：将一张手牌交给一名其他角色，然后你摸一张牌", 1).forResult();
+					if (!card.bool) return;
+					const result = await player
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].gain(card.cards, player);
+					player.draw();
+				},
+				ai: { order: 1, result: { player: 1 } },
+			},
+					"纸薄": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + -1;
+					},
+				},
+			},
+					"元老": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", "元老：交给一名其他角色一张手牌，然后其摸一张牌", 1).forResult();
+					if (!card.bool || !card.cards || !card.cards.length) return;
+					const result = await player
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await result.targets[0].gain(card.cards, player);
+					result.targets[0].draw(1);
+				},
+				ai: { order: 1, result: { player: 0.8 } },
+			},
+					"号令": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("号令：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill("号令·禁杀", { player: "phaseAfter" });
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"倚老": {
+						mod: {
+							maxHandcard: function maxHandcard(player, num) {
+							return num + 2;
+						},
+						},
+						trigger: {
+							source: "damageBegin3",
+						},
+						forced: true,
+						filter: function filter(event, player, name) {
+						if (name && name !== "damageBegin3") return false;
+						return !!event.card && get.name(event.card) === "sha";
+					},
+						content: function content(event, trigger, player) {
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num -= 1;
+					},
+					},
+					"号令·禁杀": {
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === "sha") return false;
+					},
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return 0;
+					},
+				},
+			},
+					"琴音": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event) {
+					return event.num > 0 && event.player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "he", true);
+				},
+			},
+					"乱心": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("乱心：令一名角色本回合不能使用锦囊牌", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill("乱心·禁锦", { player: "phaseAfter" });
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"绕梁": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"乱心·禁锦": {
+				mod: {
+					cardEnabled2(card) {
+						if (get.type2(card) === "trick") return false;
+					},
+				},
+			},
+					"冰棺": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("冰棺：令一名角色翻面", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					await target.turnOver();
+					target.draw(0);
+				},
+				ai: { order: 4, result: { player: 1 } },
+			},
+					"蓝鸟": {
+				enable: "chooseToUse",
+				usable: 1,
+				position: "h",
+				filterCard() {
+					return true;
+				},
+				selectCard: 1,
+				viewAs: { name: "sha", nature: "ice" },
+				prompt: "将一张手牌当" + get.translation("ice") + "属性【杀】使用",
+				check(card) {
+					return 6 - get.value(card);
+				},
+				ai: {
+					order: 3,
+					result: { player: 1 },
+					effect: { player: [1, 2] },
+					threaten: 0.8,
+				},
+			},
+					"棺封": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (typeof event.hasNature !== "function" || !event.hasNature("ice")) return false;
+					return !!event.player && event.player !== player && event.player.isAlive();
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.skip("phaseUse");
+				},
+			},
 				},
 				translate: {
 					"月刃": "月刃",
@@ -5098,6 +5459,46 @@ export default function () {
 					"冲势_info": "锁定技，你的【杀】造成伤害后，受伤角色翻面。",
 					"受阻": "受阻",
 					"受阻_info": "锁定技，你的【杀】对装备区有牌的角色造成的伤害-1。",
+					"电眼": "电眼",
+					"电眼_info": "准备阶段开始时，你可以观看一名其他角色的一张随机手牌。",
+					"电光": "电光",
+					"电光_info": "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+					"目眩": "目眩",
+					"目眩_info": "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+					"目击": "目击",
+					"目击_info": "出牌阶段限一次，你可以观看一名其他角色的手牌。",
+					"洞悉": "洞悉",
+					"洞悉_info": "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+					"明察": "明察",
+					"明察_info": "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+					"鹤讯": "鹤讯",
+					"鹤讯_info": "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
+					"驿传": "驿传",
+					"驿传_info": "出牌阶段限一次，你可以将一张手牌交给一名其他角色，然后你摸一张牌。",
+					"纸薄": "纸薄",
+					"纸薄_info": "锁定技，你的手牌上限-1。",
+					"元老": "元老",
+					"元老_info": "出牌阶段限一次，你可以交给一名其他角色一张手牌，然后其摸一张牌。",
+					"号令": "号令",
+					"号令_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+					"倚老": "倚老",
+					"倚老_info": "锁定技，你的手牌上限+2；你使用【杀】造成的伤害-1。",
+					"号令·禁杀": "号令·禁杀",
+					"号令·禁杀_info": "锁定技，本回合你不能使用【杀】。",
+					"琴音": "琴音",
+					"琴音_info": "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+					"乱心": "乱心",
+					"乱心_info": "出牌阶段限一次，你可以令一名角色本回合不能使用锦囊牌。",
+					"绕梁": "绕梁",
+					"绕梁_info": "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+					"乱心·禁锦": "乱心·禁锦",
+					"乱心·禁锦_info": "锁定技，本回合你不能使用锦囊牌。",
+					"冰棺": "冰棺",
+					"冰棺_info": "出牌阶段限一次，你可以令一名角色翻面。",
+					"蓝鸟": "蓝鸟",
+					"蓝鸟_info": "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
+					"棺封": "棺封",
+					"棺封_info": "锁定技，你的冰属性伤害造成后，受伤角色跳过其下一个出牌阶段。",
 				},
 			},
 			card: {
@@ -5217,6 +5618,12 @@ export default function () {
 				"力.png",
 				"虫.png",
 				"力.png",
+				"虫.png",
+				"虫.png",
+				"丹.png",
+				"甲.png",
+				"影.png",
+				"水.png",
 			],
 			card: [],
 			skill: [],

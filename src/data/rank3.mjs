@@ -1199,4 +1199,238 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 批 10（10a）：机制系第一批，六只 =====
+	// 侦察 / 传讯三只全拼现成模板；控场三只各补一个"禁令"或"翻面"参数。
+
+	// 雷道·侦察：先看一眼再动手，看到的是真牌，打出去的是雷
+	{
+		id: "电眼蛊",
+		rank: 3,
+		family: "虫",
+		tier: "rank3",
+		desc: "三转蛊虫，复眼蓄雷，看一眼便知底细，动起来一路霹雳",
+		art: CHONG,
+		skills: [
+			{
+				name: "电眼",
+				kind: "template",
+				template: "randView",
+				params: { label: "电眼" },
+				info: "准备阶段开始时，你可以观看一名其他角色的一张随机手牌。",
+			},
+			{
+				name: "电光",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "thunder", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+			},
+			{
+				name: "目眩",
+				kind: "template",
+				template: "peekTop",
+				params: { count: 2 },
+				info: "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+			},
+		],
+	},
+
+	// 侦察·明察：看牌、看顶、不动手就有收益，典型的慢节奏蛊
+	{
+		id: "目击蛊",
+		rank: 3,
+		family: "虫",
+		tier: "rank3",
+		desc: "三转蛊虫，孤眼独睁，见过了便记住了，反倒是动手会坏了自己的耳目",
+		art: CHONG,
+		skills: [
+			{
+				name: "目击",
+				kind: "template",
+				template: "viewHandcard",
+				params: {},
+				info: "出牌阶段限一次，你可以观看一名其他角色的手牌。",
+			},
+			{
+				name: "洞悉",
+				kind: "template",
+				template: "peekTop",
+				params: { count: 2 },
+				info: "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+			},
+			{
+				name: "明察",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "draw", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+			},
+		],
+	},
+
+	// 传讯·支援：把牌递出去、把消息送出去，代价是手里存不住东西
+	{
+		id: "电文纸鹤蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		desc: "三转蛊虫，化纸为鹤，一夜千里传书，只是纸薄，攥不住太多东西",
+		art: DAN,
+		skills: [
+			{
+                name: "鹤讯",
+				kind: "template",
+				template: "giveCard",
+				params: { count: 1 },
+				info: "出牌阶段限一次，你可以令一名其他角色摸一张牌。",
+			},
+			{
+                name: "驿传",
+				kind: "template",
+				template: "sendDraw",
+				params: { label: "驿传" },
+				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色，然后你摸一张牌。",
+			},
+			{
+				name: "纸薄",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: -1 },
+				info: "锁定技，你的手牌上限-1。",
+			},
+		],
+	},
+
+	// 智道·控场：资历就是资本，能递人情、能压人一头，但自己不再冲锋
+	{
+		id: "元老蛊",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转蛊虫，壳上刻满年轮，坐得最久的那一只，说一句话比别人的刀还重",
+		art: JIA,
+		skills: [
+			{
+				name: "元老",
+				kind: "template",
+				template: "handOff",
+				params: { draw: 1 },
+				info: "出牌阶段限一次，你可以交给一名其他角色一张手牌，然后其摸一张牌。",
+			},
+			{
+				name: "号令",
+				kind: "template",
+				template: "tangleSha",
+				params: { extra: "号令·禁杀", label: "号令" },
+				info: "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+			},
+			{
+				name: "倚老",
+				kind: "custom",
+				info: "锁定技，你的手牌上限+2；你使用【杀】造成的伤害-1。",
+				code: {
+					mod: {
+						maxHandcard(player, num) {
+							return num + 2;
+						},
+					},
+					trigger: { source: "damageBegin3" },
+					forced: true,
+					filter(event, player, name) {
+						if (name && name !== "damageBegin3") return false;
+						return !!event.card && get.name(event.card) === "sha";
+					},
+					content(event, trigger, player) {
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num -= 1;
+					},
+				},
+			},
+		],
+		extraSkills: [
+			{
+                name: "号令·禁杀",
+				kind: "template",
+				template: "banShaAura",
+				params: {},
+				info: "锁定技，本回合你不能使用【杀】。",
+			},
+		],
+	},
+
+	// 音律·干扰：伤人顺手夺牌，再封住锦囊，自己不打就攒余音
+	{
+		id: "琴蛊",
+		rank: 3,
+		family: "影",
+		tier: "rank3",
+		desc: "三转蛊虫，翼如琴弦，一振乱人心神，二振夺人手中物",
+		art: YING,
+		skills: [
+			{
+				name: "琴音",
+				kind: "template",
+				template: "stingDiscard",
+				params: {},
+				info: "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+			},
+			{
+				name: "乱心",
+				kind: "template",
+				template: "tangleTrick",
+				params: { extra: "乱心·禁锦", label: "乱心" },
+				info: "出牌阶段限一次，你可以令一名角色本回合不能使用锦囊牌。",
+			},
+			{
+                name: "绕梁",
+				kind: "template",
+				template: "idleReward",
+				params: { kind: "draw", count: 1 },
+				info: "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
+			},
+		],
+		extraSkills: [
+			{
+                name: "乱心·禁锦",
+				kind: "template",
+				template: "banTrickAura",
+				params: {},
+				info: "锁定技，本回合你不能使用锦囊牌。",
+			},
+		],
+	},
+
+	// 冰道·控制：翻面 + 冰杀 + 封出牌阶段，三重锁，全靠打中才成立
+	{
+		id: "蓝鸟冰棺蛊",
+		rank: 3,
+		family: "水",
+		tier: "rank3",
+		desc: "三转蛊虫，蓝羽一振成棺，冻住的不是血，是那口想出招的气",
+		art: SHUI,
+		skills: [
+			{
+				name: "冰棺",
+				kind: "template",
+				template: "turnOverDraw",
+				params: { count: 0, label: "冰棺" },
+				info: "出牌阶段限一次，你可以令一名角色翻面。",
+			},
+			{
+				name: "蓝鸟",
+				kind: "template",
+				template: "natureSha",
+				params: { nature: "ice", limit: 1 },
+				info: "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
+			},
+			{
+				name: "棺封",
+				kind: "template",
+				template: "freezeOnHit",
+				params: { nature: "ice" },
+				info: "锁定技，你的冰属性伤害造成后，受伤角色跳过其下一个出牌阶段。",
+			},
+		],
+	},
 ];
