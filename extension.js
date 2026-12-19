@@ -3,6 +3,17 @@ import { lib, game, ui, get, ai, _status } from "noname";
 // 本文件由 src/build.mjs 生成，请勿手改；要改技能请改 src/data/*.mjs
 export const type = "extension";
 
+// 控制条分隔线：同一时机有多个技能时，框架会把它们塞进同一个按钮条
+// （#control > .control > div > div），内层子按钮之间没有任何视觉分隔，
+// 两个 2 字技能名并排就像"丹火炼丹"一个词，玩家分不清是两个可点项。
+// 这里补一条极轻的竖线，只命中"第二个及以后"的子按钮，单按钮的条完全不受影响。
+if (typeof document !== "undefined" && !document.getElementById("gu-zhenren-style")) {
+	const style = document.createElement("style");
+	style.id = "gu-zhenren-style";
+	style.textContent = "#control > .control > div + div { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.4); }";
+	document.head.appendChild(style);
+}
+
 export default function () {
 	return {
 		name: "蛊真人",
