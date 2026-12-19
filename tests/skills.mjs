@@ -11,6 +11,7 @@
 // content 的 event 是技能事件（triggername 才有值），伤害数值在 trigger.num 上。
 
 import { templates } from "../src/templates.mjs";
+import { entries as mass } from "../src/data/mass.mjs";
 import { entries as rank2 } from "../src/data/rank2.mjs";
 import { entries as rank3 } from "../src/data/rank3.mjs";
 
@@ -55,9 +56,16 @@ function mkP(opt = {}) {
 		__answer: opt.discard ?? true,
 		__storage: {},
 		__discarded: 0,
+		// 限定技觉醒记录 / 被 disable 的技能（键=技能名）/ enableSkill 收到的原因
+		awakenedSkills: [],
+		disabledSkills: {},
+		__enabled: [],
 		countCards: () => cards.length,
 		countDiscardableCards: () => cards.length,
 		hasDiscardableCards: () => cards.length > 0,
+		// 标记图标：真实 Player 有 markSkill / unmarkSkill（画图标用），这里只要不炸
+		markSkill() {},
+		unmarkSkill() {},
 		isAlive: () => p.alive,
 		isDamaged: () => p.hp < p.maxHp,
 		chooseToDiscard: (a, b) => {
@@ -96,8 +104,8 @@ function mkP(opt = {}) {
 		setStorage: (k, v) => {
 			p.__storage[k] = v;
 		},
-		recover: () => {
-			p.hp++;
+		recover: (n = 1) => {
+			p.hp = Math.min(p.maxHp, p.hp + n);
 		},
 		loseHp: (n = 1) => {
 			p.hp -= n;
@@ -149,6 +157,19 @@ function mkP(opt = {}) {
 		},
 		awakenSkill: (name) => {
 			p.__awakened = name;
+			if (!p.awakenedSkills.includes(name)) p.awakenedSkills.push(name);
+			// 贴近真实：awakenSkill 调 disableSkill(skill+"_awake", skill)，
+			// disabledSkills 的**键**才是被剔除的技能名，值只是"原因"（player.js:11228/11264、game filterSkills:9600）
+			p.disabledSkills[name] ??= [];
+			if (!p.disabledSkills[name].includes(name + "_awake")) p.disabledSkills[name].push(name + "_awake");
+		},
+		enableSkill: (reason) => {
+			// 只把 reason 从各键的**值**里移除，值空了才删键——传错名字就是什么都没做
+			for (const key in p.disabledSkills) {
+				p.disabledSkills[key] = p.disabledSkills[key].filter((x) => x !== reason);
+				if (!p.disabledSkills[key].length) delete p.disabledSkills[key];
+			}
+			if (!p.__enabled.includes(reason)) p.__enabled.push(reason);
 		},
 		addTempSkill: (name) => {
 			p.__temp = p.__temp || [];
@@ -209,7 +230,7 @@ function ok(label, cond, detail) {
 }
 
 // ---------- 取技能 ----------
-const all = [...rank2, ...rank3];
+const all = [...mass, ...rank2, ...rank3];
 const byId = (id) => {
 	const e = all.find((x) => x.id === id);
 	if (!e) throw new Error("找不到武将：" + id);
@@ -771,14 +792,14 @@ const sk = (id, name) => {
 	ok("元老 有手牌且有别人才能用", hand.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === true);
 	ok("元老 没手牌不能用", hand.filter({ name: "phaseUse" }, mkP({ cards: 0 }), "phaseUse") === false);
 
-	const { s: order, obj: tangle } = sk("元老蛊", "号令");
-	ok("号令 指向号令·禁杀", order.params && order.params.extra === "号令·禁杀", order.params);
-	const extra = byId("元老蛊").extraSkills.find((x) => x.name === "号令·禁杀");
-	ok("号令·禁杀 已注册", !!extra);
+	const { s: order, obj: tangle } = sk("元老蛊", "训诫");
+	ok("训诫 指向训诫·禁杀", order.params && order.params.extra === "训诫·禁杀", order.params);
+	const extra = byId("元老蛊").extraSkills.find((x) => x.name === "训诫·禁杀");
+	ok("训诫·禁杀 已注册", !!extra);
 	const aura = load(extra.template, extra.params);
-	ok("号令·禁杀 禁【杀】", aura.mod.cardEnabled2({ name: "sha" }) === false, aura.mod.cardEnabled2({ name: "sha" }));
-	ok("号令·禁杀 不禁桃", aura.mod.cardEnabled2({ name: "tao" }) === undefined);
-	ok("号令 提示语仍是禁杀", typeof tangle.content === "function");
+	ok("训诫·禁杀 禁【杀】", aura.mod.cardEnabled2({ name: "sha" }) === false, aura.mod.cardEnabled2({ name: "sha" }));
+	ok("训诫·禁杀 不禁桃", aura.mod.cardEnabled2({ name: "tao" }) === undefined);
+	ok("训诫 提示语仍是禁杀", typeof tangle.content === "function");
 
 	const old = byId("元老蛊").skills.find((x) => x.name === "倚老");
 	ok("倚老 是 custom 对象", old.kind === "custom" && !!old.code.mod);
@@ -1035,6 +1056,37 @@ const sk = (id, name) => {
 	ok("反噬 发动后每回合触发", bite.filter({}, eater, "phaseEnd") === true);
 	bite.content({}, {}, eater);
 	ok("反噬 失去 1 点体力", eater.hp === 2, eater.hp);
+}
+
+// ===== 寿系限定技：awaken 会 disable 技能本体，mod 必须靠 enableSkill 保住（2.25） =====
+{
+	const { obj: shouyuan } = sk("十年寿蛊", "寿元");
+	const p = mkP({ name: "寿", hp: 3, maxHp: 3 });
+	ok("寿元 未发动时可用", shouyuan.filter({ name: "phaseUse" }, p) === true);
+	ok("寿元 未发动时手牌上限不减", shouyuan.mod.maxHandcard(p, 3) === 3, shouyuan.mod.maxHandcard(p, 3));
+	await shouyuan.content(skEvt("寿元", "phaseUse"), { name: "phaseUse" }, p);
+	ok("寿元 上限 +2 且回到满血", p.maxHp === 5 && p.hp === 5, [p.maxHp, p.hp]);
+	ok("寿元 发动后记入 awakenedSkills（UI 变灰）", p.awakenedSkills.includes("寿元"));
+	ok("寿元 发动后 filter 挡住第二次", shouyuan.filter({ name: "phaseUse" }, p) === false);
+	ok("寿元 发动后手牌上限 -2 仍生效", shouyuan.mod.maxHandcard(p, 5) === 3, shouyuan.mod.maxHandcard(p, 5));
+	ok(
+		"寿元 发动后技能回到可用技能表（disabledSkills 的键被删掉，mod 才参与计算）",
+		!("寿元" in p.disabledSkills),
+		p.disabledSkills
+	);
+
+	const { obj: xushou } = sk("千年寿蛊", "续寿");
+	const q = mkP({ name: "千", hp: 3, maxHp: 3 });
+	await xushou.content(skEvt("续寿", "phaseUse"), { name: "phaseUse" }, q);
+	ok("续寿 上限 +3 且回满到 6", q.maxHp === 6 && q.hp === 6, [q.maxHp, q.hp]);
+	ok("续寿 之后手牌上限 6→4", xushou.mod.maxHandcard(q, 6) === 4, xushou.mod.maxHandcard(q, 6));
+
+	const { obj: sheli } = sk("青铜舍利蛊", "舍利");
+	const r = mkP({ name: "青", hp: 3, maxHp: 3 });
+	ok("舍利 未发动时能出桃", sheli.mod.cardEnabled2({ name: "tao" }, r) !== false);
+	await sheli.content(skEvt("舍利", "phaseUse"), { name: "phaseUse" }, r);
+	ok("舍利 发动后不能出桃（mod 保留）", sheli.mod.cardEnabled2({ name: "tao" }, r) === false);
+	ok("舍利 发动后技能回到可用技能表", !("舍利" in r.disabledSkills), r.disabledSkills);
 }
 
 // ---------- 结果 ----------

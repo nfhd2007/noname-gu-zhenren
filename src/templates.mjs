@@ -552,8 +552,10 @@ const armorCostCard = ({ value = 1, nature = "normal" } = {}) => {
 								forced: true,
 								position: "he",
 								selectCard: () => [1, 1],
-								prompt: get.prompt2(event.skill),
-								prompt2: "弃置一张牌，令此伤害-${value}",
+								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
+								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
+								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
+								prompt2: "锁定技：弃一张牌，令此伤害-${value}",
 							})
 							.forResult();
 						if (!result.cards || !result.cards.length) return;
@@ -981,12 +983,15 @@ const poisonStack = ({ need = 2, value = 1 } = {}) =>
 					if (!trigger) return;
 					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
+						// 毒是双方都要盯着的公开资源，不画图标玩家根本数不清层数
+						trigger.player.markSkill("毒");
 						return;
 					}
 					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
+					target.unmarkSkill("毒");
 					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
 					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
 					if (target.hasSkillTag("guPoisonImmune")) {
@@ -1196,7 +1201,9 @@ const reflectDiscard = () =>
 				},
 			}`);
 
-/** 限定技：上限 +up 并回复 up；之后每回合结束弃一张牌，无牌则失去 1 点体力（石窍：榨干底蕴） */
+/** 限定技：上限 +up 并回复 up；之后每回合结束弃一张牌，无牌则失去 1 点体力（石窍：榨干底蕴）
+ *  同 lifeHp：本技能 awaken 后会被 disable，连自带的 phaseEnd 触发一起失效，
+ *  所以 awaken 之后要 enableSkill 放回来，主动发动那一路改由 awakenedSkills 判断。 */
 const desperateHp = ({ up = 2, __name } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -1206,7 +1213,7 @@ const desperateHp = ({ up = 2, __name } = {}) =>
 				animationColor: "orange",
 				filter(event, player, name) {
 					if (name === "phaseEnd") return player.hasMark("gu_desperate");
-					return true;
+					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
 				},
 				content(event, trigger, player) {
 					if (trigger && event.triggername === "phaseEnd") {
@@ -1218,13 +1225,16 @@ const desperateHp = ({ up = 2, __name } = {}) =>
 					player.addMark("gu_desperate", 1, false);
 					player.gainMaxHp(${up});
 					player.recover(${up});
+					player.enableSkill(${JSON.stringify(__name)} + "_awake");
 				},
 				trigger: { player: "phaseEnd" },
 				forced: true,
 				ai: { order: 5, result: { player: 2 } },
 			}`);
 
-/** 限定技：上限 +up 并回复 up；之后手牌上限 -handicap（十年寿：以寿命换身板） */
+/** 限定技：上限 +up 并回复 up；之后手牌上限 -handicap（十年寿：以寿命换身板 / 千年寿：续寿）
+ *  同 relicHp：awakenSkill 会 disable 本技能，导致同技能上的 maxHandcard 修正一起失效，
+ *  所以 awaken 之后要 enableSkill 放回来，一次性改由 awakenedSkills 判断。 */
 const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -1233,13 +1243,16 @@ const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
 				skillAnimation: true,
 				animationColor: "orange",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
 				},
 				content(event, trigger, player) {
 					player.awakenSkill(${JSON.stringify(__name)});
 					player.gainMaxHp(${up});
 					player.recover(${up});
 					player.addMark("gu_life", 1, false);
+					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
+					player.markSkill("寿元");
+					player.enableSkill(${JSON.stringify(__name)} + "_awake");
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -1249,7 +1262,10 @@ const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
 				ai: { order: 5, result: { player: 2 } },
 			}`);
 
-/** 限定技：上限 +up 并回复 up；之后不能使用【桃】（青铜舍利：断了后路） */
+/** 限定技：上限 +up 并回复 up；之后不能使用【桃】（青铜舍利：断了后路）
+ *  注意：awakenSkill 会把技能本身 disable（player.js:11228 用技能名做 disabledSkills 的键），
+ *  而本技能的 mod 也在同一个技能对象上——不补 enableSkill 的话，「之后不能使用【桃】」整条会失效。
+ *  修法：awaken 之后立刻 enableSkill 把它放回来保住 mod，一次性改由 awakenedSkills 判断。 */
 const relicHp = ({ up = 1, __name } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -1258,13 +1274,14 @@ const relicHp = ({ up = 1, __name } = {}) =>
 				skillAnimation: true,
 				animationColor: "metal",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
 				},
 				content(event, trigger, player) {
 					player.awakenSkill(${JSON.stringify(__name)});
 					player.gainMaxHp(${up});
 					player.recover(${up});
 					player.addMark("gu_relic", 1, false);
+					player.enableSkill(${JSON.stringify(__name)} + "_awake");
 				},
 				mod: {
 					cardEnabled2(card, player) {
@@ -1283,13 +1300,14 @@ const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 				skillAnimation: true,
 				animationColor: "metal",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
 				},
 				async content(event, trigger, player) {
 					player.awakenSkill(${JSON.stringify(__name)});
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
 					player.recover(${to} - player.hp);
 					player.addMark("gu_zombie", 1, false);
+					player.enableSkill(${JSON.stringify(__name)} + "_awake");
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -1959,6 +1977,9 @@ const puppetToken = ({ limit = 1, key = "gu_kui" } = {}) =>
 				},
 				content(event, trigger, player) {
 					player.addMark(${JSON.stringify(key)}, 1, false);
+					// 傀是核心资源，必须画图标：addMark 内部只调 markSkill(gu_kui)，
+					// 而 lib.skill 里没有 gu_kui 这个键，图标永远画不出来（实机表现就是"看不到傀"）。
+					player.markSkill("傀");
 				},
 			}`);
 
@@ -1978,6 +1999,8 @@ const puppetBlock = ({ key = "gu_kui", value = 2 } = {}) =>
 						.forResult();
 					if (!result.bool) return;
 					player.removeMark(${JSON.stringify(key)}, 1, false);
+					// 层数归零要把图标撤掉，否则会一直挂着一个"傀2"的死图标
+					player.countMark(${JSON.stringify(key)}) > 0 ? player.markSkill("傀") : player.unmarkSkill("傀");
 					trigger.num = Math.max(0, trigger.num - ${value});
 				},
 				ai: { neg: true },

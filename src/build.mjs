@@ -109,6 +109,35 @@ for (const e of all) {
 	arts.push(e.art.file);
 }
 
+// ---------- 可见标记（只用于画图标，不进任何武将的技能列表）----------
+// 无名杀的标记图标由 addMark → markSkill(标记名) 驱动，而本扩展把层数存在 gu_* 这类
+// 独立键上，lib.skill 里没有 gu_* 这个技能名，图标就永远画不出来 —— 实机表现是
+// "用草傀蛊看不到自己有几个傀，替死问话时无从判断"。
+// 这里注册三个同名伪技能，由模板里的 player.markSkill("傀") 触发绘制，
+// 数字走 intro.markcount 去读真正的存储键（player.storage[标记名]）。
+const markSkills = {
+	傀: {
+		mark: true,
+		marktext: "傀",
+		intro: { name: "傀", markcount: (storage, player) => player.countMark("gu_kui") },
+	},
+	毒: {
+		mark: true,
+		marktext: "毒",
+		intro: { name: "毒", markcount: (storage, player) => player.countMark("gu_poison") },
+	},
+	寿元: {
+		mark: true,
+		marktext: "寿",
+		intro: { name: "寿元", markcount: (storage, player) => player.countMark("gu_life") },
+	},
+};
+for (const [markName, markDef] of Object.entries(markSkills)) {
+	skill[markName] = markDef;
+	translate[markName] = markName;
+	translate[`${markName}_info`] = "";
+}
+
 const pack = {
 	name: meta.name,
 	editable: true,

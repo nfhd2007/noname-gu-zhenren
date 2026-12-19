@@ -1316,7 +1316,7 @@ export default function () {
 						hp: 3,
 						maxHp: 3,
 						hujia: 0,
-						skills: ["元老", "号令", "倚老"],
+						skills: ["元老", "训诫", "倚老"],
 						img: "extension/蛊真人/元老蛊.jpg",
 						trashBin: ["des:三转蛊虫，壳上刻满年轮，坐得最久的那一只，说一句话比别人的刀还重"],
 					},
@@ -2140,12 +2140,15 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
+						// 毒是双方都要盯着的公开资源，不画图标玩家根本数不清层数
+						trigger.player.markSkill("毒");
 						return;
 					}
 					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
+					target.unmarkSkill("毒");
 					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
 					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
 					if (target.hasSkillTag("guPoisonImmune")) {
@@ -2415,13 +2418,14 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "metal",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes("舍利");
 				},
 				content(event, trigger, player) {
 					player.awakenSkill("舍利");
 					player.gainMaxHp(1);
 					player.recover(1);
 					player.addMark("gu_relic", 1, false);
+					player.enableSkill("舍利" + "_awake");
 				},
 				mod: {
 					cardEnabled2(card, player) {
@@ -2431,27 +2435,13 @@ export default function () {
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"寿元": {
-				enable: "phaseUse",
-				usable: 1,
-				limited: true,
-				skillAnimation: true,
-				animationColor: "orange",
-				filter(event, player) {
-					return true;
-				},
-				content(event, trigger, player) {
-					player.awakenSkill("寿元");
-					player.gainMaxHp(2);
-					player.recover(2);
-					player.addMark("gu_life", 1, false);
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num - (player.countMark("gu_life") > 0 ? 2 : 0);
+						mark: true,
+						marktext: "寿",
+						intro: {
+							name: "寿元",
+							markcount: (storage, player) => player.countMark("gu_life"),
+						},
 					},
-				},
-				ai: { order: 5, result: { player: 2 } },
-			},
 					"跳僵": {
 				trigger: { player: "dying" },
 				forced: true,
@@ -2585,8 +2575,10 @@ export default function () {
 								forced: true,
 								position: "he",
 								selectCard: () => [1, 1],
-								prompt: get.prompt2(event.skill),
-								prompt2: "弃置一张牌，令此伤害-1",
+								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
+								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
+								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
+								prompt2: "锁定技：弃一张牌，令此伤害-1",
 							})
 							.forResult();
 						if (!result.cards || !result.cards.length) return;
@@ -2753,12 +2745,15 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
+						// 毒是双方都要盯着的公开资源，不画图标玩家根本数不清层数
+						trigger.player.markSkill("毒");
 						return;
 					}
 					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
+					target.unmarkSkill("毒");
 					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
 					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
 					if (target.hasSkillTag("guPoisonImmune")) {
@@ -3008,7 +3003,7 @@ export default function () {
 				animationColor: "orange",
 				filter(event, player, name) {
 					if (name === "phaseEnd") return player.hasMark("gu_desperate");
-					return true;
+					return !player.awakenedSkills.includes("石窍");
 				},
 				content(event, trigger, player) {
 					if (trigger && event.triggername === "phaseEnd") {
@@ -3020,6 +3015,7 @@ export default function () {
 					player.addMark("gu_desperate", 1, false);
 					player.gainMaxHp(2);
 					player.recover(2);
+					player.enableSkill("石窍" + "_awake");
 				},
 				trigger: { player: "phaseEnd" },
 				forced: true,
@@ -3040,13 +3036,14 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "metal",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes("赤铁");
 				},
 				content(event, trigger, player) {
 					player.awakenSkill("赤铁");
 					player.gainMaxHp(2);
 					player.recover(2);
 					player.addMark("gu_relic", 1, false);
+					player.enableSkill("赤铁" + "_awake");
 				},
 				mod: {
 					cardEnabled2(card, player) {
@@ -3091,13 +3088,16 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "orange",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes("增寿");
 				},
 				content(event, trigger, player) {
 					player.awakenSkill("增寿");
 					player.gainMaxHp(3);
 					player.recover(3);
 					player.addMark("gu_life", 1, false);
+					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
+					player.markSkill("寿元");
+					player.enableSkill("增寿" + "_awake");
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -3121,13 +3121,14 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "metal",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes("游僵");
 				},
 				async content(event, trigger, player) {
 					player.awakenSkill("游僵");
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
 					player.recover(2 - player.hp);
 					player.addMark("gu_zombie", 1, false);
+					player.enableSkill("游僵" + "_awake");
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -3836,8 +3837,10 @@ export default function () {
 								forced: true,
 								position: "he",
 								selectCard: () => [1, 1],
-								prompt: get.prompt2(event.skill),
-								prompt2: "弃置一张牌，令此伤害-1",
+								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
+								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
+								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
+								prompt2: "锁定技：弃一张牌，令此伤害-1",
 							})
 							.forResult();
 						if (!result.cards || !result.cards.length) return;
@@ -4202,13 +4205,16 @@ export default function () {
 				skillAnimation: true,
 				animationColor: "orange",
 				filter(event, player) {
-					return true;
+					return !player.awakenedSkills.includes("续寿");
 				},
 				content(event, trigger, player) {
 					player.awakenSkill("续寿");
 					player.gainMaxHp(3);
 					player.recover(3);
 					player.addMark("gu_life", 1, false);
+					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
+					player.markSkill("寿元");
+					player.enableSkill("续寿" + "_awake");
 				},
 				mod: {
 					maxHandcard(player, num) {
@@ -4328,8 +4334,10 @@ export default function () {
 								forced: true,
 								position: "he",
 								selectCard: () => [1, 1],
-								prompt: get.prompt2(event.skill),
-								prompt2: "弃置一张牌，令此伤害-1",
+								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
+								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
+								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
+								prompt2: "锁定技：弃一张牌，令此伤害-1",
 							})
 							.forResult();
 						if (!result.cards || !result.cards.length) return;
@@ -4553,12 +4561,15 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
+						// 毒是双方都要盯着的公开资源，不画图标玩家根本数不清层数
+						trigger.player.markSkill("毒");
 						return;
 					}
 					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
+					target.unmarkSkill("毒");
 					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
 					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
 					if (target.hasSkillTag("guPoisonImmune")) {
@@ -4711,12 +4722,15 @@ export default function () {
 					if (!trigger) return;
 					if (event.triggername === "damageEnd") {
 						trigger.player.addMark("gu_poison", 1, false);
+						// 毒是双方都要盯着的公开资源，不画图标玩家根本数不清层数
+						trigger.player.markSkill("毒");
 						return;
 					}
 					if (event.triggername !== "phaseEnd") return;
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
+					target.unmarkSkill("毒");
 					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
 					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
 					if (target.hasSkillTag("guPoisonImmune")) {
@@ -5081,7 +5095,7 @@ export default function () {
 				},
 				ai: { order: 1, result: { player: 0.8 } },
 			},
-					"号令": {
+					"训诫": {
 				enable: "phaseUse",
 				usable: 1,
 				filter(event, player, name) {
@@ -5090,13 +5104,13 @@ export default function () {
 				},
 				async content(event, trigger, player) {
 					const result = await player
-						.chooseTarget("号令：令一名角色本回合不能使用【杀】", (card, player, target) => {
+						.chooseTarget("训诫：令一名角色本回合不能使用【杀】", (card, player, target) => {
 							return target !== player;
 						})
 						.forResult();
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
-					target.addTempSkill("号令·禁杀", { player: "phaseAfter" });
+					target.addTempSkill("训诫·禁杀", { player: "phaseAfter" });
 					
 				},
 				ai: { order: 2, result: { player: 0.5 } },
@@ -5120,7 +5134,7 @@ export default function () {
 						trigger.num -= 1;
 					},
 					},
-					"号令·禁杀": {
+					"训诫·禁杀": {
 				mod: {
 					cardEnabled2(card) {
 						if (get.name(card) === "sha") return false;
@@ -5379,6 +5393,9 @@ export default function () {
 				},
 				content(event, trigger, player) {
 					player.addMark("gu_kui", 1, false);
+					// 傀是核心资源，必须画图标：addMark 内部只调 markSkill(gu_kui)，
+					// 而 lib.skill 里没有 gu_kui 这个键，图标永远画不出来（实机表现就是"看不到傀"）。
+					player.markSkill("傀");
 				},
 			},
 					"替死": {
@@ -5395,6 +5412,8 @@ export default function () {
 						.forResult();
 					if (!result.bool) return;
 					player.removeMark("gu_kui", 1, false);
+					// 层数归零要把图标撤掉，否则会一直挂着一个"傀2"的死图标
+					player.countMark("gu_kui") > 0 ? player.markSkill("傀") : player.unmarkSkill("傀");
 					trigger.num = Math.max(0, trigger.num - 2);
 				},
 				ai: { neg: true },
@@ -5519,6 +5538,22 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
+					"傀": {
+						mark: true,
+						marktext: "傀",
+						intro: {
+							name: "傀",
+							markcount: (storage, player) => player.countMark("gu_kui"),
+						},
+					},
+					"毒": {
+						mark: true,
+						marktext: "毒",
+						intro: {
+							name: "毒",
+							markcount: (storage, player) => player.countMark("gu_poison"),
+						},
+					},
 				},
 				translate: {
 					"月刃": "月刃",
@@ -5624,7 +5659,7 @@ export default function () {
 					"舍利": "舍利",
 					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；之后你不能再使用【桃】。",
 					"寿元": "寿元",
-					"寿元_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你的手牌上限-2。",
+					"寿元_info": "",
 					"跳僵": "跳僵",
 					"跳僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
 					"黑鬃": "黑鬃",
@@ -5941,12 +5976,12 @@ export default function () {
 					"纸薄_info": "锁定技，你的手牌上限-1。",
 					"元老": "元老",
 					"元老_info": "出牌阶段限一次，你可以交给一名其他角色一张手牌，然后其摸一张牌。",
-					"号令": "号令",
-					"号令_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+					"训诫": "训诫",
+					"训诫_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
 					"倚老": "倚老",
 					"倚老_info": "锁定技，你的手牌上限+2；你使用【杀】造成的伤害-1。",
-					"号令·禁杀": "号令·禁杀",
-					"号令·禁杀_info": "锁定技，本回合你不能使用【杀】。",
+					"训诫·禁杀": "训诫·禁杀",
+					"训诫·禁杀_info": "锁定技，本回合你不能使用【杀】。",
 					"琴音": "琴音",
 					"琴音_info": "锁定技，你造成伤害后，弃置受伤角色一张牌。",
 					"乱心": "乱心",
@@ -6001,6 +6036,10 @@ export default function () {
 					"反噬_info": "锁定技，你发动「葬生」后，每回合结束时你失去 1 点体力。",
 					"葬生·力": "葬生·力",
 					"葬生·力_info": "锁定技，本回合你的【杀】伤害+3。",
+					"傀": "傀",
+					"傀_info": "",
+					"毒": "毒",
+					"毒_info": "",
 				},
 			},
 			card: {

@@ -1319,10 +1319,12 @@ export const entries = [
 				info: "出牌阶段限一次，你可以交给一名其他角色一张手牌，然后其摸一张牌。",
 			},
 			{
-				name: "号令",
+				// 原名「号令」：与吧友 DIY 曹操的「号令」撞名，选将搜索会把两只一起搜出来，
+				// 且同名技能跨扩展互相覆盖。改成「训诫」——长辈当面训话，后辈当场不敢拔刀。
+				name: "训诫",
 				kind: "template",
 				template: "tangleSha",
-				params: { extra: "号令·禁杀", label: "号令" },
+				params: { extra: "训诫·禁杀", label: "训诫" },
 				info: "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
 			},
 			{
@@ -1350,7 +1352,7 @@ export const entries = [
 		],
 		extraSkills: [
 			{
-                name: "号令·禁杀",
+                name: "训诫·禁杀",
 				kind: "template",
 				template: "banShaAura",
 				params: {},
