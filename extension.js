@@ -1254,6 +1254,56 @@ export default function () {
 						img: "extension/蛊真人/蓝鸟冰棺蛊.jpg",
 						trashBin: ["des:三转蛊虫，蓝羽一振成棺，冻住的不是血，是那口想出招的气"],
 					},
+					"胆识蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["壮魂", "胆魄", "一瞬"],
+						img: "extension/蛊真人/胆识蛊.jpg",
+						trashBin: ["des:三转蛊虫，一身的胆气都撑在壳里，壮起来惊天动地，泄下去只剩空壳"],
+					},
+					"言而无信蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["无信", "食言", "信尽"],
+						img: "extension/蛊真人/言而无信蛊.jpg",
+						trashBin: ["des:三转蛊虫，话一出口就烂在肚里，答应的事从不算数，到最后连自己都不信自己"],
+					},
+					"草傀蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["草傀", "替死", "枯草"],
+						img: "extension/蛊真人/草傀蛊.jpg",
+						trashBin: ["des:三转蛊虫，草叶扎成的小人，替你挨一刀，刀过之后只剩一把干草"],
+					},
+					"鬼叫蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["鬼叫", "惊魂", "回声"],
+						img: "extension/蛊真人/鬼叫蛊.jpg",
+						trashBin: ["des:三转蛊虫，一叫惊魂，二叫夺魄，第三声还没出口，自己先哑了"],
+					},
+					"人兽葬生蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["人兽", "葬生", "反噬"],
+						img: "extension/蛊真人/人兽葬生蛊.jpg",
+						trashBin: ["des:三转蛊虫，人兽合一再葬送肉身，一刀换一条命，早晚要被自己反噬"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -1367,6 +1417,11 @@ export default function () {
 					"元老蛊": "元老蛊",
 					"琴蛊": "琴蛊",
 					"蓝鸟冰棺蛊": "蓝鸟冰棺蛊",
+					"胆识蛊": "胆识蛊",
+					"言而无信蛊": "言而无信蛊",
+					"草傀蛊": "草傀蛊",
+					"鬼叫蛊": "鬼叫蛊",
+					"人兽葬生蛊": "人兽葬生蛊",
 				},
 			},
 			skill: {
@@ -3123,6 +3178,7 @@ export default function () {
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					target.addTempSkill("缠缚", { player: "phaseAfter" });
+					
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
@@ -4924,6 +4980,7 @@ export default function () {
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					target.addTempSkill("号令·禁杀", { player: "phaseAfter" });
+					
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
@@ -4982,6 +5039,7 @@ export default function () {
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					target.addTempSkill("乱心·禁锦", { player: "phaseAfter" });
+					
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
@@ -5056,6 +5114,272 @@ export default function () {
 					if (!trigger || event.triggername !== "damageEnd") return;
 					trigger.player.skip("phaseUse");
 				},
+			},
+					"壮魂": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return player.hp < player.maxHp;
+				},
+				async content(event, trigger, player) {
+					player.recover(1);
+					player.draw(1);
+				},
+				ai: { order: 3, result: { player: 1.5 } },
+			},
+					"胆魄": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return !player.hasSkill("胆魄·护");
+				},
+				async content(event, trigger, player) {
+					player.addTempSkill("胆魄·护", { player: "phaseAfter" });
+					game.log(player, "发动了", "#g" + "胆魄");
+				},
+				ai: { order: 3, result: { player: 1 } },
+			},
+					"一瞬": {
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player, name) {
+					if (name) return false;
+					return true;
+				},
+				async content(event, trigger, player) {
+					player.awakenSkill("一瞬");
+					player.addTempSkill("一瞬·胀", { player: "phaseAfter" });
+				},
+				ai: { order: 4, result: { player: 1 } },
+			},
+					"胆魄·护": {
+				mod: {
+					targetEnabled(card) {
+						if (get.name(card) === "sha") return false;
+					},
+				},
+			},
+					"一瞬·胀": {
+				mod: {
+					maxHandcard(player, num) {
+						return num + 3;
+					},
+				},
+			},
+					"无信": {
+				trigger: { target: "useCardToTargeted" },
+				filter(event, player, name) {
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card) return false;
+					if (event.player === player) return false;
+					return get.type2(event.card) === "trick";
+				},
+				async content(event, trigger, player) {
+					const result = await player.judge().forResult();
+					if (!result.bool) return;
+					const c = result.color || (result.card ? get.color(result.card) : null);
+					if (c !== "black") return;
+					const evt = trigger && typeof trigger.getParent === "function" ? trigger.getParent() : null;
+					if (evt && evt.excluded && typeof evt.excluded.add === "function") {
+						evt.excluded.add(player);
+						game.log(player, "以", "#g无信", "将", evt.card || trigger.card, "挡开");
+					}
+				},
+				ai: { neg: true },
+			},
+					"食言": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("食言：令一名角色本回合不能使用锦囊牌", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill("食言·禁锦", { player: "phaseAfter" });
+					player.addMark("gu_syan", 1, false);
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"信尽": {
+				trigger: { player: "phaseAfter" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseAfter") return false;
+					return player.countMark("gu_syan") > 0;
+				},
+				async content(event, trigger, player) {
+					player.setMark("gu_syan", 0, false);
+					if (player.countCards("h") === 0) return;
+					await player.chooseToDiscard("h", 1, true).forResult();
+				},
+			},
+					"食言·禁锦": {
+				mod: {
+					cardEnabled2(card) {
+						if (get.type2(card) === "trick") return false;
+					},
+				},
+			},
+					"草傀": {
+				trigger: { player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseBegin") return false;
+					return player.countMark("gu_kui") < 1;
+				},
+				content(event, trigger, player) {
+					player.addMark("gu_kui", 1, false);
+				},
+			},
+					"替死": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countMark("gu_kui") > 0;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseBool("替死：移去一个「傀」，令此伤害 -" + 2 + "？")
+						.set("choice", trigger.num >= 2 || player.hp <= trigger.num)
+						.forResult();
+					if (!result.bool) return;
+					player.removeMark("gu_kui", 1, false);
+					trigger.num = Math.max(0, trigger.num - 2);
+				},
+				ai: { neg: true },
+			},
+					"枯草": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countMark("gu_kui") === 0;
+				},
+				content(event, trigger, player) {
+					trigger.num += 1;
+				},
+				ai: { neg: true },
+			},
+					"鬼叫": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event) {
+					return event.num > 0 && event.player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard(trigger.player, "he", true);
+				},
+			},
+					"惊魂": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("惊魂：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					const target = result.targets[0];
+					target.addTempSkill("惊魂·禁杀", { player: "phaseAfter" });
+					player.addMark("gu_hui", 1, false);
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"回声": {
+				trigger: { player: "phaseAfter" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseAfter") return false;
+					return player.countMark("gu_hui") > 0;
+				},
+				async content(event, trigger, player) {
+					player.setMark("gu_hui", 0, false);
+					if (player.countCards("h") === 0) return;
+					await player.chooseToDiscard("h", 1, true).forResult();
+				},
+			},
+					"惊魂·禁杀": {
+				mod: {
+					cardEnabled2(card) {
+						if (get.name(card) === "sha") return false;
+					},
+					cardUsable(card, player, num) {
+						if (get.name(card) === "sha") return 0;
+					},
+				},
+			},
+					"人兽": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") >= 2;
+				},
+				async content(event, trigger, player) {
+					await player.chooseToDiscard("h", 2, true).forResult();
+					player.draw(3);
+				},
+				ai: { order: 2, result: { player: 1 } },
+			},
+					"葬生": {
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "fire",
+				filter(event, player, name) {
+					if (name) return false;
+					return player.maxHp > 1;
+				},
+				async content(event, trigger, player) {
+					player.awakenSkill("葬生");
+					await player.loseMaxHp(1);
+					player.addTempSkill("葬生·力", { player: "phaseAfter" });
+					player.addMark("gu_zangsheng", 1, false);
+				},
+				ai: { order: 5, result: { player: 2 } },
+			},
+					"反噬": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.countMark("gu_zangsheng") > 0;
+				},
+				content(event, trigger, player) {
+					player.loseHp(1);
+				},
+				ai: { neg: true },
+			},
+					"葬生·力": {
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					trigger.num += 3;
+				},
+				ai: { neg: true },
 			},
 				},
 				translate: {
@@ -5499,6 +5823,46 @@ export default function () {
 					"蓝鸟_info": "出牌阶段限一次，你可以将一张手牌当冰属性【杀】使用。",
 					"棺封": "棺封",
 					"棺封_info": "锁定技，你的冰属性伤害造成后，受伤角色跳过其下一个出牌阶段。",
+					"壮魂": "壮魂",
+					"壮魂_info": "出牌阶段限一次，若你已受伤，你可以回复 1 点体力并摸一张牌。",
+					"胆魄": "胆魄",
+					"胆魄_info": "出牌阶段限一次，你可以令本回合【杀】不能以你为目标。",
+					"一瞬": "一瞬",
+					"一瞬_info": "限定技，出牌阶段，你可以令本回合你的手牌上限+3。",
+					"胆魄·护": "胆魄·护",
+					"胆魄·护_info": "锁定技，本回合【杀】不能以你为目标。",
+					"一瞬·胀": "一瞬·胀",
+					"一瞬·胀_info": "锁定技，本回合你的手牌上限+3。",
+					"无信": "无信",
+					"无信_info": "当你成为其他角色锦囊牌的目标时，你可以判定，若结果为黑色，此牌对你无效。",
+					"食言": "食言",
+					"食言_info": "出牌阶段限一次，你可以令一名角色本回合不能使用锦囊牌。",
+					"信尽": "信尽",
+					"信尽_info": "锁定技，回合结束时若你本回合发动过「食言」，你弃一张手牌。",
+					"食言·禁锦": "食言·禁锦",
+					"食言·禁锦_info": "锁定技，本回合你不能使用锦囊牌。",
+					"草傀": "草傀",
+					"草傀_info": "锁定技，回合开始时，你获得 1 个「傀」（上限 1）。",
+					"替死": "替死",
+					"替死_info": "当你受到伤害时，你可以移去 1 个「傀」，令此伤害-2。",
+					"枯草": "枯草",
+					"枯草_info": "锁定技，你没有「傀」时，受到的伤害+1。",
+					"鬼叫": "鬼叫",
+					"鬼叫_info": "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+					"惊魂": "惊魂",
+					"惊魂_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+					"回声": "回声",
+					"回声_info": "锁定技，回合结束时若你本回合发动过「惊魂」，你弃一张手牌。",
+					"惊魂·禁杀": "惊魂·禁杀",
+					"惊魂·禁杀_info": "锁定技，本回合你不能使用【杀】。",
+					"人兽": "人兽",
+					"人兽_info": "出牌阶段限一次，你可以弃两张手牌，然后摸三张牌。",
+					"葬生": "葬生",
+					"葬生_info": "限定技，出牌阶段，你可以令你的体力上限-1，本回合你的【杀】伤害+3。",
+					"反噬": "反噬",
+					"反噬_info": "锁定技，你发动「葬生」后，每回合结束时你失去 1 点体力。",
+					"葬生·力": "葬生·力",
+					"葬生·力_info": "锁定技，本回合你的【杀】伤害+3。",
 				},
 			},
 			card: {
@@ -5624,6 +5988,11 @@ export default function () {
 				"甲.png",
 				"影.png",
 				"水.png",
+				"甲.png",
+				"毒.png",
+				"草.png",
+				"影.png",
+				"力.png",
 			],
 			card: [],
 			skill: [],

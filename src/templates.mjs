@@ -1576,7 +1576,7 @@ const idleReward = ({ kind = "draw", count = 1 } = {}) =>
 			}`);
 
 /** 出牌阶段限一次，令一名角色本回合不能使用【杀】（缠绕：缠缚） */
-const tangleSha = ({ extra = "缠缚", label = "缠绕" } = {}) =>
+const tangleSha = ({ extra = "缠缚", label = "缠绕", mark = "" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1593,6 +1593,7 @@ const tangleSha = ({ extra = "缠缚", label = "缠绕" } = {}) =>
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					target.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+					${mark ? `player.addMark(${JSON.stringify(mark)}, 1, false);` : ""}
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			}`);
@@ -1611,7 +1612,7 @@ const banShaAura = () =>
 			}`);
 
 /** 出牌阶段限一次，令一名角色本回合不能使用锦囊牌（食言 / 乱心） */
-const tangleTrick = ({ extra = "禁锦", label = "食言" } = {}) =>
+const tangleTrick = ({ extra = "禁锦", label = "食言", mark = "" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1628,6 +1629,7 @@ const tangleTrick = ({ extra = "禁锦", label = "食言" } = {}) =>
 					if (!result.bool || !result.targets || !result.targets.length) return;
 					const target = result.targets[0];
 					target.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+					${mark ? `player.addMark(${JSON.stringify(mark)}, 1, false);` : ""}
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			}`);
@@ -1806,6 +1808,222 @@ const auraDamage = ({ value = 1, nature = "ice", range = 1 } = {}) =>
 				},
 			}`);
 
+/** 出牌阶段限一次，回复 value 点体力并摸 draw 张（胆识：壮魂。needDamaged 时要求已受伤） */
+const selfHealDraw = ({ value = 1, draw = 1, needDamaged = true } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					${needDamaged ? "return player.hp < player.maxHp;" : "return true;"}
+				},
+				async content(event, trigger, player) {
+					player.recover(${value});
+					player.draw(${draw});
+				},
+				ai: { order: 3, result: { player: 1.5 } },
+			}`);
+
+/** 出牌阶段限一次，本回合你不能成为【杀】的目标（胆识：胆魄。临时技配 banShaTargetAura） */
+const noShaTarget = ({ extra = "", label = "胆魄" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return !player.hasSkill(${JSON.stringify(extra)});
+				},
+				async content(event, trigger, player) {
+					player.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+					game.log(player, "发动了", "#g" + ${JSON.stringify(label)});
+				},
+				ai: { order: 3, result: { player: 1 } },
+			}`);
+
+/** 被施加的禁【杀】目标技（不挂在武将上，由 noShaTarget 临时赋予） */
+const banShaTargetAura = () =>
+	raw(`{
+				mod: {
+					targetEnabled(card) {
+						if (get.name(card) === "sha") return false;
+					},
+				},
+			}`);
+
+/** 限定技：本回合手牌上限 +value（胆识：一瞬。临时技配 boostAura） */
+const limitedHandcardBoost = ({ extra = "", value = 3, __name = "蛊" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player, name) {
+					if (name) return false;
+					return true;
+				},
+				async content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
+					player.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+				},
+				ai: { order: 4, result: { player: 1 } },
+			}`);
+
+/** 被施加的手牌上限加成技（不挂在武将上，由 limitedHandcardBoost 临时赋予） */
+const boostAura = ({ value = 3 } = {}) =>
+	raw(`{
+				mod: {
+					maxHandcard(player, num) {
+						return num + ${value};
+					},
+				},
+			}`);
+
+/** 成为其他角色锦囊牌的目标时判定，若为指定颜色则此牌对你无效（言而无信：无信）
+ *  写法对照官方证件「olshenhou」（character/collab.js:7084）：触发键 target + useCardToTargeted，
+ *  无效化是把自己加进父事件的 excluded，而不是 cancel —— cancel 会把整张牌废掉，误伤其他目标。 */
+const trickNegateJudge = ({ color = "black" } = {}) =>
+	raw(`{
+				trigger: { target: "useCardToTargeted" },
+				filter(event, player, name) {
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card) return false;
+					if (event.player === player) return false;
+					return get.type2(event.card) === "trick";
+				},
+				async content(event, trigger, player) {
+					const result = await player.judge().forResult();
+					if (!result.bool) return;
+					const c = result.color || (result.card ? get.color(result.card) : null);
+					if (c !== ${JSON.stringify(color)}) return;
+					const evt = trigger && typeof trigger.getParent === "function" ? trigger.getParent() : null;
+					if (evt && evt.excluded && typeof evt.excluded.add === "function") {
+						evt.excluded.add(player);
+						game.log(player, "以", "#g无信", "将", evt.card || trigger.card, "挡开");
+					}
+				},
+				ai: { neg: true },
+			}`);
+
+/** 回合结束时若身上有 key 标记，弃 count 张手牌并清标记（信尽 / 回声：用过就得清账） */
+const markPhaseCost = ({ key = "gu_mark", count = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseAfter" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseAfter") return false;
+					return player.countMark(${JSON.stringify(key)}) > 0;
+				},
+				async content(event, trigger, player) {
+					player.setMark(${JSON.stringify(key)}, 0, false);
+					if (player.countCards("h") === 0) return;
+					await player.chooseToDiscard("h", ${count}, true).forResult();
+				},
+			}`);
+
+/** 锁定技：回合开始时获得 1 个指定标记，上限 limit（草傀：草傀。与 leafToken 的区别是 phaseBegin） */
+const puppetToken = ({ limit = 1, key = "gu_kui" } = {}) =>
+	raw(`{
+				trigger: { player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseBegin") return false;
+					return player.countMark(${JSON.stringify(key)}) < ${limit};
+				},
+				content(event, trigger, player) {
+					player.addMark(${JSON.stringify(key)}, 1, false);
+				},
+			}`);
+
+/** 受到伤害时，可移去一个 key 标记，令此伤害 -value（草傀：替死） */
+const puppetBlock = ({ key = "gu_kui", value = 2 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countMark(${JSON.stringify(key)}) > 0;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseBool("替死：移去一个「傀」，令此伤害 -" + ${value} + "？")
+						.set("choice", trigger.num >= ${value} || player.hp <= trigger.num)
+						.forResult();
+					if (!result.bool) return;
+					player.removeMark(${JSON.stringify(key)}, 1, false);
+					trigger.num = Math.max(0, trigger.num - ${value});
+				},
+				ai: { neg: true },
+			}`);
+
+/** 锁定技：没有 key 标记时，受到的伤害 +value（草傀：枯草） */
+const puppetFrail = ({ key = "gu_kui", value = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.num || event.num <= 0) return false;
+					return player.countMark(${JSON.stringify(key)}) === 0;
+				},
+				content(event, trigger, player) {
+					trigger.num += ${value};
+				},
+				ai: { neg: true },
+			}`);
+
+/** 限定技：体力上限 -value，本回合你的【杀】伤害额外加成（人兽葬生：葬生。子技配 zangShaBonus）
+ *  同时挂一个永久标记 gu_zangsheng，供「反噬」读。 */
+const sacrificeMaxHp = ({ extra = "", value = 1, __name = "蛊" } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "fire",
+				filter(event, player, name) {
+					if (name) return false;
+					return player.maxHp > 1;
+				},
+				async content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
+					await player.loseMaxHp(${value});
+					player.addTempSkill(${JSON.stringify(extra)}, { player: "phaseAfter" });
+					player.addMark("gu_zangsheng", 1, false);
+				},
+				ai: { order: 5, result: { player: 2 } },
+			}`);
+
+/** 本回合你的【杀】伤害 +value（人兽葬生：葬生的子技，随回合结束移除） */
+const zangShaBonus = ({ value = 3 } = {}) =>
+	raw(`{
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					trigger.num += ${value};
+				},
+				ai: { neg: true },
+			}`);
+
+/** 锁定技：身上有 key 标记（发动过限定技）后，每回合结束失去 value 点体力（人兽葬生：反噬） */
+const backlash = ({ key = "gu_zangsheng", value = 1 } = {}) =>
+	raw(`{
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.countMark(${JSON.stringify(key)}) > 0;
+				},
+				content(event, trigger, player) {
+					player.loseHp(${value});
+				},
+				ai: { neg: true },
+			}`);
+
 export const templates = {
 	armorForbid,
 	auraDamage,
@@ -1891,6 +2109,19 @@ export const templates = {
 	damageForHp,
 	maxHandcardWhileMark,
 	poisonImmune,
+	selfHealDraw,
+	noShaTarget,
+	banShaTargetAura,
+	limitedHandcardBoost,
+	boostAura,
+	trickNegateJudge,
+	markPhaseCost,
+	puppetToken,
+	puppetBlock,
+	puppetFrail,
+	sacrificeMaxHp,
+	zangShaBonus,
+	backlash,
 };
 
 /** 供 build 调用：把一条 skill 定义展开成技能对象（或 raw 源码） */

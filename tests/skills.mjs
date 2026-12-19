@@ -50,7 +50,7 @@ function mkP(opt = {}) {
 	const p = {
 		name: opt.name || "测试者",
 		hp: opt.hp ?? 3,
-		maxHp: 3,
+		maxHp: opt.maxHp ?? 3,
 		alive: opt.alive ?? true,
 		__answer: opt.discard ?? true,
 		__storage: {},
@@ -60,16 +60,19 @@ function mkP(opt = {}) {
 		hasDiscardableCards: () => cards.length > 0,
 		isAlive: () => p.alive,
 		isDamaged: () => p.hp < p.maxHp,
-		chooseToDiscard: (arg) => {
-			// 新写法传的是对象；旧写法是 (prompt, num, position)。两种都记下来方便断言
-			p.__lastArgs = arg;
+		chooseToDiscard: (a, b) => {
+			// 新写法传的是对象；旧写法是 ("h", num, true)。两种都记下来方便断言
+			p.__lastArgs = a;
+			let want = 1;
+			if (typeof a === "object" && a) want = a.num ?? 1;
+			else if (typeof b === "number") want = b;
 			const self = {
 				set() {
 					return self;
 				},
 				forResult: async () => {
 					if (!p.__answer || !cards.length) return { bool: false, cards: [] };
-					const taken = [cards.shift()];
+					const taken = cards.splice(0, Math.min(want, cards.length));
 					p.__discarded += taken.length;
 					return { bool: true, cards: taken };
 				},
@@ -124,8 +127,35 @@ function mkP(opt = {}) {
 			if (opt.dist && t && t.name in opt.dist) return opt.dist[t.name];
 			return 1;
 		},
-		judge: () => ({ forResult: async () => ({ judge: 1 }) }),
-		draw: () => {},
+		judge: () => ({
+			forResult: async () => ({
+				bool: true,
+				judge: opt.judgeNumber ?? 1,
+				color: opt.judgeColor || "red",
+				card: { name: "sha" },
+			}),
+		}),
+		draw: (n = 1) => {
+			p.__drawn = (p.__drawn || 0) + n;
+		},
+		chooseBool: () => {
+			const self = {
+				set() {
+					return self;
+				},
+				forResult: async () => ({ bool: opt.boolAnswer ?? true }),
+			};
+			return self;
+		},
+		awakenSkill: (name) => {
+			p.__awakened = name;
+		},
+		addTempSkill: (name) => {
+			p.__temp = p.__temp || [];
+			if (!p.__temp.includes(name)) p.__temp.push(name);
+			p.__skills = p.__skills || [];
+			if (!p.__skills.includes(name)) p.__skills.push(name);
+		},
 		damage: (num = 1, nature, source) => {
 			p.__dmg = p.__dmg || [];
 			p.__dmg.push({ num, nature, source });
@@ -178,7 +208,8 @@ const byId = (id) => {
 const sk = (id, name) => {
 	const s = byId(id).skills.find((x) => x.name === name);
 	if (!s) throw new Error("找不到技能：" + id + "/" + name);
-	return { s, obj: load(s.template, s.params) };
+	// build 会给模板注入 __name（限定技的 awakenSkill 靠它），测试里同样注入
+	return { s, obj: load(s.template, { ...(s.params || {}), __name: s.name }) };
 };
 
 // ================= 玉身（白玉蛊）：非属性伤害 -1，挡一次必须交一张牌 =================
@@ -806,6 +837,175 @@ const sk = (id, name) => {
 	ok("纸薄 手牌上限 -1", thin.mod.maxHandcard(mkP({}), 3) === 2, thin.mod.maxHandcard(mkP({}), 3));
 	const { obj: eye } = sk("电眼蛊", "电眼");
 	ok("电眼 准备阶段触发", !!eye.trigger && eye.trigger.player === "phaseZhunbeiBegin");
+}
+
+// ================= 批 10b：机制系五只 =================
+// 胆识：壮魂（回1摸1）/ 胆魄（本回合不能成为杀目标）/ 一瞬（限定技上限+3）
+{
+	const { obj: soul } = sk("胆识蛊", "壮魂");
+	ok("壮魂 受伤才可用", soul.filter({}, mkP({ hp: 2 })) === true);
+	ok("壮魂 满血不可用", soul.filter({}, mkP({ hp: 3 })) === false);
+	ok("壮魂 阶段名不符不触发", soul.filter({}, mkP({ hp: 2 }), "phaseUse") === false);
+	const healer = mkP({ hp: 2, maxHp: 3 });
+	await soul.content({ name: "壮魂" }, {}, healer);
+	ok("壮魂 回 1 点", healer.hp === 3, healer.hp);
+	ok("壮魂 摸 1 张", healer.__drawn === 1, healer.__drawn);
+
+	const { s: gut, obj: noSha } = sk("胆识蛊", "胆魄");
+	ok("胆魄 指向胆魄·护", gut.params.extra === "胆魄·护", gut.params);
+	const gutExtra = byId("胆识蛊").extraSkills.find((x) => x.name === "胆魄·护");
+	ok("胆魄·护 已注册", !!gutExtra);
+	const shield = load(gutExtra.template, gutExtra.params);
+	ok("胆魄·护 令【杀】不能指向自己", shield.mod.targetEnabled({ name: "sha" }) === false);
+	ok("胆魄·护 不禁【桃】", shield.mod.targetEnabled({ name: "tao" }) === undefined);
+	const holder = mkP({});
+	ok("胆魄 未挂临时技时可用", noSha.filter({}, holder) === true);
+	await noSha.content({ name: "胆魄" }, {}, holder);
+	ok("胆魄 挂上临时技", holder.__temp && holder.__temp[0] === "胆魄·护", holder.__temp);
+	ok("胆魄 当回合不重复发动", noSha.filter({}, holder) === false);
+
+	const { obj: instant } = sk("胆识蛊", "一瞬");
+	ok("一瞬 是限定技", instant.limited === true);
+	ok("一瞬 有技能动画", instant.skillAnimation === true);
+	const user = mkP({});
+	await instant.content({ name: "一瞬" }, {}, user);
+	ok("一瞬 标记为已使用", user.__awakened === "一瞬", user.__awakened);
+	ok("一瞬 挂上限临时技", user.__temp && user.__temp[0] === "一瞬·胀", user.__temp);
+	const boostExtra = byId("胆识蛊").extraSkills.find((x) => x.name === "一瞬·胀");
+	const boost = load(boostExtra.template, boostExtra.params);
+	ok("一瞬·胀 上限 +3", boost.mod.maxHandcard(mkP({}), 3) === 6, boost.mod.maxHandcard(mkP({}), 3));
+}
+
+// 言而无信：无信（锦囊判定黑则无效）/ 食言（禁锦）/ 信尽（回合结束弃一张）
+{
+	const { obj: trust } = sk("言而无信蛊", "无信");
+	const other = mkP({ name: "对手" });
+	const self2 = mkP({ name: "自己" });
+	ok("无信 认他人锦囊", trust.filter({ card: { name: "shunshou" }, player: other }, self2, "useCardToTargeted") === true);
+	ok("无信 不认基本牌", trust.filter({ card: { name: "sha" }, player: other }, self2, "useCardToTargeted") === false);
+	ok("无信 不认自己用的牌", trust.filter({ card: { name: "shunshou" }, player: self2 }, self2, "useCardToTargeted") === false);
+
+	const excluded = new Set();
+	const black = mkP({ judgeColor: "black" });
+	await trust.content(
+		{ name: "无信" },
+		{ card: { name: "shunshou" }, player: other, getParent: () => ({ excluded, card: { name: "shunshou" } }) },
+		black,
+	);
+	ok("无信 判定黑色则把自己排除出目标", excluded.has(black) === true);
+	const excluded2 = new Set();
+	const red = mkP({ judgeColor: "red" });
+	await trust.content(
+		{ name: "无信" },
+		{ card: { name: "shunshou" }, player: other, getParent: () => ({ excluded: excluded2 }) },
+		red,
+	);
+	ok("无信 判定红色不生效", excluded2.has(red) === false);
+
+	const { s: word } = sk("言而无信蛊", "食言");
+	ok("食言 指向食言·禁锦", word.params.extra === "食言·禁锦", word.params);
+	ok("食言 挂信用标记", word.params.mark === "gu_syan", word.params);
+	const trickExtra = byId("言而无信蛊").extraSkills.find((x) => x.name === "食言·禁锦");
+	const trickAura = load(trickExtra.template, trickExtra.params);
+	ok("食言·禁锦 禁锦囊", trickAura.mod.cardEnabled2({ name: "shunshou" }) === false);
+
+	const { obj: settle } = sk("言而无信蛊", "信尽");
+	const liar = mkP({ cards: 2 });
+	ok("信尽 没发动过不触发", settle.filter({}, liar, "phaseAfter") === false);
+	liar.addMark("gu_syan", 1);
+	ok("信尽 发动过则触发", settle.filter({}, liar, "phaseAfter") === true);
+	await settle.content({ name: "信尽" }, {}, liar);
+	ok("信尽 弃 1 张", liar.__discarded === 1, liar.__discarded);
+	ok("信尽 标记清零", liar.countMark("gu_syan") === 0);
+}
+
+// 草傀：草傀（回合开始得傀）/ 替死（-2）/ 枯草（无傀 +1）
+{
+	const { obj: doll } = sk("草傀蛊", "草傀");
+	const owner = mkP({});
+	ok("草傀 回合开始可发动", doll.filter({}, owner, "phaseBegin") === true);
+	doll.content({}, {}, owner);
+	ok("草傀 获得 1 个傀", owner.countMark("gu_kui") === 1);
+	ok("草傀 已达上限不再加", doll.filter({}, owner, "phaseBegin") === false);
+
+	const { obj: die } = sk("草傀蛊", "替死");
+	const guard = mkP({});
+	guard.addMark("gu_kui", 1);
+	ok("替死 有傀才可发", die.filter(dmg(guard, 1), guard, "damageBegin3") === true);
+	const noKui = mkP({});
+	ok("替死 无傀不可发", die.filter(dmg(noKui, 1), noKui, "damageBegin3") === false);
+	const hit = dmg(guard, 2);
+	await die.content({}, hit, guard);
+	ok("替死 伤害 -2 夹断到 0", hit.num === 0, hit.num);
+	ok("替死 消耗 1 个傀", guard.countMark("gu_kui") === 0);
+
+	const { obj: frail } = sk("草傀蛊", "枯草");
+	const bare = mkP({});
+	ok("枯草 无傀时触发", frail.filter(dmg(bare, 1), bare, "damageBegin3") === true);
+	const withKui = mkP({});
+	withKui.addMark("gu_kui", 1);
+	ok("枯草 有傀时不触发", frail.filter(dmg(withKui, 1), withKui, "damageBegin3") === false);
+	const frailHit = dmg(bare, 1);
+	frail.content({}, frailHit, bare);
+	ok("枯草 伤害 +1", frailHit.num === 2, frailHit.num);
+}
+
+// 鬼叫：鬼叫（伤人夺牌）/ 惊魂（禁杀）/ 回声（回合结束弃一张）
+{
+	const { obj: call } = sk("鬼叫蛊", "鬼叫");
+	const victim = mkP({ cards: 2 });
+	ok("鬼叫 伤人后有牌才夺", call.filter(dmg(victim, 1, null, [], mkP({})), mkP({}), "damageEnd") === true);
+
+	const { s: fright } = sk("鬼叫蛊", "惊魂");
+	ok("惊魂 指向惊魂·禁杀", fright.params.extra === "惊魂·禁杀", fright.params);
+	ok("惊魂 挂回声标记", fright.params.mark === "gu_hui", fright.params);
+	const scExtra = byId("鬼叫蛊").extraSkills.find((x) => x.name === "惊魂·禁杀");
+	const scAura = load(scExtra.template, scExtra.params);
+	ok("惊魂·禁杀 禁【杀】", scAura.mod.cardEnabled2({ name: "sha" }) === false);
+	ok("惊魂·禁杀 不禁【桃】", scAura.mod.cardEnabled2({ name: "tao" }) === undefined);
+
+	const { obj: echo } = sk("鬼叫蛊", "回声");
+	const speaker = mkP({ cards: 1 });
+	ok("回声 没叫过不触发", echo.filter({}, speaker, "phaseAfter") === false);
+	speaker.addMark("gu_hui", 1);
+	ok("回声 叫过后触发", echo.filter({}, speaker, "phaseAfter") === true);
+	await echo.content({}, {}, speaker);
+	ok("回声 弃 1 张", speaker.__discarded === 1, speaker.__discarded);
+}
+
+// 人兽葬生：人兽（弃2摸3）/ 葬生（限定技上限-1、杀+3）/ 反噬（每回合失1）
+{
+	const { obj: beast } = sk("人兽葬生蛊", "人兽");
+	ok("人兽 弃 2 摸 3", beast.filter({ name: "phaseUse" }, mkP({ cards: 2 }), "phaseUse") === true);
+	ok("人兽 手牌不足不可用", beast.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === false);
+	const greedy = mkP({ cards: 2 });
+	await beast.content({}, {}, greedy);
+	ok("人兽 弃 2 张", greedy.__discarded === 2, greedy.__discarded);
+	ok("人兽 摸 3 张", greedy.__drawn === 3, greedy.__drawn);
+
+	const { obj: bury } = sk("人兽葬生蛊", "葬生");
+	ok("葬生 是限定技", bury.limited === true);
+	ok("葬生 上限 1 时不可用", bury.filter({ name: "phaseUse" }, mkP({ hp: 1, maxHp: 1 }), "phaseUse") === false);
+	const gambler = mkP({ hp: 3, maxHp: 3 });
+	await bury.content({}, {}, gambler);
+	ok("葬生 体力上限 -1", gambler.maxHp === 2, gambler.maxHp);
+	ok("葬生 标记为已使用", gambler.__awakened === "葬生", gambler.__awakened);
+	ok("葬生 挂葬生·力", gambler.__temp && gambler.__temp[0] === "葬生·力", gambler.__temp);
+	ok("葬生 记下反噬标记", gambler.countMark("gu_zangsheng") === 1);
+
+	const zangExtra = byId("人兽葬生蛊").extraSkills.find((x) => x.name === "葬生·力");
+	const zang = load(zangExtra.template, zangExtra.params);
+	const slashed = dmg(mkP({ name: "挨刀" }), 1, null, [], gambler);
+	zang.content({ triggername: "damageBegin3" }, slashed, gambler);
+	ok("葬生·力 杀伤害 +3", slashed.num === 4, slashed.num);
+
+	const { obj: bite } = sk("人兽葬生蛊", "反噬");
+	const eater = mkP({});
+	ok("反噬 没发动葬生不触发", bite.filter({}, eater, "phaseEnd") === false);
+	eater.addMark("gu_zangsheng", 1);
+	ok("反噬 发动后每回合触发", bite.filter({}, eater, "phaseEnd") === true);
+	bite.content({}, {}, eater);
+	ok("反噬 失去 1 点体力", eater.hp === 2, eater.hp);
 }
 
 // ---------- 结果 ----------

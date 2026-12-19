@@ -1433,4 +1433,213 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 批 10b =====
+	// 消耗·一次性爆发：回血、避刀、撑手牌，三样都是一次性的胆气
+	{
+		id: "胆识蛊",
+		rank: 3,
+		family: "甲",
+		tier: "rank3",
+		desc: "三转蛊虫，一身的胆气都撑在壳里，壮起来惊天动地，泄下去只剩空壳",
+		art: JIA,
+		skills: [
+			{
+				name: "壮魂",
+				kind: "template",
+				template: "selfHealDraw",
+				params: { value: 1, draw: 1, needDamaged: true },
+				info: "出牌阶段限一次，若你已受伤，你可以回复 1 点体力并摸一张牌。",
+			},
+			{
+				name: "胆魄",
+				kind: "template",
+				template: "noShaTarget",
+				params: { extra: "胆魄·护", label: "胆魄" },
+				info: "出牌阶段限一次，你可以令本回合【杀】不能以你为目标。",
+			},
+			{
+				name: "一瞬",
+				kind: "template",
+				template: "limitedHandcardBoost",
+				params: { extra: "一瞬·胀", value: 3 },
+				info: "限定技，出牌阶段，你可以令本回合你的手牌上限+3。",
+			},
+		],
+		extraSkills: [
+			{
+				name: "胆魄·护",
+				kind: "template",
+				template: "banShaTargetAura",
+				params: {},
+				info: "锁定技，本回合【杀】不能以你为目标。",
+			},
+			{
+				name: "一瞬·胀",
+				kind: "template",
+				template: "boostAura",
+				params: { value: 3 },
+				info: "锁定技，本回合你的手牌上限+3。",
+			},
+		],
+	},
+
+	// 干扰·反制：锦囊打不进来，锦囊也放不出去，放完还得赔牌
+	{
+		id: "言而无信蛊",
+		rank: 3,
+		family: "毒",
+		tier: "rank3",
+		desc: "三转蛊虫，话一出口就烂在肚里，答应的事从不算数，到最后连自己都不信自己",
+		art: DU,
+		skills: [
+			{
+				name: "无信",
+				kind: "template",
+				template: "trickNegateJudge",
+				params: { color: "black" },
+				info: "当你成为其他角色锦囊牌的目标时，你可以判定，若结果为黑色，此牌对你无效。",
+			},
+			{
+				name: "食言",
+				kind: "template",
+				template: "tangleTrick",
+				params: { extra: "食言·禁锦", label: "食言", mark: "gu_syan" },
+				info: "出牌阶段限一次，你可以令一名角色本回合不能使用锦囊牌。",
+			},
+			{
+				name: "信尽",
+				kind: "template",
+				template: "markPhaseCost",
+				params: { key: "gu_syan", count: 1 },
+				info: "锁定技，回合结束时若你本回合发动过「食言」，你弃一张手牌。",
+			},
+		],
+		extraSkills: [
+			{
+				name: "食言·禁锦",
+				kind: "template",
+				template: "banTrickAura",
+				params: {},
+				info: "锁定技，本回合你不能使用锦囊牌。",
+			},
+		],
+	},
+
+	// 替身·挡灾：攒一个「傀」替死，傀没了就是一把枯草
+	{
+		id: "草傀蛊",
+		rank: 3,
+		family: "草",
+		tier: "rank3",
+		desc: "三转蛊虫，草叶扎成的小人，替你挨一刀，刀过之后只剩一把干草",
+		art: CAO,
+		skills: [
+			{
+				name: "草傀",
+				kind: "template",
+				template: "puppetToken",
+				params: { limit: 1, key: "gu_kui" },
+				info: "锁定技，回合开始时，你获得 1 个「傀」（上限 1）。",
+			},
+			{
+				name: "替死",
+				kind: "template",
+				template: "puppetBlock",
+				params: { key: "gu_kui", value: 2 },
+				info: "当你受到伤害时，你可以移去 1 个「傀」，令此伤害-2。",
+			},
+			{
+				name: "枯草",
+				kind: "template",
+				template: "puppetFrail",
+				params: { key: "gu_kui", value: 1 },
+				info: "锁定技，你没有「傀」时，受到的伤害+1。",
+			},
+		],
+	},
+
+	// 恐吓·干扰：一叫伤人夺物，二叫封刀，第三声自己先哑
+	{
+		id: "鬼叫蛊",
+		rank: 3,
+		family: "影",
+		tier: "rank3",
+		desc: "三转蛊虫，一叫惊魂，二叫夺魄，第三声还没出口，自己先哑了",
+		art: YING,
+		skills: [
+			{
+				name: "鬼叫",
+				kind: "template",
+				template: "stingDiscard",
+				params: {},
+				info: "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+			},
+			{
+				name: "惊魂",
+				kind: "template",
+				template: "tangleSha",
+				params: { extra: "惊魂·禁杀", label: "惊魂", mark: "gu_hui" },
+				info: "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
+			},
+			{
+				name: "回声",
+				kind: "template",
+				template: "markPhaseCost",
+				params: { key: "gu_hui", count: 1 },
+				info: "锁定技，回合结束时若你本回合发动过「惊魂」，你弃一张手牌。",
+			},
+		],
+		extraSkills: [
+			{
+				name: "惊魂·禁杀",
+				kind: "template",
+				template: "banShaAura",
+				params: {},
+				info: "锁定技，本回合你不能使用【杀】。",
+			},
+		],
+	},
+
+	// 赌命：把命押在一刀上，赢了活，输了被自己拖死
+	{
+		id: "人兽葬生蛊",
+		rank: 3,
+		family: "力",
+		tier: "rank3",
+		desc: "三转蛊虫，人兽合一再葬送肉身，一刀换一条命，早晚要被自己反噬",
+		art: LI,
+		skills: [
+			{
+				name: "人兽",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 3, cost: 2 },
+				info: "出牌阶段限一次，你可以弃两张手牌，然后摸三张牌。",
+			},
+			{
+				name: "葬生",
+				kind: "template",
+				template: "sacrificeMaxHp",
+				params: { extra: "葬生·力", value: 1 },
+				info: "限定技，出牌阶段，你可以令你的体力上限-1，本回合你的【杀】伤害+3。",
+			},
+			{
+				name: "反噬",
+				kind: "template",
+				template: "backlash",
+				params: { key: "gu_zangsheng", value: 1 },
+				info: "锁定技，你发动「葬生」后，每回合结束时你失去 1 点体力。",
+			},
+		],
+		extraSkills: [
+			{
+				name: "葬生·力",
+				kind: "template",
+				template: "zangShaBonus",
+				params: { value: 3 },
+				info: "锁定技，本回合你的【杀】伤害+3。",
+			},
+		],
+	},
 ];
