@@ -1937,9 +1937,13 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					const evt = target.loseHp(1);
-					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
-					if (evt) evt.guPoison = true;
+					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
+					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
+					if (target.hasSkillTag("guPoisonImmune")) {
+						game.log(target, "以毒抗抵下了「毒」");
+						return;
+					}
+					target.loseHp(1);
 				},
 			},
 					"蝎毒": {
@@ -2544,9 +2548,13 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					const evt = target.loseHp(2);
-					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
-					if (evt) evt.guPoison = true;
+					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
+					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
+					if (target.hasSkillTag("guPoisonImmune")) {
+						game.log(target, "以毒抗抵下了「毒」");
+						return;
+					}
+					target.loseHp(2);
 				},
 			},
 					"施毒": {
@@ -4316,9 +4324,13 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					const evt = target.loseHp(1);
-					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
-					if (evt) evt.guPoison = true;
+					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
+					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
+					if (target.hasSkillTag("guPoisonImmune")) {
+						game.log(target, "以毒抗抵下了「毒」");
+						return;
+					}
+					target.loseHp(1);
 				},
 			},
 					"尾刺": {
@@ -4342,15 +4354,8 @@ export default function () {
 				ai: { order: 4, result: { player: 1 } },
 			},
 					"毒抗": {
-				trigger: { player: "loseHp" },
-				forced: true,
-				silent: true,
-				filter(event, player) {
-					return event.guPoison === true && event.num > 0;
-				},
-				content(event, trigger, player) {
-					trigger.num = 0;
-				},
+				locked: true,
+				ai: { guPoisonImmune: true },
 			},
 					"雷翼": {
 				mod: {
@@ -4475,9 +4480,13 @@ export default function () {
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					const evt = target.loseHp(1);
-					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
-					if (evt) evt.guPoison = true;
+					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
+					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
+					if (target.hasSkillTag("guPoisonImmune")) {
+						game.log(target, "以毒抗抵下了「毒」");
+						return;
+					}
+					target.loseHp(1);
 				},
 			},
 					"渗血": {

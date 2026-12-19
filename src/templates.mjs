@@ -983,26 +983,22 @@ const poisonStack = ({ need = 2, value = 1 } = {}) =>
 					const target = trigger.player;
 					if (!target) return;
 					target.setMark("gu_poison", 0, false);
-					const evt = target.loseHp(${value});
-					// 给这次失血打来源标记，供「毒抗」一类技能识别（单向：毒不认识毒抗，毒抗认识毒）
-					if (evt) evt.guPoison = true;
+					// 免疫走官方技能标签：任何 ai.guPoisonImmune === true 的技能都能扛下这次结算
+					// （实测 trigger: { player: "loseHp" } 收不到 player.loseHp() 造的事件，filter 一次都不会被调用）
+					if (target.hasSkillTag("guPoisonImmune")) {
+						game.log(target, "以毒抗抵下了「毒」");
+						return;
+					}
+					target.loseHp(${value});
 				},
 			}`);
 
 /** 锁定技：因「毒」失去体力时，防止之（毒蝎：毒抗）
- *  拦截点是 loseHp 事件本身——content.loseHp 开头是 `if (event.num <= 0) return`，
- *  而技能触发先于 content，所以把 num 改成 0 就能整次抵掉（已读源码 content.js:11389）。 */
-const poisonImmune = ({ tag = "guPoison" } = {}) =>
+ *  只提供官方技能标签 `guPoisonImmune`，结算侧由 poisonStack 消费（单向依赖：毒不认识毒抗，只认识这个标签）。 */
+const poisonImmune = () =>
 	raw(`{
-				trigger: { player: "loseHp" },
-				forced: true,
-				silent: true,
-				filter(event, player) {
-					return event.${tag} === true && event.num > 0;
-				},
-				content(event, trigger, player) {
-					trigger.num = 0;
-				},
+				locked: true,
+				ai: { guPoisonImmune: true },
 			}`);
 
 /** 造成伤害后，令受伤角色弃一张牌（红针蝎：蝎毒麻痹） */

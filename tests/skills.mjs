@@ -29,6 +29,7 @@ const game = {
 		game.players.length === 0 ? true : game.players.filter((p) => p && p.isAlive() !== false).some((p) => fn(p)),
 	filterPlayer: (fn) =>
 		game.players.length === 0 ? [] : game.players.filter((p) => p && p.isAlive() !== false && fn(p)),
+	log: () => {},
 };
 const ui = {};
 
@@ -133,6 +134,8 @@ function mkP(opt = {}) {
 			if (!p.__skills.includes(s)) p.__skills.push(s);
 		},
 		hasSkill: (s) => !!(p.__skills && p.__skills.includes(s)),
+		// 官方技能标签：要测「毒抗」就传 tags: ["guPoisonImmune"]
+		hasSkillTag: (t) => !!(opt.tags && opt.tags.includes(t)),
 		// 默认「四下皆敌」，跟对决模式一致；要测友方判定就传 friends: [名字...]
 		isFriendOf: (other) => !!other && Array.isArray(opt.friends) && opt.friends.includes(other.name),
 	};
@@ -341,7 +344,8 @@ const sk = (id, name) => {
 				ok("模板可加载 " + c.id + "/" + s.name, false, e.message);
 				continue;
 			}
-			const shaped = obj && (obj.trigger || obj.mod || obj.enable || obj.viewAs);
+			// 纯标签型锁定技（如毒抗）只有 ai，没有 trigger/mod/enable
+			const shaped = obj && (obj.trigger || obj.mod || obj.enable || obj.viewAs || obj.locked);
 			ok("模板可加载 " + c.id + "/" + s.name, !!shaped, Object.keys(obj || {}));
 		}
 	}
@@ -544,24 +548,23 @@ const sk = (id, name) => {
 	ok("蝎钩 造成伤害叠 1 个毒", enemy.countMark("gu_poison") === 1, enemy.countMark("gu_poison"));
 	ok("尾刺 有牌且场上有别人才能用", give.filter({ name: "phaseUse" }, mkP({ cards: 1 }), "phaseUse") === true);
 
-	// 结算侧：2 层毒到回合结束 → 失 1 体力并清空，且这次失血带毒标记
+	// 结算侧：2 层毒到回合结束 → 失 1 体力并清空
 	const victim = mkP({ name: "中毒者", hp: 3 });
 	victim.addMark("gu_poison", 2);
 	ok("蝎钩 2 层毒回合结束可结算", stack.filter({ name: "phaseEnd", player: victim }, p, "phaseEnd") === true);
 	await stack.content(skEvt("蝎钩", "phaseEnd"), { name: "phaseEnd", player: victim }, p);
 	ok("蝎钩 结算后清空毒", victim.countMark("gu_poison") === 0, victim.countMark("gu_poison"));
 	ok("蝎钩 结算失 1 体力", victim.hp === 2, victim.hp);
-	ok("蝎钩 失血事件带毒来源标记", victim.__lastLoseHp && victim.__lastLoseHp.guPoison === true, victim.__lastLoseHp);
 	ok("蝎钩 1 层毒不够结算", stack.filter({ name: "phaseEnd", player: mkP({ name: "只1层" }) }, p, "phaseEnd") === false);
 
-	// 毒抗：只拦「毒」造成的 loseHp，且拦得住
-	const poisonEvt = victim.__lastLoseHp;
-	ok("毒抗 认毒失血", resist.filter(poisonEvt, victim, "loseHp") === true);
-	await resist.content(skEvt("毒抗", "loseHp"), poisonEvt, victim);
-	ok("毒抗 把这次失血清零", poisonEvt.num === 0, poisonEvt.num);
+	// 毒抗：只给官方技能标签，结算侧由 poisonStack 消费
+	ok("毒抗 声明官方标签 guPoisonImmune", resist.ai && resist.ai.guPoisonImmune === true, resist.ai);
 
-	const plain = { name: "loseHp", num: 1, player: mkP({ name: "普通" }) };
-	ok("毒抗 不拦非毒失血", resist.filter(plain, plain.player, "loseHp") === false);
+	const immune = mkP({ name: "带毒抗", hp: 3, tags: ["guPoisonImmune"] });
+	immune.addMark("gu_poison", 2);
+	await stack.content(skEvt("蝎钩", "phaseEnd"), { name: "phaseEnd", player: immune }, p);
+	ok("蝎钩 目标带毒抗标签时不失血", immune.hp === 3, immune.hp);
+	ok("蝎钩 目标带毒抗标签时毒照旧清空", immune.countMark("gu_poison") === 0, immune.countMark("gu_poison"));
 }
 
 // 雷翼：距离 -1 / 雷杀 / 受雷伤 +1
