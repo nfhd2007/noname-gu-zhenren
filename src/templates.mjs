@@ -1335,7 +1335,7 @@ const randView = ({ label = "吐信" } = {}) =>
 					const cards = target.getCards("h");
 					if (!cards.length) return;
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.showCards(card, ${JSON.stringify(label)});
+					await player.viewCards(${JSON.stringify(label + "：")} + get.translation(target) + " 的一张随机手牌", [card]);
 				},
 			}`);
 
@@ -1540,19 +1540,42 @@ const natureSha = ({ nature = "ice", limit = 1 } = {}) =>
 				},
 			}`);
 
-/** 锁定技：你造成某属性伤害后，受伤角色跳过其下个出牌阶段（冰封） */
+/** 锁定技：你造成某属性伤害后，受伤角色跳过其下个出牌阶段（冰封 / 棺封）
+ *  坑：翻面整回合跳过时出牌阶段事件根本不创建，skipList 里的 phaseUse 会残留到下一轮
+ *  （实机：连着两轮都没得出牌）。所以额外挂 phaseBeforeStart 撤掉自己挂的那次 skip，phaseAfter 清标记。 */
 const freezeOnHit = ({ nature = "ice" } = {}) =>
 	raw(`{
-				trigger: { source: "damageEnd" },
+				trigger: { source: "damageEnd", global: ["phaseBeforeStart", "phaseAfter"] },
 				forced: true,
 				filter(event, player, name) {
+					if (name === "phaseBeforeStart") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0 && target.isTurnedOver();
+					}
+					if (name === "phaseAfter") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0;
+					}
 					if (name && name !== "damageEnd") return false;
 					if (!event.num || event.num <= 0) return false;
 					if (typeof event.hasNature !== "function" || !event.hasNature(${JSON.stringify(nature)})) return false;
 					return !!event.player && event.player !== player && event.player.isAlive();
 				},
 				content(event, trigger, player) {
+					if (event.triggername === "phaseBeforeStart") {
+						const target = trigger.player;
+						if (target.skipList && typeof target.skipList.includes === "function" && target.skipList.includes("phaseUse")) {
+							target.skipList.remove("phaseUse");
+						}
+						target.setMark("gu_freeze", 0);
+						return;
+					}
+					if (event.triggername === "phaseAfter") {
+						trigger.player.setMark("gu_freeze", 0);
+						return;
+					}
 					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.setMark("gu_freeze", 1);
 					trigger.player.skip("phaseUse");
 				},
 			}`);

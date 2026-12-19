@@ -30,6 +30,84 @@ export default function () {
 				const dialog = raw.apply(this, arguments);
 				try {
 					if (!dialog || !dialog.buttons || !dialog.buttons.length) return dialog;
+
+					// 选将搜索：原生 updateFind 把命中项标 nodisplay 后只调 updatePagination()，
+					// 而 setTotalPageCount 内部只把页码重置成 1 并重绘页码按钮，不重排卡片数据区，
+					// 于是停在第 N 页时搜出来的东西既不显示、也不会自动跳回第 1 页。
+					// 这里在原生监听之后再接管一次：自己算命中集、自己按每页数量铺第 1 页，并把命中集同步给分页器。
+					try {
+						const searcher = dialog.querySelector(".searcher");
+						const sInput = searcher && searcher.querySelector("input");
+						if (searcher && sInput && !sInput.__guFind) {
+							sInput.__guFind = true;
+							const sBtn = searcher.querySelector(".tdnodes") || searcher.querySelector(".pointerdiv");
+							const guFind = function () {
+								const value = (sInput.value || "").trim();
+								let reg = null;
+								if (value) {
+									try {
+										reg = new RegExp(value);
+									} catch (e) {
+										reg = null;
+									}
+								}
+								// 搜索是全局的：先撤销体力筛选，否则 3 血档下搜 2 血蛊会一条不出，
+								// 而且体力筛选挂在 content 的 click 委托上，80ms 后会用全量把搜索结果盖掉。
+								if (dialog.__guHp) {
+									dialog.__guHp = 0;
+									const hpBar = dialog.__guHpBar;
+									if (hpBar) {
+										for (let i = 0; i < hpBar.children.length; i++) hpBar.children[i].classList.remove("thundertext");
+									}
+								}
+								const hits = [];
+								for (let i = 0; i < dialog.buttons.length; i++) {
+									const btn = dialog.buttons[i];
+									const info = lib.character[btn.link];
+									if (!info || !info.skills) continue;
+									let hit = !value;
+									if (!hit) hit = reg.test(get.translation(btn.link) || "") || reg.test(get.translation(btn.link + "_ab") || "");
+									if (!hit && value in lib.skill) hit = info.skills.indexOf(value) >= 0;
+									if (!hit) {
+										for (let j = 0; j < info.skills.length && !hit; j++) {
+											if (reg.test(lib.translate[info.skills[j]] || "")) hit = true;
+										}
+									}
+									if (hit) hits.push(btn);
+								}
+								const rawMax = (dialog.paginationMaxCount && dialog.paginationMaxCount.get("character")) || 10;
+								const pmc = dialog.__guPageMax || rawMax;
+								for (let i = 0; i < dialog.buttons.length; i++) {
+									if (lib.character[dialog.buttons[i].link]) dialog.buttons[i].classList.add("nodisplay");
+								}
+								hits.slice(0, pmc).forEach(function (btn) {
+									btn.classList.remove("nodisplay");
+								});
+								dialog.__guHits = hits;
+								try {
+									if (dialog.paginationMap) {
+										dialog.paginationMap.forEach(function (pg) {
+											if (!pg || !pg.state || !Array.isArray(pg.state.data)) return;
+											const relate = pg.state.data.some(function (item) {
+												return dialog.buttons.indexOf(item) >= 0;
+											});
+											if (!relate) return;
+											pg.state.data = hits;
+											pg.setTotalPageCount(Math.max(1, Math.ceil(hits.length / pmc)));
+											pg.gotoPage(1);
+										});
+									}
+								} catch (e) {}
+							};
+							if (sBtn) sBtn.addEventListener(lib.config.touchscreen ? "touchend" : "click", guFind);
+							sInput.addEventListener("keydown", function (e) {
+								if (e.key === "Enter") guFind();
+							});
+						}
+					} catch (e) {
+						console.error("[蛊真人] 选将搜索挂载失败", e);
+					}
+
 					const hasGu = dialog.buttons.some(function (btn) {
 						const info = lib.character[btn.link];
 						return info && typeof info.img === "string" && info.img.indexOf("extension/蛊真人/") === 0;
@@ -62,6 +140,8 @@ export default function () {
 							const info = lib.character[btn.link];
 							if (!info || info.hp !== dialog.__guHp) return false;
 						}
+						// 搜索与体力筛选叠加：命中集之外的直接藏掉
+						if (dialog.__guHits && dialog.__guHits.indexOf(btn) < 0) return false;
 						return true;
 					};
 
@@ -103,6 +183,8 @@ export default function () {
 						return a - b;
 					});
 					const bar = ui.create.div(".gu-hp-filter");
+
+					dialog.__guHpBar = bar;
 					bar.style.cssText = "margin-top:6px;text-align:center;";
 					bar.setAttribute("title", "按体力（转数）筛选");
 					hps.forEach(function (hp) {
@@ -116,6 +198,10 @@ export default function () {
 								const s = bar.children[i];
 								s.classList.toggle("thundertext", !!dialog.__guHp && s.hp === dialog.__guHp);
 							}
+							// 与搜索互斥：点体力档等于重新筛，关键词一并清掉，否则两者取交集只剩空
+							dialog.__guHits = null;
+							const sBox = dialog.querySelector(".searcher input");
+							if (sBox) sBox.value = "";
 							refresh();
 						});
 					});
@@ -2742,7 +2828,7 @@ export default function () {
 					const cards = target.getCards("h");
 					if (!cards.length) return;
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.showCards(card, "吐信");
+					await player.viewCards("吐信：" + get.translation(target) + " 的一张随机手牌", [card]);
 				},
 			},
 					"蛇行": {
@@ -3108,16 +3194,37 @@ export default function () {
 				},
 			},
 					"冰封": {
-				trigger: { source: "damageEnd" },
+				trigger: { source: "damageEnd", global: ["phaseBeforeStart", "phaseAfter"] },
 				forced: true,
 				filter(event, player, name) {
+					if (name === "phaseBeforeStart") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0 && target.isTurnedOver();
+					}
+					if (name === "phaseAfter") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0;
+					}
 					if (name && name !== "damageEnd") return false;
 					if (!event.num || event.num <= 0) return false;
 					if (typeof event.hasNature !== "function" || !event.hasNature("ice")) return false;
 					return !!event.player && event.player !== player && event.player.isAlive();
 				},
 				content(event, trigger, player) {
+					if (event.triggername === "phaseBeforeStart") {
+						const target = trigger.player;
+						if (target.skipList && typeof target.skipList.includes === "function" && target.skipList.includes("phaseUse")) {
+							target.skipList.remove("phaseUse");
+						}
+						target.setMark("gu_freeze", 0);
+						return;
+					}
+					if (event.triggername === "phaseAfter") {
+						trigger.player.setMark("gu_freeze", 0);
+						return;
+					}
 					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.setMark("gu_freeze", 1);
 					trigger.player.skip("phaseUse");
 				},
 			},
@@ -4834,7 +4941,7 @@ export default function () {
 					const cards = target.getCards("h");
 					if (!cards.length) return;
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.showCards(card, "电眼");
+					await player.viewCards("电眼：" + get.translation(target) + " 的一张随机手牌", [card]);
 				},
 			},
 					"电光": {
@@ -5102,16 +5209,37 @@ export default function () {
 				},
 			},
 					"棺封": {
-				trigger: { source: "damageEnd" },
+				trigger: { source: "damageEnd", global: ["phaseBeforeStart", "phaseAfter"] },
 				forced: true,
 				filter(event, player, name) {
+					if (name === "phaseBeforeStart") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0 && target.isTurnedOver();
+					}
+					if (name === "phaseAfter") {
+						const target = event.player;
+						return !!target && target !== player && target.countMark("gu_freeze") > 0;
+					}
 					if (name && name !== "damageEnd") return false;
 					if (!event.num || event.num <= 0) return false;
 					if (typeof event.hasNature !== "function" || !event.hasNature("ice")) return false;
 					return !!event.player && event.player !== player && event.player.isAlive();
 				},
 				content(event, trigger, player) {
+					if (event.triggername === "phaseBeforeStart") {
+						const target = trigger.player;
+						if (target.skipList && typeof target.skipList.includes === "function" && target.skipList.includes("phaseUse")) {
+							target.skipList.remove("phaseUse");
+						}
+						target.setMark("gu_freeze", 0);
+						return;
+					}
+					if (event.triggername === "phaseAfter") {
+						trigger.player.setMark("gu_freeze", 0);
+						return;
+					}
 					if (!trigger || event.triggername !== "damageEnd") return;
+					trigger.player.setMark("gu_freeze", 1);
 					trigger.player.skip("phaseUse");
 				},
 			},

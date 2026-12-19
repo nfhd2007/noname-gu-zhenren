@@ -162,6 +162,16 @@ function mkP(opt = {}) {
 			p.hp -= num;
 		},
 		skip: (phase) => {
+			// 贴近真实：skipList.add(phase)，阶段事件跑起来时才 remove（gameEvent.js:259-262）
+			p.skipList = p.skipList || [];
+			if (typeof p.skipList.remove !== "function") {
+				p.skipList.remove = function (x) {
+					const i = this.indexOf(x);
+					if (i >= 0) this.splice(i, 1);
+					return this;
+				};
+			}
+			if (!p.skipList.includes(phase)) p.skipList.push(phase);
 			p.__skipped = phase;
 		},
 		addSkill: (s) => {
@@ -821,6 +831,22 @@ const sk = (id, name) => {
 	ok("棺封 不认普通伤", seal.filter(dmg(mkP({ name: "x" }), 1, null, [], mkP({})), mkP({}), "damageEnd") === false);
 	seal.content({ triggername: "damageEnd" }, iceEvt, mkP({}));
 	ok("棺封 令目标跳过出牌阶段", frozen.__skipped === "phaseUse", frozen.__skipped);
+	ok("棺封 记下待跳标记", frozen.countMark("gu_freeze") === 1, frozen.countMark("gu_freeze"));
+	// 翻面整回合被跳过时，出牌阶段事件不会创建 → 必须由 phaseBeforeStart 撤掉 skip，否则连跳两轮
+	frozen.turnedOver = true;
+	const preEv = { name: "phase", player: frozen };
+	ok("棺封 翻面回合进 phaseBeforeStart", seal.filter(preEv, mkP({}), "phaseBeforeStart") === true);
+	ok("棺封 正常回合不进 phaseBeforeStart（没被翻面）", seal.filter({ name: "phase", player: mkP({ name: "别人" }) }, mkP({}), "phaseBeforeStart") === false);
+	seal.content({ triggername: "phaseBeforeStart" }, preEv, mkP({}));
+	ok("棺封 翻面时撤掉 skip", !frozen.skipList.includes("phaseUse"), frozen.skipList);
+	ok("棺封 翻面时清标记", frozen.countMark("gu_freeze") === 0, frozen.countMark("gu_freeze"));
+	// 正常回合：阶段真跑起来 → 出牌阶段被跳 → 回合结束（phaseAfter）清标记
+	const normal = mkP({ name: "正常冻" });
+	seal.content({ triggername: "damageEnd" }, dmg(normal, 1, "ice", [], mkP({})), mkP({}));
+	ok("棺封 正常回合标记在", normal.countMark("gu_freeze") === 1);
+	ok("棺封 phaseAfter 认这标记", seal.filter({ name: "phase", player: normal }, mkP({}), "phaseAfter") === true);
+	seal.content({ triggername: "phaseAfter" }, { name: "phase", player: normal }, mkP({}));
+	ok("棺封 回合结束清标记", normal.countMark("gu_freeze") === 0, normal.countMark("gu_freeze"));
 }
 
 // 三只侦察/传讯：结构正确即可（AI 是否主动用属于实机范畴）
