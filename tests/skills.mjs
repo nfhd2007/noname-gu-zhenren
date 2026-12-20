@@ -165,6 +165,10 @@ function mkP(opt = {}) {
 			};
 			return self;
 		},
+		disableSkill: (skill) => {
+			// 贴近真实：技能名落到 disabledSkills 的**键**上，值里放"原因"（这里不关心）
+			p.disabledSkills[skill] ??= [];
+		},
 		awakenSkill: (name) => {
 			p.__awakened = name;
 			if (!p.awakenedSkills.includes(name)) p.awakenedSkills.push(name);
@@ -589,12 +593,12 @@ const sk = (id, name) => {
 	ok("火毒 不认非【杀】牌", bonus.filter(t2, p, "damageBegin3") === false, t2.card);
 }
 
-// 骨刺：无限距离 + 有甲才挑 + 属性伤 +1
+// 骨刺：近身贴脸（只 +1）+ 有甲才挑 + 属性伤 +1
 {
 	const { obj: pierce } = sk("骨刺蛊", "骨刺");
 	const { obj: brittle } = sk("骨刺蛊", "骨脆");
 	const p = mkP({});
-	ok("骨刺 攻击范围 +9", pierce.mod.attackRange(p, 1) === 10, pierce.mod.attackRange(p, 1));
+	ok("骨刺 攻击范围 +1（贴档，不再无限）", pierce.mod.attackRange(p, 1) === 2, pierce.mod.attackRange(p, 1));
 
 	const armored = mkP({ name: "有甲", cards: 1 });
 	armored.countCards = (pos) => (pos === "e" ? 1 : 0);
@@ -1252,16 +1256,18 @@ const sk = (id, name) => {
 		return s.code;
 	};
 
-	const zm = anySk(core, "小光蛊", "照明");
-	ok("照明 挂在准备阶段", !!zm.trigger && zm.trigger.player === "phaseZhunbeiBegin");
-	ok("照明 不再是出牌阶段看手牌", !zm.enable && !zm.filterTarget);
+	const zm = anySk(core, "小光蛊", "添光");
+	ok("添光 挂全局 useCard", !!zm.trigger && zm.trigger.global === "useCard");
+	ok("添光 每回合限一次", zm.usable === 1);
 	const me = mkP({ name: "光" });
-	me.chooseToGuanxing = (n) => {
-		me.__n = n;
-		return { forResult: () => Promise.resolve({}) };
-	};
-	await zm.content(skEvt("照明", "phaseZhunbeiBegin"), {}, me);
-	ok("照明 只看牌堆顶 1 张", me.__n === 1, me.__n);
+	const foe = mkP({ name: "刀" });
+	ok("添光 不问自己出杀", zm.filter({ card: { name: "sha" }, player: me }, me) === false);
+	ok("添光 别人出杀时可发动", zm.filter({ card: { name: "sha" }, player: foe }, me) === true);
+	ok("添光 不管锦囊", zm.filter({ card: { name: "huogong" }, player: foe }, me) === false);
+	const trig = { card: { name: "sha" }, player: foe, baseDamage: 1 };
+	await zm.content({}, trig, me);
+	ok("添光 弃一张牌后此杀伤害+1", trig.baseDamage === 2, trig.baseDamage);
+	ok("添光 确实弃了一张", me.__discarded === 1, me.__discarded);
 
 	const ys = anySk(core, "猫眼蛊", "夜视");
 	ok("夜视 挂 useCardToTargeted", (ys.trigger.player || []).includes("useCardToTargeted"));
@@ -1351,6 +1357,51 @@ const sk = (id, name) => {
 
 	globalThis.ui = prevUi;
 	game.getGlobalHistory = prevGGH;
+}
+
+// ================= 2.44 贴合原著：小光改助攻 / 玉骨一次性 / 银舍消耗 / 距离三档 =================
+{
+	// 月光蛊：远程命中摸牌，不再拆牌
+	const yue = core.find((x) => x.id === "月光蛊").skills[0].code;
+	const p = mkP({ name: "月" });
+	const far = mkP({ name: "远" });
+	const near = mkP({ name: "近" });
+	p.distanceTo = (t) => (t === far ? 3 : 1);
+	ok("月刃 攻击范围仍是无距离（+9）", yue.mod.attackRange(p, 1) === 10, yue.mod.attackRange(p, 1));
+	ok("月刃 远程命中才摸牌", yue.filter({ card: { name: "sha" }, num: 1, player: far }, p) === true);
+	ok("月刃 贴身命中不摸牌", yue.filter({ card: { name: "sha" }, num: 1, player: near }, p) === false);
+	ok("月刃 已不再拆牌", !yue.content.toString().includes("discardPlayerCard"));
+	await yue.content({}, { player: far }, p);
+	ok("月刃 远程命中摸了 1 张", p.__drawn === 1, p.__drawn);
+
+	// 月芒蛊：远档，无距离
+	const { obj: mang } = sk("月芒蛊", "芒刺");
+	ok("芒刺 无距离（远档）", mang.mod.attackRange(p, 1) === 10, mang.mod.attackRange(p, 1));
+
+	// 玉骨蛊：挡一次就碎，温养弃牌修回来
+	const yg = byId("玉骨蛊").skills.find((x) => x.name === "玉骨").code;
+	const wy = byId("玉骨蛊").skills.find((x) => x.name === "温养").code;
+	const g = mkP({ name: "骨" });
+	const evt = { num: 2 };
+	ok("玉骨 未碎时可挡", yg.filter(evt, g) === true);
+	await yg.content({}, evt, g);
+	ok("玉骨 挡下后伤害归零", evt.num === 0, evt.num);
+	ok("玉骨 挡下后技能碎裂", !!g.disabledSkills["玉骨"]);
+	ok("玉骨 碎后不再挡", yg.filter({ num: 2 }, g) === false);
+	ok("温养 碎后可发动", wy.filter({}, g) === true);
+	await wy.content({}, {}, g);
+	ok("温养 弃牌后玉骨复原", !g.disabledSkills["玉骨"]);
+	ok("温养 复原时回了血", g.hp === g.maxHp, g.hp);
+	ok("温养 复原后 filter 关掉", wy.filter({}, g) === false);
+
+	// 白银舍利：一次性拔高底蕴
+	const { obj: yin } = sk("白银舍利蛊", "银舍");
+	const s2 = mkP({ name: "银", hp: 2, maxHp: 2 });
+	ok("银舍 未用时可用", yin.filter({ name: "phaseUse" }, s2) === true);
+	await yin.content({}, { name: "phaseUse" }, s2);
+	ok("银舍 用后体力上限+2", s2.maxHp === 4, s2.maxHp);
+	ok("银舍 用后记入 awakenedSkills", s2.awakenedSkills.includes("银舍"));
+	ok("银舍 用后 filter 挡住第二次", yin.filter({ name: "phaseUse" }, s2) === false);
 }
 
 // ---------- 结果 ----------

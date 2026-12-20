@@ -17,7 +17,7 @@ export const entries = [
 			{
 				name: "月刃",
 				kind: "custom",
-				info: "锁定技，你使用【杀】无距离限制；你的【杀】造成伤害后，你弃置受伤害角色一张牌。",
+				info: "锁定技，你使用【杀】无距离限制；你的【杀】造成伤害后，若目标与你距离大于1，你摸一张牌。",
 				code: {
 					mod: {
 						attackRange: function attackRange(player, range) {
@@ -28,10 +28,10 @@ export const entries = [
 						source: "damageSource",
 					},
 					filter: function filter(event, player) {
-							return event.card && get.name(event.card) == "sha" && event.num > 0 && event.player.countCards("he") > 0;
+							return event.card && get.name(event.card) == "sha" && event.num > 0 && player.distanceTo(event.player) > 1;
 						},
 					content: async function content(event, trigger, player) {
-							await player.discardPlayerCard(trigger.player, "he", true);
+							await player.draw();
 						},
 				},
 			},
@@ -190,18 +190,32 @@ export const entries = [
 		rank: 1,
 		family: "月",
 		tier: "core",
-		desc: "米粒大小的暖白色光团，内藏一对极小的透明薄翅。催动后散出柔和光亮，是最常见的照明蛊",
+		desc: "米粒大小的暖白色光团，内藏一对极小的透明薄翅。原著里它专给月刃添光，一点白光落在别人的刀锋上，杀伤便翻倍",
 		art: {
 			kind: "own",
 			file: "小光蛊.jpg",
 		},
 		skills: [
 			{
-				name: "照明",
-				kind: "template",
-				template: "peekTop",
-				params: { count: 1 },
-				info: "准备阶段，你可以观看牌堆顶的一张牌（照明只照亮眼前一步，看不了别人的手牌）。",
+				name: "添光",
+				kind: "custom",
+				info: "其他角色使用【杀】时，你可以弃置一张手牌，令此【杀】伤害+1（每回合限一次）。",
+				code: {
+					trigger: {
+						global: "useCard",
+					},
+					usable: 1,
+					filter: function filter(event, player) {
+							return !!event.card && get.name(event.card) == "sha" && event.player != player && player.countCards("h") > 0;
+						},
+					check: function check(event, player) {
+							return event.player.isFriendOf(player) ? 1 : -1;
+						},
+					content: async function content(event, trigger, player) {
+							await player.chooseToDiscard("h", "添光：弃置一张手牌，令此【杀】伤害+1", 1, true).forResult();
+							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
+						},
+				},
 			},
 		],
 	},

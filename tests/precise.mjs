@@ -40,6 +40,8 @@
 			targets: o.targets || [],
 			marks: {},
 			storage: {},
+			awakenedSkills: [],
+			disabledSkills: {},
 			log: [],
 			skipList: [],
 			turnedOver: false,
@@ -77,6 +79,26 @@
 			},
 			hasSkillTag(tag) {
 				return tag === "guPoisonImmune" ? this.poisonImmune : false;
+			},
+			awakenSkill(name) {
+				if (!this.awakenedSkills.includes(name)) this.awakenedSkills.push(name);
+				this.log.push("awaken:" + name);
+			},
+			disableSkill(name) {
+				this.disabledSkills[name] = this.disabledSkills[name] || [];
+				this.log.push("disable:" + name);
+			},
+			enableSkill(name) {
+				delete this.disabledSkills[name];
+				this.log.push("enable:" + name);
+			},
+			gainMaxHp(n = 1) {
+				this.maxHp += n;
+				this.log.push("gainMaxHp:" + n);
+			},
+			recover(n = 1) {
+				this.hp = Math.min(this.maxHp, this.hp + n);
+				this.log.push("recover:" + n);
 			},
 			isDamaged() {
 				return this.hp < this.maxHp;
@@ -378,7 +400,7 @@
 	{
 		const P = mk();
 		const s = lib.skill["骨刺"];
-		ok("骨刺 攻击范围 1→10", s.mod.attackRange(P, 1) === 10);
+		ok("骨刺 攻击范围 1→2（贴档，不再无限）", s.mod.attackRange(P, 1) === 2);
 		const t = dmg(2, { target: mk({ equip: 1 }), source: P, card: { name: "sha" } });
 		ok("骨刺 filter 认「杀 + 目标有装备」", s.filter(t, P) === true);
 		await run("骨刺", "damageBegin3", t, P);
@@ -419,7 +441,7 @@
 
 		// 月芒蛊（二转）：范围+4、有装备+1
 		const s3 = lib.skill["芒刺"];
-		ok("芒刺 攻击范围 1→5（不再是+9）", s3.mod.attackRange(mk(), 1) === 5, s3.mod.attackRange(mk(), 1));
+		ok("芒刺 攻击范围 1→10（远档：无距离）", s3.mod.attackRange(mk(), 1) === 10, s3.mod.attackRange(mk(), 1));
 		const P3 = mk();
 		const t3 = dmg(2, { target: mk({ equip: 1 }), source: P3, card: { name: "sha" } });
 		await run("芒刺", "damageBegin3", t3, P3);
@@ -456,17 +478,16 @@
 		ok("冰晶 手牌多1张即 3→1（gap 默认未变）", a8.num === 1, a8.num);
 	}
 
-	// ===== 白银舍利蛊（2.32 压强度）：首伤-1 / 弃牌回血 / 首次受伤后回血 =====
+	// ===== 白银舍利蛊（2.44 改回原著）：一次性消耗，拔高空窍底蕴 =====
 	{
 		const P = mk({ hp: 2, maxHp: 3 });
 		const s = lib.skill["银舍"];
-		const a = dmg(2, { target: P });
-		ok("银舍 首伤 filter", s.filter(a, P, "damageBegin3") === true);
-		await run("银舍", "damageBegin3", a, P);
-		ok("银舍 首伤 2→1（不再全域-1）", a.num === 1, a.num);
-		ok("银舍 记录本回合已减", P.countMark("gu_silver") === 1);
-		const b = dmg(2, { target: P });
-		ok("银舍 同回合第二段伤害不再减（多段可磨穿）", s.filter(b, P, "damageBegin3") === false);
+		ok("银舍 未消耗时可用", s.filter({ name: "phaseUse" }, P) === true);
+		await run("银舍", "phaseUse", { name: "phaseUse" }, P);
+		ok("银舍 消耗后体力上限 +2", P.maxHp === 5, P.maxHp);
+		ok("银舍 消耗后回 2 点血", P.hp === 4, P.hp);
+		ok("银舍 消耗后记入 awakenedSkills", P.awakenedSkills.includes("银舍"));
+		ok("银舍 用掉之后 filter 挡住第二次", s.filter({ name: "phaseUse" }, P) === false);
 
 		const s5 = lib.skill["银辉"];
 		ok("银辉 有牌且已受伤可发动", s5.filter({}, mk({ hand: 1, hp: 2, maxHp: 3 })) === true);

@@ -580,15 +580,26 @@ export const entries = [
 		rank: 3,
 		family: "骨",
 		tier: "rank3",
-		desc: "三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕，碎了也能自己长回去",
+		desc: "三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕。原著里是一次性蛊，碎一次就得重新养",
 		art: GU,
 		skills: [
 			{
 				name: "玉骨",
-				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1。",
+				kind: "custom",
+				info: "锁定技，你受到伤害时，防止此伤害，然后「玉骨」碎裂（失去此技能）。",
+				code: {
+					trigger: {
+						player: "damageBegin3",
+					},
+					forced: true,
+					filter: function filter(event, player) {
+							return !(player.disabledSkills && player.disabledSkills["玉骨"]) && event.num > 0;
+						},
+					content: async function content(event, trigger, player) {
+							trigger.num = 0;
+							player.disableSkill("玉骨");
+						},
+				},
 			},
 			{
 				name: "玉碎",
@@ -599,10 +610,21 @@ export const entries = [
 			},
 			{
 				name: "温养",
-				kind: "template",
-				template: "idleReward",
-				params: { kind: "recover", count: 1 },
-				info: "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+				kind: "custom",
+				info: "回合结束时，若「玉骨」已碎，你可以弃置一张牌，令其复原并回复1点体力。",
+				code: {
+					trigger: {
+						player: "phaseEnd",
+					},
+					filter: function filter(event, player) {
+							return !!(player.disabledSkills && player.disabledSkills["玉骨"]) && player.countCards("h") > 0;
+						},
+					content: async function content(event, trigger, player) {
+							await player.chooseToDiscard("h", "温养：弃置一张牌，修复玉骨并回复1点体力", 1, true).forResult();
+							player.enableSkill("玉骨");
+							await player.recover();
+						},
+				},
 			},
 		],
 	},
@@ -788,15 +810,15 @@ export const entries = [
 		rank: 3,
 		family: "甲",
 		tier: "rank3",
-		desc: "三转蛊虫，舍利子外裹一层白银，光一照邪祟自散，伤口也跟着收口",
+		desc: "三转蛊虫，舍利子外裹一层白银，光一照邪祟自散。原著里是一次性蛊，一枚五万元石，烧掉只为拔高空窍底蕴",
 		art: JIA,
 		skills: [
 			{
 				name: "银舍",
 				kind: "template",
-				template: "armorOnce",
-				params: { value: 1, key: "gu_silver" },
-				info: "锁定技，每回合你受到的第一点伤害-1。",
+				template: "relicHp",
+				params: { up: 2 },
+				info: "限定技，出牌阶段，你可以消耗这枚舍利：体力上限+2并回复2点体力，用掉就没有了。",
 			},
 			{
 				name: "银辉",
@@ -962,8 +984,8 @@ export const entries = [
 				name: "骨刺",
 				kind: "template",
 				template: "rangePierce",
-				params: { range: 9, value: 0 },
-				info: "锁定技，你的攻击范围+9。",
+				params: { range: 1, value: 0 },
+				info: "锁定技，你的攻击范围+1（贴身捅人，够不到远处）。",
 			},
 			{
 				name: "穿刺",

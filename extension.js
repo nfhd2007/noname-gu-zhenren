@@ -298,9 +298,9 @@ export default function () {
 						hp: 1,
 						maxHp: 1,
 						hujia: 0,
-						skills: ["照明"],
+						skills: ["添光"],
 						img: "extension/蛊真人/小光蛊.jpg",
-						trashBin: ["des:米粒大小的暖白色光团，内藏一对极小的透明薄翅。催动后散出柔和光亮，是最常见的照明蛊"],
+						trashBin: ["des:米粒大小的暖白色光团，内藏一对极小的透明薄翅。原著里它专给月刃添光，一点白光落在别人的刀锋上，杀伤便翻倍"],
 					},
 					"祛毒蛊": {
 						sex: "none",
@@ -1100,7 +1100,7 @@ export default function () {
 						hujia: 0,
 						skills: ["玉骨", "玉碎", "温养"],
 						img: "extension/蛊真人/玉骨蛊.jpg",
-						trashBin: ["des:三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕，碎了也能自己长回去"],
+						trashBin: ["des:三转蛊虫，一身骨骼温润如白玉，刀斧加身只留一道白痕。原著里是一次性蛊，碎一次就得重新养"],
 					},
 					"飞骨盾": {
 						sex: "none",
@@ -1160,7 +1160,7 @@ export default function () {
 						hujia: 0,
 						skills: ["银舍", "银辉", "净障"],
 						img: "extension/蛊真人/白银舍利蛊.jpg",
-						trashBin: ["des:三转蛊虫，舍利子外裹一层白银，光一照邪祟自散，伤口也跟着收口"],
+						trashBin: ["des:三转蛊虫，舍利子外裹一层白银，光一照邪祟自散。原著里是一次性蛊，一枚五万元石，烧掉只为拔高空窍底蕴"],
 					},
 					"兜率花蛊": {
 						sex: "none",
@@ -1534,10 +1534,10 @@ export default function () {
 							source: "damageSource",
 						},
 						filter: function filter(event, player) {
-							return event.card && get.name(event.card) == "sha" && event.num > 0 && event.player.countCards("he") > 0;
+							return event.card && get.name(event.card) == "sha" && event.num > 0 && player.distanceTo(event.player) > 1;
 						},
 						content: async function content(event, trigger, player) {
-							await player.discardPlayerCard(trigger.player, "he", true);
+							await player.draw();
 						},
 					},
 					"水箭速射": {
@@ -1616,12 +1616,22 @@ export default function () {
 							await player.draw();
 						},
 					},
-					"照明": {
-				trigger: { player: "phaseZhunbeiBegin" },
-				content(event, trigger, player) {
-					player.chooseToGuanxing(1);
-				},
-			},
+					"添光": {
+						trigger: {
+							global: "useCard",
+						},
+						usable: 1,
+						filter: function filter(event, player) {
+							return !!event.card && get.name(event.card) == "sha" && event.player != player && player.countCards("h") > 0;
+						},
+						check: function check(event, player) {
+							return event.player.isFriendOf(player) ? 1 : -1;
+						},
+						content: async function content(event, trigger, player) {
+							await player.chooseToDiscard("h", "添光：弃置一张手牌，令此【杀】伤害+1", 1, true).forResult();
+							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
+						},
+					},
 					"净毒": {
 						trigger: {
 							player: "damageBegin3",
@@ -2536,7 +2546,7 @@ export default function () {
 					"芒刺": {
 				mod: {
 					attackRange(player, num) {
-						return num + 4;
+						return num + 9;
 					},
 				},
 				trigger: { source: "damageBegin3" },
@@ -4068,20 +4078,18 @@ export default function () {
 				},
 			},
 					"玉骨": {
-				trigger: { player: "damageBegin3" },
-				filter(event, player, name) {
-					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
-					if (name && name !== "damageBegin3") return false;
-					return typeof event.hasNature === 'function' && !event.hasNature();
-				},
-				content(event, trigger, player) {
-					// 伤害数值挂在 trigger（damage 事件）上
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num = Math.max(0, trigger.num - 1);
-				},
-				forced: true,
-				ai: { neg: true },
-			},
+						trigger: {
+							player: "damageBegin3",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+							return !(player.disabledSkills && player.disabledSkills["玉骨"]) && event.num > 0;
+						},
+						content: async function content(event, trigger, player) {
+							trigger.num = 0;
+							player.disableSkill("玉骨");
+						},
+					},
 					"玉碎": {
 				trigger: { player: "damageEnd" },
 				filter(event, player) {
@@ -4093,16 +4101,18 @@ export default function () {
 				},
 			},
 					"温养": {
-				trigger: { player: "phaseEnd" },
-				forced: true,
-				filter(event, player, name) {
-					if (name && name !== "phaseEnd") return false;
-					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
-				},
-				content(event, trigger, player) {
-					if (player.hp < player.maxHp) player.recover();
-				},
-			},
+						trigger: {
+							player: "phaseEnd",
+						},
+						filter: function filter(event, player) {
+							return !!(player.disabledSkills && player.disabledSkills["玉骨"]) && player.countCards("h") > 0;
+						},
+						content: async function content(event, trigger, player) {
+							await player.chooseToDiscard("h", "温养：弃置一张牌，修复玉骨并回复1点体力", 1, true).forResult();
+							player.enableSkill("玉骨");
+							await player.recover();
+						},
+					},
 					"飞盾": {
 				trigger: { global: "damageBegin3" },
 				usable: 1,
@@ -4396,34 +4406,27 @@ export default function () {
 				},
 			},
 					"银舍": {
-				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
-				forced: true,
-				filter(event, player, name) {
-					if (name === "phaseBegin") {
-						return player.countMark("gu_silver") > 0;
-					}
-					if (name === "damageEnd") {
-						return false;
-					}
-					if (name && name !== "damageBegin3") return false;
-					return player.countMark("gu_silver") < 1;
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "metal",
+				filter(event, player) {
+					return !player.awakenedSkills.includes("银舍");
 				},
 				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_silver", 0, false);
-						
-						return;
-					}
-					if (event.triggername === "damageEnd") {
-						
-						return;
-					}
-					if (event.triggername !== "damageBegin3") return;
-					player.addMark("gu_silver", 1, false);
-					trigger.num = Math.max(0, trigger.num - 1);
+					player.awakenSkill("银舍");
+					player.gainMaxHp(2);
+					player.recover(2);
+					player.addMark("gu_relic", 1, false);
+					player.enableSkill("银舍" + "_awake");
 				},
-				ai: { neg: true },
+				mod: {
+					cardEnabled2(card, player) {
+						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
+					},
+				},
+				ai: { order: 5, result: { player: 2 } },
 			},
 					"银辉": {
 				enable: "phaseUse",
@@ -4690,7 +4693,7 @@ export default function () {
 					"骨刺": {
 				mod: {
 					attackRange(player, num) {
-						return num + 9;
+						return num + 1;
 					},
 				},
 				trigger: { source: "damageBegin3" },
@@ -5896,7 +5899,7 @@ export default function () {
 				},
 				translate: {
 					"月刃": "月刃",
-					"月刃_info": "锁定技，你使用【杀】无距离限制；你的【杀】造成伤害后，你弃置受伤害角色一张牌。",
+					"月刃_info": "锁定技，你使用【杀】无距离限制；你的【杀】造成伤害后，若目标与你距离大于1，你摸一张牌。",
 					"水箭速射": "水箭速射",
 					"水箭速射_info": "出牌阶段限两次，你可以将一张手牌当作【杀】使用（无距离限制）。",
 					"石肤": "石肤",
@@ -5905,8 +5908,8 @@ export default function () {
 					"木愈_info": "锁定技，你受到伤害后，进行一次判定，若结果为红色，你回复1点体力。",
 					"醇养": "醇养",
 					"醇养_info": "锁定技，你的手牌上限+2；回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
-					"照明": "照明",
-					"照明_info": "准备阶段，你可以观看牌堆顶的一张牌（照明只照亮眼前一步，看不了别人的手牌）。",
+					"添光": "添光",
+					"添光_info": "其他角色使用【杀】时，你可以弃置一张手牌，令此【杀】伤害+1（每回合限一次）。",
 					"净毒": "净毒",
 					"净毒_info": "锁定技，你受到属性伤害时，此伤害-1（最低为0）。",
 					"夜视": "夜视",
@@ -6006,7 +6009,7 @@ export default function () {
 					"鬃撞": "鬃撞",
 					"鬃撞_info": "出牌阶段限两次，你可以将一张【闪】当【杀】使用。",
 					"芒刺": "芒刺",
-					"芒刺_info": "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
+					"芒刺_info": "锁定技，你的【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
 					"月华": "月华",
 					"月华_info": "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌；若你本回合已使用过【杀】，改为摸一张牌。",
 					"旋枪": "旋枪",
@@ -6174,11 +6177,11 @@ export default function () {
 					"僵直": "僵直",
 					"僵直_info": "锁定技，你计算与其他角色的距离+1。",
 					"玉骨": "玉骨",
-					"玉骨_info": "锁定技，你受到的非属性伤害-1。",
+					"玉骨_info": "锁定技，你受到伤害时，防止此伤害，然后「玉骨」碎裂（失去此技能）。",
 					"玉碎": "玉碎",
 					"玉碎_info": "锁定技，你受到伤害后，伤害来源失去1点体力。",
 					"温养": "温养",
-					"温养_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+					"温养_info": "回合结束时，若「玉骨」已碎，你可以弃置一张牌，令其复原并回复1点体力。",
 					"飞盾": "飞盾",
 					"飞盾_info": "每回合限一次，其他角色受到伤害时，你可以弃置一张牌，令此伤害-1。",
 					"骨壁": "骨壁",
@@ -6212,7 +6215,7 @@ export default function () {
 					"长眠": "长眠",
 					"长眠_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
 					"银舍": "银舍",
-					"银舍_info": "锁定技，每回合你受到的第一点伤害-1。",
+					"银舍_info": "限定技，出牌阶段，你可以消耗这枚舍利：体力上限+2并回复2点体力，用掉就没有了。",
 					"银辉": "银辉",
 					"银辉_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
 					"净障": "净障",
@@ -6242,7 +6245,7 @@ export default function () {
 					"火毒": "火毒",
 					"火毒_info": "锁定技，你使用【杀】造成的伤害+1。",
 					"骨刺": "骨刺",
-					"骨刺_info": "锁定技，你的攻击范围+9。",
+					"骨刺_info": "锁定技，你的攻击范围+1（贴身捅人，够不到远处）。",
 					"穿刺": "穿刺",
 					"穿刺_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张牌。",
 					"骨脆": "骨脆",

@@ -134,7 +134,7 @@
 	ok("三星洞 他人算我+1", modv("洞天", "globalTo", O, H, 1) === 2);
 	ok("大蜥屋 他人算我+1", modv("屋重", "globalTo", O, H, 1) === 2);
 	ok("钢筋 僵直 我算他人距离+1", modv("僵直", "globalFrom", H, O, 1) === 2);
-	ok("骨刺 攻击范围+9 → 10", modv("骨刺", "attackRange", H, 1) === 10);
+	ok("骨刺 攻击范围+1（贴档）→ 2", modv("骨刺", "attackRange", H, 1) === 2);
 	ok("飞剑传书 破空 范围+2 → 3", modv("破空", "attackRange", H, 1) === 3);
 	ok("剑影 攻击范围+1 → 2", modv("剑影", "attackRange", H, 1) === 2);
 	ok("大蜥屋 藏身上限+2 → 7", modv("藏身", "maxHandcard", H, 5) === 7);
@@ -173,13 +173,13 @@
 	let r;
 	r = dmg("蜥甲", 3, null, proxy(H, {})); // H 手牌数与体力关系未知，先测不高于体力的情况
 	ok("蜥甲 减伤≥1", r.num <= 2);
-	r = dmg("蜥甲", 3, null, proxy(H, { countCards: () => 9 }));
+	r = dmg("蜥甲", 3, null, proxy(H, { countCards: () => 9, hp: 3 }));
 	ok("蜥甲 手牌>体力时 3伤→1", r.num === 1);
 	r = dmg("骨脆", 2, "fire");
 	ok("骨脆 属性伤+1 → 3", r.num === 3);
 	r = dmg("骨脆", 2, null);
 	ok("骨脆 非属性伤不变 → 2", r.num === 2);
-	r = dmg("爪钝", 2, null);
+	r = dmg("爪钝", 2, null, proxy(H, { countCards: () => 1 }));
 	ok("爪钝 有手牌时不变 → 2", r.num === 2);
 	r = dmg("爪钝", 2, null, proxy(H, { countCards: () => 0 }));
 	ok("爪钝 无手牌时-1 → 1", r.num === 1);
