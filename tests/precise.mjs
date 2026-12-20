@@ -84,9 +84,12 @@
 				if (!this.awakenedSkills.includes(name)) this.awakenedSkills.push(name);
 				this.log.push("awaken:" + name);
 			},
-			disableSkill(name) {
-				this.disabledSkills[name] = this.disabledSkills[name] || [];
-				this.log.push("disable:" + name);
+			disableSkill(reason, name) {
+				// 真实签名 disableSkill(原因, 目标技能)；只传一个参数时函数空转
+				const key = typeof name === "string" ? name : reason;
+				this.disabledSkills[key] = this.disabledSkills[key] || [];
+				if (!this.disabledSkills[key].includes(reason)) this.disabledSkills[key].push(reason);
+				this.log.push("disable:" + key);
 			},
 			enableSkill(name) {
 				delete this.disabledSkills[name];

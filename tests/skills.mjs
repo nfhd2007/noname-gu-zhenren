@@ -165,9 +165,11 @@ function mkP(opt = {}) {
 			};
 			return self;
 		},
-		disableSkill: (skill) => {
-			// 贴近真实：技能名落到 disabledSkills 的**键**上，值里放"原因"（这里不关心）
-			p.disabledSkills[skill] ??= [];
+		disableSkill: (reason, name) => {
+			// 贴近真实：disableSkill(原因, 目标技能)——只传一个参数时目标为 undefined，函数空转
+			const key = typeof name === "string" ? name : reason;
+			p.disabledSkills[key] ??= [];
+			if (!p.disabledSkills[key].includes(reason)) p.disabledSkills[key].push(reason);
 		},
 		awakenSkill: (name) => {
 			p.__awakened = name;
@@ -1387,6 +1389,7 @@ const sk = (id, name) => {
 	await yg.content({}, evt, g);
 	ok("玉骨 挡下后伤害归零", evt.num === 0, evt.num);
 	ok("玉骨 挡下后技能碎裂", !!g.disabledSkills["玉骨"]);
+	ok("玉骨 碎裂写进了原因（不是空数组，否则框架仍算可用）", (g.disabledSkills["玉骨"] || []).includes("玉骨"), g.disabledSkills["玉骨"]);
 	ok("玉骨 碎后不再挡", yg.filter({ num: 2 }, g) === false);
 	ok("温养 碎后可发动", wy.filter({}, g) === true);
 	await wy.content({}, {}, g);

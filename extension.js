@@ -4087,7 +4087,9 @@ export default function () {
 						},
 						content: async function content(event, trigger, player) {
 							trigger.num = 0;
-							player.disableSkill("玉骨");
+							// 注意签名是 disableSkill(原因, 目标技能)：只传一个参数时第二个是 undefined，
+							// 函数直接空转，技能根本不会被禁掉（2.44 实机就是这么没生效的）
+							player.disableSkill("玉骨", "玉骨");
 						},
 					},
 					"玉碎": {
