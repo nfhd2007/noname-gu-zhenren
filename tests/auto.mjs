@@ -421,10 +421,11 @@
 		}
 	}
 	// 已知的「副本宿主」限制白名单：这些技能会走到框架里强依赖真实实例/DOM 的路径
-	// （$give 的 listenTransition 取 getLeft、game.addVideo 取 itemtype、player.line 取坐标），
-	// 用 Object.create 出来的副本跑必然抛 Illegal invocation 或挂到超时 —— 与扩展实现无关。
-	// 它们的目标/交互已于 2.27 逐条真机验收，这里显式列出并跳过，不做假绿。
-	const known = ["光牢蛊/光牢", "飞剑传书蛊/飞书", "电眼蛊/电眼", "电文纸鹤蛊/驿传", "元老蛊/元老", "蓝鸟冰棺蛊/冰棺", "胆识蛊/胆魄", "言而无信蛊/无信"];
+	// （$give 的 listenTransition 取 getLeft、game.addVideo 取 itemtype、player.line 取坐标，
+	//  viewCards/viewHandcards 走真实对话框），用 Object.create 出来的副本跑必然抛
+	//  Illegal invocation 或挂到超时 —— 与扩展实现无关。
+	// 它们的目标/交互已于 2.27 逐条真机验收，「目眩」的看牌同样只能真机看，这里显式列出并跳过，不做假绿。
+	const known = ["光牢蛊/光牢", "飞剑传书蛊/飞书", "电眼蛊/电眼", "电眼蛊/目眩", "电文纸鹤蛊/驿传", "元老蛊/元老", "蓝鸟冰棺蛊/冰棺", "胆识蛊/胆魄", "言而无信蛊/无信"];
 	const real = bad.filter((b) => !known.some((k) => b.startsWith(k)));
 	ok(
 		"全库三转 content 冒烟：" +

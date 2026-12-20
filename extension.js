@@ -3270,19 +3270,17 @@ export default function () {
 				ai: { neg: true },
 			},
 					"化魅": {
-				trigger: { player: "damageBegin3" },
-				filter(event, player, name) {
-					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
-					if (name && name !== "damageBegin3") return false;
-					return typeof event.hasNature === 'function' && !event.hasNature();
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
 				},
-				content(event, trigger, player) {
-					// 伤害数值挂在 trigger（damage 事件）上
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num = Math.max(0, trigger.num - 1);
+				async content(event, trigger, player) {
+					const source = trigger.source;
+					if (!source || source.countCards("he") === 0) return;
+					const result = await player.chooseBool("是否弃置伤害来源一张牌？").forResult();
+					if (!result.bool) return;
+					await player.discardPlayerCard({ target: source, position: "he", forced: true, filterOk: () => true });
 				},
-				forced: true,
-				ai: { neg: true },
 			},
 					"魅息": {
 				trigger: { player: "phaseEnd" },
@@ -5051,9 +5049,19 @@ export default function () {
 				},
 			},
 					"目眩": {
-				trigger: { player: "phaseZhunbeiBegin" },
-				content(event, trigger, player) {
-					player.chooseToGuanxing(2);
+				trigger: { source: "damageEnd" },
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (typeof event.hasNature !== "function" || !event.hasNature("thunder")) return false;
+					return !!event.player && event.player !== player && event.player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					const target = trigger.player;
+					if (!target || target.countCards("h") === 0) return;
+					const cards = target.getCards("h");
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.viewCards(get.translation(target) + " 的一张随机手牌", [card]);
 				},
 			},
 					"目击": {
@@ -5825,7 +5833,7 @@ export default function () {
 					"凝霜": "凝霜",
 					"凝霜_info": "锁定技，你受到的冰属性伤害-1。",
 					"化魅": "化魅",
-					"化魅_info": "锁定技，你受到的非属性伤害-1。",
+					"化魅_info": "你受到伤害后，可弃置伤害来源一张牌。",
 					"魅息": "魅息",
 					"魅息_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
 					"缠绕": "缠绕",
@@ -6037,7 +6045,7 @@ export default function () {
 					"电光": "电光",
 					"电光_info": "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
 					"目眩": "目眩",
-					"目眩_info": "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+					"目眩_info": "锁定技，你造成雷属性伤害后，观看受伤角色的一张随机手牌。",
 					"目击": "目击",
 					"目击_info": "出牌阶段限一次，你可以观看一名其他角色的手牌。",
 					"洞悉": "洞悉",

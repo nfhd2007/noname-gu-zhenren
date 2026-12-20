@@ -1373,6 +1373,57 @@ const randView = ({ label = "吐信" } = {}) =>
 				},
 			}`);
 
+/** 你受到伤害后，可弃置伤害来源一张牌（木魅：缠人，碰它就得掉东西） */
+const hurtDiscardSource = () =>
+	raw(`{
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					const source = trigger.source;
+					if (!source || source.countCards("he") === 0) return;
+					const result = await player.chooseBool("是否弃置伤害来源一张牌？").forResult();
+					if (!result.bool) return;
+					await player.discardPlayerCard({ target: source, position: "he", forced: true, filterOk: () => true });
+				},
+			}`);
+
+/** 你受到伤害后，可观看伤害来源的手牌（目击：挨了一下，反倒看得更清） */
+const viewHandOnHurt = () =>
+	raw(`{
+				trigger: { player: "damageEnd" },
+				filter(event, player) {
+					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					const source = trigger.source;
+					if (!source || source.countCards("h") === 0) return;
+					const result = await player.chooseBool("是否观看伤害来源的手牌？").forResult();
+					if (!result.bool) return;
+					await player.viewHandcards(source);
+				},
+			}`);
+
+/** 你造成 nature 属性伤害后，观看受伤角色的一张随机手牌（电眼：霹雳过处，底细自现） */
+const naturePeek = ({ nature = "thunder" } = {}) =>
+	raw(`{
+				trigger: { source: "damageEnd" },
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					if (typeof event.hasNature !== "function" || !event.hasNature(${JSON.stringify(nature)})) return false;
+					return !!event.player && event.player !== player && event.player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					const target = trigger.player;
+					if (!target || target.countCards("h") === 0) return;
+					const cards = target.getCards("h");
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.viewCards(get.translation(target) + " 的一张随机手牌", [card]);
+				},
+			}`);
+
 /** 回合结束获得一个标记，上限 limit（九叶生机草「叶」／气囊蛊「气」） */
 const leafToken = ({ limit = 3, key = "gu_leaf" } = {}) =>
 	raw(`{
@@ -2150,6 +2201,9 @@ export const templates = {
 	emptyDraw,
 	poisonGive,
 	randView,
+	hurtDiscardSource,
+	viewHandOnHurt,
+	naturePeek,
 	leafToken,
 	leafTokenStart,
 	leafHeal,

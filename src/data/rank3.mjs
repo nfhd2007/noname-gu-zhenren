@@ -65,9 +65,9 @@ export const entries = [
 			{
 				name: "化魅",
 				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1。",
+				template: "hurtDiscardSource",
+				params: {},
+				info: "你受到伤害后，可弃置伤害来源一张牌。",
 			},
 			{
 				name: "魅息",
@@ -1275,9 +1275,9 @@ export const entries = [
 			{
 				name: "目眩",
 				kind: "template",
-				template: "peekTop",
-				params: { count: 2 },
-				info: "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+				template: "naturePeek",
+				params: { nature: "thunder" },
+				info: "锁定技，你造成雷属性伤害后，观看受伤角色的一张随机手牌。",
 			},
 		],
 	},

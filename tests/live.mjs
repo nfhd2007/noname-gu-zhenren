@@ -94,7 +94,6 @@
 	// 期望值表：[技能, 无属性, 火, 冰, 雷]
 	const natureTable = [
 		["凝霜", false, false, true, false], // 仅冰伤
-		["化魅", true, false, false, false], // 仅非属性
 		["天蓬", true, false, false, false],
 		["金罡", true, false, false, false],
 		["罡气", false, false, false, true], // 仅雷伤
@@ -226,6 +225,8 @@
 	const timing = [
 		["冰封", "damageEnd"],
 		["存声", "damageEnd"],
+		["化魅", "damageEnd"],
+		["目眩", "damageEnd"],
 		["魅息", "phaseEnd"],
 		["余音", "phaseEnd"],
 		["酒香", "phaseEnd"],

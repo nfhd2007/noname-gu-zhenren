@@ -916,6 +916,53 @@ const sk = (id, name) => {
 	ok("电眼 准备阶段触发", !!eye.trigger && eye.trigger.player === "phaseZhunbeiBegin");
 }
 
+// 木魅「化魅」改版：受伤后弃伤害来源一张牌（旧版是"非属性伤害-1"，和天蓬玉骨撞款）
+{
+	const { obj: hua } = sk("木魅蛊", "化魅");
+	ok("化魅 挂在 damageEnd", (hua.trigger.player || []).includes("damageEnd"));
+	ok("化魅 已不再减伤（无 mod）", !hua.mod);
+	const me = mkP({ name: "木魅" });
+	const atk = mkP({ name: "攻方", cards: 2 });
+	ok("化魅 无伤害来源不发动", hua.filter(dmg(me, 2, null, [], null), me, "damageEnd") === false);
+	ok("化魅 来源是自己不发动", hua.filter(dmg(me, 2, null, [], me), me, "damageEnd") === false);
+	const noCard = mkP({ name: "空手", cards: 0 });
+	ok("化魅 来源无牌不发动", hua.filter(dmg(me, 2, null, [], noCard), me, "damageEnd") === false);
+	ok("化魅 有来源有牌可发动", hua.filter(dmg(me, 2, null, [], atk), me, "damageEnd") === true);
+	me.discardPlayerCard = (arg) => {
+		me.__dpc = arg;
+		return Promise.resolve();
+	};
+	await hua.content({}, dmg(me, 2, null, [], atk), me);
+	ok("化魅 弃伤害来源一张牌", !!me.__dpc && me.__dpc.target === atk, me.__dpc && me.__dpc.target && me.__dpc.target.name);
+	ok("化魅 从 he 区弃、由发动者挑", !!me.__dpc && me.__dpc.position === "he" && me.__dpc.forced === true, me.__dpc);
+	const pass2 = mkP({ name: "木魅2", boolAnswer: false });
+	pass2.discardPlayerCard = () => {
+		throw new Error("放弃后不该弃牌");
+	};
+	await hua.content({}, dmg(pass2, 2, null, [], atk), pass2);
+	ok("化魅 放弃则不动对方牌", true);
+}
+
+// 电眼「目眩」改版：造成雷属性伤害后看受伤角色一张随机手牌（旧版是准备阶段观星2，与目击「洞悉」完全撞参数）
+{
+	const { obj: xuan } = sk("电眼蛊", "目眩");
+	ok("目眩 造伤后触发", (xuan.trigger.source || []).includes("damageEnd"));
+	const eye = mkP({ name: "电眼" });
+	const victim = mkP({ name: "受伤者", cards: 2 });
+	victim.getCards = (pos) => (pos === "h" ? [{ name: "sha" }, { name: "shan" }] : []);
+	ok("目眩 雷伤且目标有手牌可触发", xuan.filter(dmg(victim, 1, "thunder", [], eye), eye, "damageEnd") === true);
+	ok("目眩 非雷伤不触发", xuan.filter(dmg(victim, 1, "fire", [], eye), eye, "damageEnd") === false);
+	const empty = mkP({ name: "空空" });
+	empty.getCards = () => [];
+	empty.countCards = () => 0;
+	ok("目眩 目标无手牌不触发", xuan.filter(dmg(empty, 1, "thunder", [], eye), eye, "damageEnd") === false);
+	eye.viewCards = async (title, cards) => {
+		eye.__seen = cards ? cards.length : 0;
+	};
+	await xuan.content({}, dmg(victim, 1, "thunder", [], eye), eye);
+	ok("目眩 只看一张随机手牌", eye.__seen === 1, eye.__seen);
+}
+
 // ================= 批 10b：机制系五只 =================
 // 胆识：壮魂（回1摸1）/ 胆魄（本回合不能成为杀目标）/ 一瞬（限定技上限+3）
 {
