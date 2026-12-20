@@ -3422,32 +3422,40 @@ export default function () {
 						enable: "phaseUse",
 						usable: 1,
 						filter: function filter(event, player) {
-							const pile = ui.discardPile;
-							if (!pile || !pile.childNodes.length) return false;
+							const pile = Array.from(ui.discardPile.childNodes);
+							if (!pile.length) return false;
+							const atPile = function (pos) {
+									if (Array.isArray(pos)) return pos.includes(ui.discardPile);
+									return pos === ui.discardPile;
+								};
 							const used = game.getGlobalHistory("useCard", function (evt) {
-									return !!evt.card && evt.card.parent === pile;
+									return !!evt.card && pile.includes(evt.card);
 								});
 							if (used.length) return true;
 							return game.filterPlayer(function (p) {
 									return p.getHistory("lose", function (evt) {
-											return evt.position === pile && !!evt.cards && evt.cards.some(function (c) {
-													return c.parent === pile;
+											return atPile(evt.position) && !!evt.cards && evt.cards.some(function (c) {
+													return pile.includes(c);
 												});
 										}).length > 0;
 								}).length > 0;
 						},
 						content: async function content(event, trigger, player) {
-							const pile = ui.discardPile;
+							const pile = Array.from(ui.discardPile.childNodes);
+							const atPile = function (pos) {
+									if (Array.isArray(pos)) return pos.includes(ui.discardPile);
+									return pos === ui.discardPile;
+								};
 							const list = [];
 							const add = function (c) {
-									if (c && c.parent === pile && !list.includes(c)) list.push(c);
+									if (c && pile.includes(c) && !list.includes(c)) list.push(c);
 								};
 							game.getGlobalHistory("useCard").forEach(function (evt) {
 									add(evt.card);
 								});
 							game.filterPlayer(function (p) {
 									p.getHistory("lose").forEach(function (evt) {
-											if (evt.cards) evt.cards.forEach(add);
+											if (atPile(evt.position) && evt.cards) evt.cards.forEach(add);
 										});
 								});
 							if (!list.length) return;

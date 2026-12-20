@@ -1195,9 +1195,10 @@ const sk = (id, name) => {
 	ok("留影 弃牌堆为空时不可发动", ying.filter({}, me) === false);
 
 	const c1 = { name: "sha", id: "c1" };
-	c1.parent = pile;
+	// 关键回归点：真机弃牌堆里 card.parent 是 undefined（不是 ui.discardPile），
+	// 所以判定只能靠 ui.discardPile.childNodes 是否含该牌，绝不能依赖 parent
 	pile.childNodes.push(c1);
-	ok("留影 堆里有牌但本回合没有牌进堆时不可发动", ying.filter({}, me) === false);
+	ok("留影 弃牌堆牌的 parent 为 undefined 时仍被识别（2.36 实机 bug 回归）", ying.filter({}, me) === false && typeof c1.parent === "undefined");
 
 	game.getGlobalHistory = (key) => (key === "useCard" ? [{ card: c1 }] : [{ card: c1 }]);
 	ok("留影 本回合有牌进堆时可发动", ying.filter({}, me) === true);
@@ -1215,6 +1216,14 @@ const sk = (id, name) => {
 	ok("留影 候选只含本回合进堆的牌", !!asked && asked.cards.length === 1 && asked.cards[0] === c1, asked && asked.cards.length);
 	ok("留影 选择框为强制单张", !!asked && asked.forced === true && Array.isArray(asked.sel) && asked.sel[0] === 1 && asked.sel[1] === 1);
 	ok("留影 选中的牌被收入手牌", !!gained && gained.length === 1 && gained[0] === c1);
+
+	// 前几轮就在堆里的旧牌不应进候选
+	const old = { name: "tao", id: "old" };
+	pile.childNodes.push(old);
+	asked = null;
+	game.getGlobalHistory = (key) => (key === "useCard" ? [{ card: c1 }] : [{ card: c1 }]);
+	await ying.content({}, {}, me);
+	ok("留影 堆中旧牌不进候选", !!asked && asked.cards.length === 1 && asked.cards[0] === c1, asked && asked.cards.length);
 
 	globalThis.ui = prevUi;
 	game.getGlobalHistory = prevGGH;
