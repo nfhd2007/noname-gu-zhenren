@@ -447,7 +447,7 @@ export const entries = [
 				kind: "template",
 				template: "relicHp",
 				params: { up: 2 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你不能再使用【桃】。",
+				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；用掉就没有了。",
 			},
 			{
 				name: "铁壳",

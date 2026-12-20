@@ -1322,6 +1322,13 @@ const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
  *  注意：awakenSkill 会把技能本身 disable（player.js:11228 用技能名做 disabledSkills 的键），
  *  而本技能的 mod 也在同一个技能对象上——不补 enableSkill 的话，「之后不能使用【桃】」整条会失效。
  *  修法：awaken 之后立刻 enableSkill 把它放回来保住 mod，一次性改由 awakenedSkills 判断。 */
+/**
+ * 限定技：一次性拔高体力上限（舍利蛊）。
+ * 用掉即废，**不要**再调 enableSkill(name + "_awake")：那会把 awakenSkill 刚写进
+ * disabledSkills 的值清掉，技能当场复活、按钮不置灰（2.45 实机现象）。
+ * 原先挂在 mod 上的"不能再出【桃】"也一并去掉——技能被禁用后 mod 本来就不参与计算，
+ * 而原著里的舍利蛊也只有"一次性"这一个代价，没有禁桃这回事。
+ */
 const relicHp = ({ up = 1, __name } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -1337,12 +1344,6 @@ const relicHp = ({ up = 1, __name } = {}) =>
 					player.gainMaxHp(${up});
 					player.recover(${up});
 					player.addMark("gu_relic", 1, false);
-					player.enableSkill(${JSON.stringify(__name)} + "_awake");
-				},
-				mod: {
-					cardEnabled2(card, player) {
-						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
-					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			}`);

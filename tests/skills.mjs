@@ -1240,10 +1240,13 @@ const sk = (id, name) => {
 
 	const { obj: sheli } = sk("青铜舍利蛊", "舍利");
 	const r = mkP({ name: "青", hp: 3, maxHp: 3 });
-	ok("舍利 未发动时能出桃", sheli.mod.cardEnabled2({ name: "tao" }, r) !== false);
 	await sheli.content(skEvt("舍利", "phaseUse"), { name: "phaseUse" }, r);
-	ok("舍利 发动后不能出桃（mod 保留）", sheli.mod.cardEnabled2({ name: "tao" }, r) === false);
-	ok("舍利 发动后技能回到可用技能表", !("舍利" in r.disabledSkills), r.disabledSkills);
+	ok("舍利 用后记入 awakenedSkills", r.awakenedSkills.includes("舍利"));
+	ok(
+		"舍利 用后真的被禁用（disabledSkills 有值，按钮才置灰）",
+		!!(r.disabledSkills["舍利"] || []).length,
+		r.disabledSkills
+	);
 }
 
 // ================= P2 语义纠偏：照明 / 夜视 / 记诵 不再都是"预知" =================

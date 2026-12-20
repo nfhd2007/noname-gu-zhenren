@@ -2474,12 +2474,6 @@ export default function () {
 					player.gainMaxHp(1);
 					player.recover(1);
 					player.addMark("gu_relic", 1, false);
-					player.enableSkill("舍利" + "_awake");
-				},
-				mod: {
-					cardEnabled2(card, player) {
-						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
-					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -3137,12 +3131,6 @@ export default function () {
 					player.gainMaxHp(2);
 					player.recover(2);
 					player.addMark("gu_relic", 1, false);
-					player.enableSkill("赤铁" + "_awake");
-				},
-				mod: {
-					cardEnabled2(card, player) {
-						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
-					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -4421,12 +4409,6 @@ export default function () {
 					player.gainMaxHp(2);
 					player.recover(2);
 					player.addMark("gu_relic", 1, false);
-					player.enableSkill("银舍" + "_awake");
-				},
-				mod: {
-					cardEnabled2(card, player) {
-						if (get.name(card) === "tao" && player.countMark("gu_relic") > 0) return false;
-					},
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -6001,7 +5983,7 @@ export default function () {
 					"隐石": "隐石",
 					"隐石_info": "锁定技，其他角色计算与你的距离+1；你使用【杀】后，本回合此技能失效。",
 					"舍利": "舍利",
-					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；之后你不能再使用【桃】。",
+					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；用掉就没有了。",
 					"寿元": "寿元",
 					"寿元_info": "",
 					"跳僵": "跳僵",
@@ -6071,7 +6053,7 @@ export default function () {
 					"窍壁": "窍壁",
 					"窍壁_info": "锁定技，你的手牌上限+1。",
 					"赤铁": "赤铁",
-					"赤铁_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你不能再使用【桃】。",
+					"赤铁_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；用掉就没有了。",
 					"铁壳": "铁壳",
 					"铁壳_info": "锁定技，每回合你受到的第一点非属性伤害-1；你不能使用或打出【闪】。",
 					"增寿": "增寿",

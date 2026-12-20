@@ -82,6 +82,8 @@
 			},
 			awakenSkill(name) {
 				if (!this.awakenedSkills.includes(name)) this.awakenedSkills.push(name);
+				// 贴近真实：awakenSkill 内部就是 disableSkill(name + "_awake", name)
+				this.disableSkill(name + "_awake", name);
 				this.log.push("awaken:" + name);
 			},
 			disableSkill(reason, name) {
@@ -491,6 +493,7 @@
 		ok("银舍 消耗后回 2 点血", P.hp === 4, P.hp);
 		ok("银舍 消耗后记入 awakenedSkills", P.awakenedSkills.includes("银舍"));
 		ok("银舍 用掉之后 filter 挡住第二次", s.filter({ name: "phaseUse" }, P) === false);
+		ok("银舍 用后真的被禁用（disabledSkills 有值，按钮才置灰）", !!(P.disabledSkills["银舍"] || []).length, P.disabledSkills);
 
 		const s5 = lib.skill["银辉"];
 		ok("银辉 有牌且已受伤可发动", s5.filter({}, mk({ hand: 1, hp: 2, maxHp: 3 })) === true);
