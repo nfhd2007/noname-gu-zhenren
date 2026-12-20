@@ -25,6 +25,8 @@ const get = {
 	color: () => "red",
 	// 手写技能（kind: custom）的 code 直接引用游戏全局 get，测试里没有作用域，挂到 globalThis
 	type2: (c) => (c && c.type) || (c && c.name === "sha" ? "basic" : "trick"),
+	// 牌的大类：延时锦囊在无名杀里 type 本身就是 delay（get/index.js:3234 只在 method==="trick" 时才映射成 trick）
+	type: (c) => (c && c.type) || (c && c.name === "sha" ? "basic" : c && c.name === "lebu" ? "delay" : "trick"),
 };
 globalThis.get = get;
 const game = {
@@ -914,6 +916,34 @@ const sk = (id, name) => {
 	ok("纸薄 手牌上限 -1", thin.mod.maxHandcard(mkP({}), 3) === 2, thin.mod.maxHandcard(mkP({}), 3));
 	const { obj: eye } = sk("电眼蛊", "电眼");
 	ok("电眼 准备阶段触发", !!eye.trigger && eye.trigger.player === "phaseZhunbeiBegin");
+}
+
+// 目击「洞悉」改版：被普通锦囊指定时看使用者一张手牌，每回合限一次（旧版是准备阶段观星2）
+{
+	const { obj: dong } = sk("目击蛊", "洞悉");
+	const trigs = JSON.stringify(dong.trigger.player);
+	ok("洞悉 挂在 useCardToTargeted", trigs.includes("useCardToTargeted"));
+	ok("洞悉 挂 phaseBegin 清标记", trigs.includes("phaseBegin"));
+	const me3 = mkP({ name: "目击" });
+	const caster = mkP({ name: "施法者", cards: 2 });
+	caster.getCards = (pos) => (pos === "h" ? [{ name: "sha" }, { name: "shan" }] : []);
+	ok("洞悉 被【火攻】指定可发动", dong.filter({ card: { name: "huogong" }, player: caster }, me3, "useCardToTargeted") === true);
+	ok("洞悉 被【杀】指定不发动", dong.filter({ card: { name: "sha" }, player: caster }, me3, "useCardToTargeted") === false);
+	ok("洞悉 被延时锦囊【乐不思蜀】指定不发动", dong.filter({ card: { name: "lebu" }, player: caster }, me3, "useCardToTargeted") === false);
+	ok("洞悉 装备牌不发动", dong.filter({ card: { type: "equip" }, player: caster }, me3, "useCardToTargeted") === false);
+	ok("洞悉 自己用自己的锦囊不发动", dong.filter({ card: { name: "wuzhong" }, player: me3 }, me3, "useCardToTargeted") === false);
+	const mute = mkP({ name: "空手施法者", cards: 0 });
+	ok("洞悉 使用者无手牌不发动", dong.filter({ card: { name: "huogong" }, player: mute }, me3, "useCardToTargeted") === false);
+	me3.viewCards = async (title, cards) => {
+		me3.__seen = cards ? cards.length : 0;
+	};
+	await dong.content({ triggername: "useCardToTargeted" }, { card: { name: "huogong" }, player: caster }, me3);
+	ok("洞悉 观看施法者一张随机手牌", me3.__seen === 1, me3.__seen);
+	ok("洞悉 触发后本回合标记 +1", me3.countMark("gu_trickview") === 1, me3.countMark("gu_trickview"));
+	ok("洞悉 同回合第二次不再发动", dong.filter({ card: { name: "juedou" }, player: caster }, me3, "useCardToTargeted") === false);
+	await dong.content({ triggername: "phaseBegin" }, {}, me3);
+	ok("洞悉 回合开始清标记", me3.countMark("gu_trickview") === 0);
+	ok("洞悉 新回合可再次发动", dong.filter({ card: { name: "juedou" }, player: caster }, me3, "useCardToTargeted") === true);
 }
 
 // 木魅「化魅」改版：受伤后弃伤害来源一张牌（旧版是"非属性伤害-1"，和天蓬玉骨撞款）

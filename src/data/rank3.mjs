@@ -1288,7 +1288,7 @@ export const entries = [
 		rank: 3,
 		family: "虫",
 		tier: "rank3",
-		desc: "三转蛊虫，孤眼独睁，见过了便记住了，反倒是动手会坏了自己的耳目",
+		desc: "三转蛊虫，孤眼独睁，被谁点了名就先把他看个透，反倒是自己动手会坏了耳目",
 		art: CHONG,
 		skills: [
 			{
@@ -1301,9 +1301,9 @@ export const entries = [
 			{
 				name: "洞悉",
 				kind: "template",
-				template: "peekTop",
-				params: { count: 2 },
-				info: "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+				template: "trickTargetPeek",
+				params: {},
+				info: "锁定技，每回合限一次，你成为普通锦囊牌的目标时，观看该牌使用者的一张随机手牌。",
 			},
 			{
 				name: "明察",

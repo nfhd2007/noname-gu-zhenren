@@ -44,7 +44,7 @@
 	// player.marks 是 UI 上的标记图标（DOM 节点），不是逻辑数据 —— 清标记必须走 storage。
 	const GU_MARKS = [
 		"gu_gangjin", "gu_yingyi", "gu_winghurt", "gu_kui", "gu_cao", "gu_poison",
-		"gu_life", "gu_view", "gu_zangsheng", "gu_fei", "gu_armor", "gu_zangsheng_used",
+		"gu_life", "gu_view", "gu_zangsheng", "gu_fei", "gu_armor", "gu_zangsheng_used", "gu_trickview",
 	];
 	const clearGuMarks = (p) => {
 		for (const k of Object.keys(p.storage || {})) {
@@ -227,6 +227,7 @@
 		["存声", "damageEnd"],
 		["化魅", "damageEnd"],
 		["目眩", "damageEnd"],
+		["洞悉", "useCardToTargeted"],
 		["魅息", "phaseEnd"],
 		["余音", "phaseEnd"],
 		["酒香", "phaseEnd"],

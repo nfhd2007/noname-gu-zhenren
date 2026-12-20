@@ -1310,7 +1310,7 @@ export default function () {
 						hujia: 0,
 						skills: ["目击", "洞悉", "明察"],
 						img: "extension/蛊真人/目击蛊.jpg",
-						trashBin: ["des:三转蛊虫，孤眼独睁，见过了便记住了，反倒是动手会坏了自己的耳目"],
+						trashBin: ["des:三转蛊虫，孤眼独睁，被谁点了名就先把他看个透，反倒是自己动手会坏了耳目"],
 					},
 					"电文纸鹤蛊": {
 						sex: "none",
@@ -5083,9 +5083,28 @@ export default function () {
 				ai: { order: 1, result: { player: 0.5 } },
 			},
 					"洞悉": {
-				trigger: { player: "phaseZhunbeiBegin" },
+				trigger: { player: ["useCardToTargeted", "phaseBegin"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_trickview") > 0;
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card || !event.player || event.player === player) return false;
+					if (get.type(event.card) !== "trick") return false;
+					if (player.countMark("gu_trickview") > 0) return false;
+					return event.player.countCards("h") > 0;
+				},
 				content(event, trigger, player) {
-					player.chooseToGuanxing(2);
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_trickview", 0, false);
+						return;
+					}
+					const src = trigger.player;
+					if (!src || src.countCards("h") === 0) return;
+					player.addMark("gu_trickview", 1, false);
+					const cards = src.getCards("h");
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
 				},
 			},
 					"明察": {
@@ -6049,7 +6068,7 @@ export default function () {
 					"目击": "目击",
 					"目击_info": "出牌阶段限一次，你可以观看一名其他角色的手牌。",
 					"洞悉": "洞悉",
-					"洞悉_info": "准备阶段开始时，你可以观看牌堆顶两张牌并调整顺序。",
+					"洞悉_info": "锁定技，每回合限一次，你成为普通锦囊牌的目标时，观看该牌使用者的一张随机手牌。",
 					"明察": "明察",
 					"明察_info": "锁定技，回合结束时，若你本回合未造成伤害，你摸一张牌。",
 					"鹤讯": "鹤讯",

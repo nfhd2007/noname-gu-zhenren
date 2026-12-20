@@ -1389,19 +1389,33 @@ const hurtDiscardSource = () =>
 				},
 			}`);
 
-/** 你受到伤害后，可观看伤害来源的手牌（目击：挨了一下，反倒看得更清） */
-const viewHandOnHurt = () =>
+/** 成为普通锦囊牌的目标时，观看该牌使用者一张随机手牌；每回合限一次
+ *  （目击：被谁点了名，就先把他看穿。延时锦囊的 type 本身就是 "delay"，
+ *   只认 "trick" 天然把乐不思蜀、闪电排除在外，不必再查 subtype） */
+const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 	raw(`{
-				trigger: { player: "damageEnd" },
-				filter(event, player) {
-					return event.num > 0 && !!event.source && event.source !== player && event.source.countCards("h") > 0;
+				trigger: { player: ["useCardToTargeted", "phaseBegin"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
+					if (name && name !== "useCardToTargeted") return false;
+					if (!event.card || !event.player || event.player === player) return false;
+					if (get.type(event.card) !== "trick") return false;
+					if (player.countMark(${JSON.stringify(key)}) > 0) return false;
+					return event.player.countCards("h") > 0;
 				},
-				async content(event, trigger, player) {
-					const source = trigger.source;
-					if (!source || source.countCards("h") === 0) return;
-					const result = await player.chooseBool("是否观看伤害来源的手牌？").forResult();
-					if (!result.bool) return;
-					await player.viewHandcards(source);
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark(${JSON.stringify(key)}, 0, false);
+						return;
+					}
+					const src = trigger.player;
+					if (!src || src.countCards("h") === 0) return;
+					player.addMark(${JSON.stringify(key)}, 1, false);
+					const cards = src.getCards("h");
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
 				},
 			}`);
 
@@ -2202,7 +2216,7 @@ export const templates = {
 	poisonGive,
 	randView,
 	hurtDiscardSource,
-	viewHandOnHurt,
+	trickTargetPeek,
 	naturePeek,
 	leafToken,
 	leafTokenStart,
