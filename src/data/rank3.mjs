@@ -48,7 +48,7 @@ export const entries = [
 				kind: "template",
 				template: "reduceDamage",
 				params: { value: 1, nature: "ice" },
-				info: "锁定技，你受到的冰属性伤害-1。",
+				info: "锁定技，当你受到冰属性伤害时，此伤害-1。",
 			},
 		],
 	},
@@ -67,7 +67,7 @@ export const entries = [
 				kind: "template",
 				template: "hurtDiscardSource",
 				params: {},
-				info: "你受到伤害后，可弃置伤害来源一张牌。",
+				info: "当你受到伤害后，你可以弃置伤害来源一张牌。",
 			},
 			{
 				name: "魅息",
@@ -140,7 +140,7 @@ export const entries = [
 			{
 				name: "留影",
 				kind: "custom",
-				info: "出牌阶段限一次，你可以观看弃牌堆，获得其中一张本回合进入弃牌堆的牌（把刚刚消散的影收进蛊里）。",
+				info: "出牌阶段限一次，你可以观看弃牌堆，获得其中一张本回合进入弃牌堆的牌。",
 				code: {
 					enable: "phaseUse",
 					usable: 1,
@@ -223,7 +223,7 @@ export const entries = [
 				kind: "template",
 				template: "reduceDamage",
 				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1。",
+				info: "锁定技，当你受到非属性伤害时，此伤害-1。",
 			},
 			{
 				name: "水甲",
@@ -263,7 +263,7 @@ export const entries = [
 				kind: "template",
 				template: "damageBonus",
 				params: { value: 1 },
-				info: "锁定技，你的【杀】造成的伤害+1。",
+				info: "锁定技，你使用【杀】造成的伤害+1。",
 			},
 			{
 				name: "酒香",
@@ -289,7 +289,7 @@ export const entries = [
 				kind: "template",
 				template: "damageBonus",
 				params: { value: 1 },
-				info: "锁定技，你的【杀】造成的伤害+1。",
+				info: "锁定技，你使用【杀】造成的伤害+1。",
 			},
 			{
 				name: "气散",
@@ -329,7 +329,7 @@ export const entries = [
 				kind: "template",
 				template: "storeHandcard",
 				params: { limit: 3 },
-				info: "回合结束时，你可以将手牌置于武将牌上，每张令你的手牌上限+1，最多三张。",
+				info: "回合结束时，你可以将至多三张手牌置于武将牌上，每张令你的手牌上限+1。",
 			},
 			{
 				name: "屋窄",
@@ -468,7 +468,7 @@ export const entries = [
 				kind: "template",
 				template: "armorOnce",
 				params: { value: 1, key: "gu_yingyi", markOnHit: "gu_winghurt" },
-				info: "锁定技，每回合你受到的第一点伤害-1；你受到伤害后，本回合【鹰翼】失效。",
+				info: "锁定技，每回合你受到的第一点伤害-1；当你受到伤害后，本回合〖鹰翼〗失效。",
 			},
 		],
 	},
@@ -501,7 +501,7 @@ export const entries = [
 				kind: "template",
 				template: "gainMaxHp",
 				params: { value: 1, __name: "骨肉" },
-				info: "限定技，出牌阶段，你可以令你的体力上限+1并回复1点体力。",
+				info: "限定技，出牌阶段，你可以加1点体力上限并回复1点体力。",
 			},
 		],
 	},
@@ -520,14 +520,14 @@ export const entries = [
 				kind: "template",
 				template: "armorCostCard",
 				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1，随后须弃置一张牌（无牌则不弃）。",
+				info: "锁定技，当你受到非属性伤害时，此伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 			},
 			{
 				name: "罡气",
 				kind: "template",
 				template: "reduceDamage",
 				params: { value: 1, nature: "thunder" },
-				info: "锁定技，你受到的雷属性伤害-1。",
+				info: "锁定技，当你受到雷属性伤害时，此伤害-1。",
 			},
 			{
 				name: "锋锐",
@@ -586,7 +586,7 @@ export const entries = [
 			{
 				name: "玉骨",
 				kind: "custom",
-				info: "锁定技，你受到伤害时，防止此伤害，然后「玉骨」碎裂（失去此技能）。",
+				info: "锁定技，当你受到伤害时，防止此伤害，然后你失去〖玉骨〗。",
 				code: {
 					trigger: {
 						player: "damageBegin3",
@@ -608,12 +608,12 @@ export const entries = [
 				kind: "template",
 				template: "reflectDamage",
 				params: { value: 1 },
-				info: "锁定技，你受到伤害后，伤害来源失去1点体力。",
+				info: "锁定技，当你受到伤害后，伤害来源失去1点体力。",
 			},
 			{
 				name: "温养",
 				kind: "custom",
-				info: "回合结束时，若「玉骨」已碎，你可以弃置一张牌，令其复原并回复1点体力。",
+				info: "回合结束时，若〖玉骨〗已失效，你可以弃置一张牌，令〖玉骨〗复原并回复1点体力。",
 				code: {
 					trigger: {
 						player: "phaseEnd",
@@ -678,14 +678,14 @@ export const entries = [
 				kind: "template",
 				template: "auraDamage",
 				params: { value: 1, nature: "ice", range: 1 },
-				info: "锁定技，你受到距离1以内的角色造成的伤害后，该角色受到1点冰属性伤害。",
+				info: "锁定技，当你受到距离1以内的角色造成的伤害后，该角色受到1点冰属性伤害。",
 			},
 			{
 				name: "冰肌",
 				kind: "template",
 				template: "reduceDamage",
 				params: { value: 1, nature: "ice" },
-				info: "锁定技，你受到的冰属性伤害-1。",
+				info: "锁定技，当你受到冰属性伤害时，此伤害-1。",
 			},
 			{
 				name: "玉容",
@@ -744,7 +744,7 @@ export const entries = [
 				kind: "template",
 				template: "leafTokenStart",
 				params: { limit: 3, key: "gu_qi", start: 1 },
-				info: "锁定技，游戏开始时你获得一个「气」；此后回合结束时获得一个「气」，至多三个。",
+				info: "锁定技，游戏开始时，你获得1枚「气」；此后回合结束时，你获得1枚「气」，至多3枚。",
 			},
 			{
 				name: "气爆",
@@ -787,7 +787,7 @@ export const entries = [
 				kind: "template",
 				template: "lifeHp",
 				params: { up: 3, handicap: 2 },
-				info: "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
+				info: "限定技，出牌阶段，你可以加3点体力上限并回复3点体力；然后你的手牌上限-2。",
 			},
 			{
 				name: "龟息",
@@ -828,7 +828,7 @@ export const entries = [
 				kind: "template",
 				template: "relicHp",
 				params: { up: 2 },
-				info: "限定技，出牌阶段，你可以消耗这枚舍利：体力上限+2并回复2点体力，用掉就没有了。",
+				info: "限定技，出牌阶段，你可以加2点体力上限并回复2点体力。",
 			},
 			{
 				name: "银辉",
@@ -868,7 +868,7 @@ export const entries = [
 				kind: "template",
 				template: "armorCostCard",
 				params: { value: 1, nature: "normal" },
-				info: "锁定技，你受到的非属性伤害-1，随后须弃置一张牌（无牌则不弃）。",
+				info: "锁定技，当你受到非属性伤害时，此伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 			},
 			{
 				name: "花开",
@@ -908,7 +908,7 @@ export const entries = [
 				kind: "template",
 				template: "burstSha",
 				params: { value: 2 },
-				info: "锁定技，出牌阶段开始时你蓄力，本阶段你使用的第一张【杀】伤害+2。",
+				info: "锁定技，出牌阶段开始时，你蓄力；本阶段你使用的第一张【杀】伤害+2。",
 			},
 		],
 	},
@@ -995,7 +995,7 @@ export const entries = [
 				kind: "template",
 				template: "rangePierce",
 				params: { range: 1, value: 0 },
-				info: "锁定技，你的攻击范围+1（贴身捅人，够不到远处）。",
+				info: "锁定技，你的攻击范围+1。",
 			},
 			{
 				name: "穿刺",
@@ -1009,7 +1009,7 @@ export const entries = [
 				kind: "template",
 				template: "armorTrade",
 				params: { value: -1, penalty: 0 },
-				info: "锁定技，你受到的属性伤害+1。",
+				info: "锁定技，当你受到属性伤害时，此伤害+1。",
 			},
 		],
 	},
@@ -1061,7 +1061,7 @@ export const entries = [
 				kind: "template",
 				template: "distanceMod",
 				params: { toOthers: -1 },
-				info: "锁定技，你到其他角色的距离-1。",
+				info: "锁定技，你计算与其他角色的距离-1。",
 			},
 			{
 				name: "雷鸣",
@@ -1075,7 +1075,7 @@ export const entries = [
 				kind: "template",
 				template: "reduceDamage",
 				params: { value: -1, nature: "thunder" },
-				info: "锁定技，你受到的雷属性伤害+1。",
+				info: "锁定技，当你受到雷属性伤害时，此伤害+1。",
 			},
 		],
 	},
@@ -1108,7 +1108,7 @@ export const entries = [
 				kind: "template",
 				template: "damageBonus",
 				params: { value: 0, emptyValue: -1 },
-				info: "锁定技，你使用【杀】造成的伤害+0；若你没有手牌，改为-1。",
+				info: "锁定技，若你没有手牌，你使用【杀】造成的伤害-1。",
 			},
 		],
 	},
@@ -1141,7 +1141,7 @@ export const entries = [
 				kind: "template",
 				template: "hpDrain",
 				params: { value: 1 },
-				info: "锁定技，你的回合开始时，你失去1点体力（体力为1时不发动）。",
+				info: "锁定技，回合开始时，若你的体力大于1，你失去1点体力。",
 			},
 		],
 	},
@@ -1174,7 +1174,7 @@ export const entries = [
 				kind: "template",
 				template: "maxHandcardWhileMark",
 				params: { value: -1, key: "gu_chong" },
-				info: "锁定技，本回合你发动过「横冲」后，你的手牌上限-1（回合结束后恢复）。",
+				info: "锁定技，本回合你发动过〖横冲〗后，你的手牌上限-1，回合结束后恢复。",
 			},
 		],
 	},
@@ -1240,7 +1240,7 @@ export const entries = [
 				kind: "template",
 				template: "damageForHp",
 				params: { value: 1, hp: 1 },
-				info: "锁定技，游戏开始时你的体力上限-1；你使用【杀】造成的伤害+1。",
+				info: "锁定技，游戏开始时，你减1点体力上限；你使用【杀】造成的伤害+1。",
 			},
 		],
 	},
@@ -1259,7 +1259,7 @@ export const entries = [
 				kind: "template",
 				template: "summonSha",
 				params: { range: 2, needUseLimit: true },
-				info: "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】（此【杀】计入本回合出杀次数）。",
+				info: "出牌阶段限一次，你可以弃置一张手牌，视为对距离2以内的一名角色使用【杀】；此【杀】计入本回合使用【杀】的次数。",
 			},
 			{
 				name: "冲势",
@@ -1295,7 +1295,7 @@ export const entries = [
 				kind: "template",
 				template: "randView",
 				params: { label: "电眼" },
-				info: "准备阶段开始时，你可以观看一名其他角色的一张随机手牌。",
+				info: "准备阶段，你可以观看一名其他角色的一张随机手牌。",
 			},
 			{
 				name: "电光",
@@ -1451,7 +1451,7 @@ export const entries = [
 			{
 				name: "琴音",
 				kind: "custom",
-				info: "出牌阶段限一次，你可以弃置一名其他角色的一张牌（琴音乱神，不必先打中人）。",
+				info: "出牌阶段限一次，你可以弃置一名其他角色的一张牌。",
 				code: {
 					enable: "phaseUse",
 					usable: 1,
@@ -1551,7 +1551,7 @@ export const entries = [
 				kind: "template",
 				template: "selfHealDraw",
 				params: { value: 1, draw: 1, needDamaged: true },
-				info: "出牌阶段限一次，若你已受伤，你可以回复 1 点体力并摸一张牌。",
+				info: "出牌阶段限一次，若你已受伤，你可以回复1点体力并摸一张牌。",
 			},
 			{
 				name: "胆魄",
@@ -1614,7 +1614,7 @@ export const entries = [
 				kind: "template",
 				template: "markPhaseCost",
 				params: { key: "gu_syan", count: 1 },
-				info: "锁定技，回合结束时若你本回合发动过「食言」，你弃一张手牌。",
+				info: "锁定技，回合结束时，若你本回合发动过〖食言〗，你弃置一张手牌。",
 			},
 		],
 		extraSkills: [
@@ -1642,14 +1642,14 @@ export const entries = [
 				kind: "template",
 				template: "puppetToken",
 				params: { limit: 1, key: "gu_kui" },
-				info: "锁定技，回合开始时，你获得 1 个「傀」（上限 1）。",
+				info: "锁定技，回合开始时，你获得1枚「傀」，至多1枚。",
 			},
 			{
 				name: "替死",
 				kind: "template",
 				template: "puppetBlock",
 				params: { key: "gu_kui", value: 2 },
-				info: "当你受到伤害时，你可以移去 1 个「傀」，令此伤害-2。",
+				info: "当你受到伤害时，你可以移去1枚「傀」，令此伤害-2。",
 			},
 			{
 				name: "枯草",
@@ -1689,7 +1689,7 @@ export const entries = [
 				kind: "template",
 				template: "markPhaseCost",
 				params: { key: "gu_hui", count: 1 },
-				info: "锁定技，回合结束时若你本回合发动过「惊魂」，你弃一张手牌。",
+				info: "锁定技，回合结束时，若你本回合发动过〖惊魂〗，你弃置一张手牌。",
 			},
 		],
 		extraSkills: [
@@ -1724,14 +1724,14 @@ export const entries = [
 				kind: "template",
 				template: "sacrificeMaxHp",
 				params: { extra: "葬生·力", value: 1 },
-				info: "限定技，出牌阶段，你可以令你的体力上限-1，本回合你的【杀】伤害+3。",
+				info: "限定技，出牌阶段，你可以减1点体力上限，本回合你使用【杀】的伤害+3。",
 			},
 			{
 				name: "反噬",
 				kind: "template",
 				template: "backlash",
 				params: { key: "gu_zangsheng", value: 1 },
-				info: "锁定技，你发动「葬生」后，每回合结束时你失去 1 点体力。",
+				info: "锁定技，你发动〖葬生〗后，每回合结束时你失去1点体力。",
 			},
 		],
 		extraSkills: [

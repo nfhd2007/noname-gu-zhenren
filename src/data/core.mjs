@@ -51,7 +51,7 @@ export const entries = [
 			{
 				name: "水箭速射",
 				kind: "custom",
-				info: "出牌阶段限两次，你可以将一张手牌当作【杀】使用（无距离限制）。",
+				info: "出牌阶段限两次，你可以将一张手牌当无距离限制的【杀】使用。",
 				code: {
 					mod: {
 						attackRange: function attackRange(player, range) {
@@ -99,7 +99,7 @@ export const entries = [
 			{
 				name: "石肤",
 				kind: "custom",
-				info: "锁定技，你受到普通【杀】造成的伤害时，此伤害-1（最低为0）。",
+				info: "锁定技，当你受到普通【杀】造成的伤害时，此伤害-1（最低为0）。",
 				code: {
 					trigger: {
 						player: "damageBegin3",
@@ -131,7 +131,7 @@ export const entries = [
 			{
 				name: "木愈",
 				kind: "custom",
-				info: "锁定技，你受到伤害后，进行一次判定，若结果为红色，你回复1点体力。",
+				info: "锁定技，当你受到伤害后，你进行判定，若结果为红色，你回复1点体力。",
 				code: {
 					trigger: {
 						player: "damageEnd",
@@ -199,7 +199,7 @@ export const entries = [
 			{
 				name: "添光",
 				kind: "custom",
-				info: "其他角色使用【杀】时，你可以弃置一张手牌，令此【杀】伤害+1（每回合限一次）。",
+				info: "每回合限一次，其他角色使用【杀】时，你可以弃置一张手牌，令此【杀】伤害+1。",
 				code: {
 					trigger: {
 						global: "useCard",
@@ -233,7 +233,7 @@ export const entries = [
 			{
 				name: "净毒",
 				kind: "custom",
-				info: "锁定技，你受到属性伤害时，此伤害-1（最低为0）。",
+				info: "锁定技，当你受到属性伤害时，此伤害-1（最低为0）。",
 				code: {
 					trigger: {
 						player: "damageBegin3",
@@ -265,7 +265,7 @@ export const entries = [
 			{
 				name: "夜视",
 				kind: "custom",
-				info: "每回合限一次，当你成为【杀】的目标后，你可以观看使用者的一张手牌（夜色里看清是谁在动手）。",
+				info: "每回合限一次，当你成为【杀】的目标后，你可以观看使用者的一张手牌。",
 				code: {
 					trigger: {
 						player: ["useCardToTargeted", "phaseBegin"],
@@ -336,7 +336,7 @@ export const entries = [
 			{
 				name: "月痕",
 				kind: "custom",
-				info: "锁定技，你使用【杀】无距离限制；你对距离 2 或更远的角色使用【杀】，此【杀】伤害+1（贴身反而没有优势）。",
+				info: "锁定技，你使用【杀】无距离限制；你对距离2或更远的角色使用【杀】，此【杀】伤害+1。",
 				code: {
 					mod: {
 						attackRange: function attackRange(player, range) {
@@ -409,7 +409,7 @@ export const entries = [
 			{
 				name: "旋刃",
 				kind: "custom",
-				info: "锁定技，你使用【杀】指定目标后，可额外指定一名与原目标距离为1的角色为目标。",
+				info: "锁定技，你使用【杀】指定目标后，你可以额外指定一名与原目标距离为1的角色为目标。",
 				code: {
 					trigger: {
 						player: "useCard2",
@@ -533,7 +533,7 @@ export const entries = [
 			{
 				name: "眠养",
 				kind: "custom",
-				info: "锁定技，你的「藏」不计入手牌上限；当你受到伤害时，你可以弃一张「藏」，令此伤害-1。",
+				info: "锁定技，你的「藏」不计入手牌上限；当你受到伤害时，你可以弃置一张「藏」，令此伤害-1。",
 				code: {
 					trigger: {
 						player: "damageBegin3",
