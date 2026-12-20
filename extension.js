@@ -5184,15 +5184,29 @@ export default function () {
 				},
 			},
 					"琴音": {
-				trigger: { source: "damageEnd" },
-				forced: true,
-				filter(event) {
-					return event.num > 0 && event.player.countCards("he") > 0;
-				},
-				async content(event, trigger, player) {
-					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
-				},
-			},
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+							return game.hasPlayer(function (current) {
+								return current !== player && current.countCards("he") > 0;
+							});
+						},
+						content: async function content(event, trigger, player) {
+							const result = await player
+								.chooseTarget("琴音：弃置一名其他角色的一张牌", function (card, self, target) {
+									return target !== self && target.countCards("he") > 0;
+								})
+								.forResult();
+							if (!result.bool || !result.targets || !result.targets.length) return;
+							await player.discardPlayerCard(result.targets[0], "he", true);
+						},
+						ai: {
+							order: 4,
+							result: {
+								target: -1,
+							},
+						},
+					},
 					"乱心": {
 				enable: "phaseUse",
 				usable: 1,
@@ -6022,7 +6036,7 @@ export default function () {
 					"训诫·禁杀": "训诫·禁杀",
 					"训诫·禁杀_info": "锁定技，本回合你不能使用【杀】。",
 					"琴音": "琴音",
-					"琴音_info": "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+					"琴音_info": "出牌阶段限一次，你可以弃置一名其他角色的一张牌（琴音乱神，不必先打中人）。",
 					"乱心": "乱心",
 					"乱心_info": "出牌阶段限一次，你可以令一名角色本回合不能使用锦囊牌。",
 					"绕梁": "绕梁",

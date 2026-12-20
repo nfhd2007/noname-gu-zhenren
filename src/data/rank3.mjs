@@ -1372,10 +1372,32 @@ export const entries = [
 		skills: [
 			{
 				name: "琴音",
-				kind: "template",
-				template: "stingDiscard",
-				params: {},
-				info: "锁定技，你造成伤害后，弃置受伤角色一张牌。",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以弃置一名其他角色的一张牌（琴音乱神，不必先打中人）。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter: function filter(event, player) {
+							return game.hasPlayer(function (current) {
+								return current !== player && current.countCards("he") > 0;
+							});
+						},
+					content: async function content(event, trigger, player) {
+							const result = await player
+								.chooseTarget("琴音：弃置一名其他角色的一张牌", function (card, self, target) {
+									return target !== self && target.countCards("he") > 0;
+								})
+								.forResult();
+							if (!result.bool || !result.targets || !result.targets.length) return;
+							await player.discardPlayerCard(result.targets[0], "he", true);
+						},
+					ai: {
+						order: 4,
+						result: {
+							target: -1,
+						},
+					},
+				},
 			},
 			{
 				name: "乱心",

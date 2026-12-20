@@ -37,6 +37,8 @@ const game = {
 	log: () => {},
 };
 const ui = {};
+// 手写技能（kind: custom）的 code 里 game 也是全局引用，同样要挂上
+globalThis.game = game;
 
 function load(templateName, params) {
 	const tpl = templates[templateName];
@@ -830,12 +832,31 @@ const sk = (id, name) => {
 	ok("乱心·禁锦 不禁【杀】", aura.mod.cardEnabled2({ name: "sha" }) === undefined);
 	ok("乱心 有别人才能用", tangle.filter({ name: "phaseUse" }, mkP({})) === true);
 
-	const { obj: sound } = sk("琴蛊", "琴音");
-	const victim = mkP({ name: "受伤者", cards: 2 });
-	const ev = dmg(victim, 1, null, [], mkP({}));
-	ok("琴音 有牌才弃", sound.filter(ev, mkP({}), "damageEnd") === true);
-	const bare = mkP({ name: "空手", cards: 0 });
-	ok("琴音 空手不触发", sound.filter(dmg(bare, 1, null, [], mkP({})), mkP({}), "damageEnd") === false);
+	const sound = byId("琴蛊").skills.find((x) => x.name === "琴音").code;
+	ok("琴音 改为出牌阶段限一次", sound.enable === "phaseUse" && sound.usable === 1);
+	ok("琴音 不再挂在 damageEnd（琴音不必先打中人）", !sound.trigger);
+	game.players = [mkP({ name: "甲", cards: 2 })];
+	ok("琴音 有人有牌可发动", sound.filter({}, mkP({})) === true);
+	game.players = [mkP({ name: "空", cards: 0 })];
+	ok("琴音 全场无牌不可发动", sound.filter({}, mkP({})) === false);
+	game.players = [];
+	const qin = mkP({ name: "琴" });
+	const qinVictim = mkP({ name: "目标", cards: 2 });
+	qin.chooseTarget = () => ({ forResult: async () => ({ bool: true, targets: [qinVictim] }) });
+	qin.discardPlayerCard = (target, pos, forced) => {
+		qin.__dpc = { target, pos, forced };
+		return Promise.resolve();
+	};
+	await sound.content({}, {}, qin);
+	ok("琴音 对所选目标弃牌", !!qin.__dpc && qin.__dpc.target === qinVictim, qin.__dpc);
+	ok("琴音 从 he 区弃、由发动者挑", !!qin.__dpc && qin.__dpc.pos === "he" && qin.__dpc.forced === true, qin.__dpc);
+	const qin2 = mkP({ name: "琴2" });
+	qin2.chooseTarget = () => ({ forResult: async () => ({ bool: false }) });
+	qin2.discardPlayerCard = () => {
+		throw new Error("取消后不该弃牌");
+	};
+	await sound.content({}, {}, qin2);
+	ok("琴音 取消选目标则不动", true);
 
 	const { obj: echo } = sk("琴蛊", "绕梁");
 	ok("绕梁 是回合结束触发", !!echo.trigger && echo.trigger.player === "phaseEnd");
