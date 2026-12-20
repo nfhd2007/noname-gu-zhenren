@@ -980,7 +980,7 @@ export default function () {
 						hujia: 0,
 						skills: ["留影", "存声", "余音"],
 						img: "extension/蛊真人/留影存声蛊.jpg",
-						trashBin: ["des:靠吸食光芒和声音为生，只能记录一次，记下的画面却历久弥新"],
+						trashBin: ["des:靠吸食光芒和声音为生，一击的影、一句话的声音都能收进蛊里，日后仍能放出"],
 					},
 					"天蓬蛊": {
 						sex: "none",
@@ -3419,35 +3419,24 @@ export default function () {
 				ai: { neg: true },
 			},
 					"留影": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					if (player.countUsed("sha") > 0) return false;
-					if (_status.currentPhase === player && player.storage["gu_view"] === game.phaseNumber) return false;
-					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
-				},
-				async content(event, trigger, player) {
-					const result = await player
-						.chooseTarget("留影存声：观看一名其他角色的手牌，本回合你不能使用【杀】", (card, player, target) => {
-							return target !== player && target.countCards("h") > 0;
-						})
-						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
-					await player.viewHandcards(result.targets[0]);
-					// 记下发动时的全局阶段序号，跨进下一个阶段自动失效
-					player.storage["gu_view"] = game.phaseNumber;
-				},
-				mod: {
-					cardEnabled2(card, player) {
-						if (get.name(card) !== "sha") return;
-						// 别人回合里的"打出【杀】"（南蛮入侵、决斗）不受留影影响
-						if (_status.currentPhase !== player) return;
-						if (player.storage["gu_view"] !== game.phaseNumber) return;
-						return false;
+						trigger: {
+							global: "useCardAfter",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+							if (!event.card || get.name(event.card) !== "sha") return false;
+							const owner = globalThis._status && globalThis._status.currentPhase;
+							if (!owner) return true;
+							return player.getStorage("gu_ying_key", "") !== owner.name + "#" + owner.phaseNumber;
+						},
+						content: async function content(event, trigger, player) {
+							const owner = globalThis._status && globalThis._status.currentPhase;
+							if (owner) player.setStorage("gu_ying_key", owner.name + "#" + owner.phaseNumber);
+							const card = trigger.card;
+							if (!card) return;
+							await player.gain(card, "gain2");
+						},
 					},
-				},
-				ai: { order: 1, result: { player: 0.5 } },
-			},
 					"存声": {
 				trigger: { source: "damageEnd" },
 				forced: true,
@@ -5816,7 +5805,7 @@ export default function () {
 					"聚光": "聚光",
 					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
 					"留影": "留影",
-					"留影_info": "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】（本回合已使用过【杀】则不能发动）。",
+					"留影_info": "锁定技，每回合限一次，当一名角色使用【杀】后，你获得此【杀】（把这一击的影子收进蛊里）。",
 					"存声": "存声",
 					"存声_info": "锁定技，你的【杀】造成伤害后，你摸一张牌。",
 					"余音": "余音",

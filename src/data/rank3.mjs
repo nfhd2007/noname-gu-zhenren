@@ -134,15 +134,30 @@ export const entries = [
 		rank: 3,
 		family: "影",
 		tier: "rank3",
-		desc: "靠吸食光芒和声音为生，只能记录一次，记下的画面却历久弥新",
+		desc: "靠吸食光芒和声音为生，一击的影、一句话的声音都能收进蛊里，日后仍能放出",
 		art: { kind: "own", file: "留影存声蛊.jpg" },
 		skills: [
 			{
 				name: "留影",
-				kind: "template",
-				template: "viewNoSha",
-				params: {},
-				info: "出牌阶段限一次，你可以观看一名其他角色的手牌；若如此做，本回合你不能使用【杀】（本回合已使用过【杀】则不能发动）。",
+				kind: "custom",
+				info: "锁定技，每回合限一次，当一名角色使用【杀】后，你获得此【杀】（把这一击的影子收进蛊里）。",
+				code: {
+					trigger: { global: "useCardAfter" },
+					forced: true,
+					filter: function filter(event, player) {
+							if (!event.card || get.name(event.card) !== "sha") return false;
+							const owner = globalThis._status && globalThis._status.currentPhase;
+							if (!owner) return true;
+							return player.getStorage("gu_ying_key", "") !== owner.name + "#" + owner.phaseNumber;
+						},
+					content: async function content(event, trigger, player) {
+							const owner = globalThis._status && globalThis._status.currentPhase;
+							if (owner) player.setStorage("gu_ying_key", owner.name + "#" + owner.phaseNumber);
+							const card = trigger.card;
+							if (!card) return;
+							await player.gain(card, "gain2");
+						},
+				},
 			},
 			{
 				name: "存声",

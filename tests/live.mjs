@@ -144,40 +144,30 @@
 	ok("天蓬 蓬身上限-1 → 4", modv("蓬身", "maxHandcard", H, 5) === 4);
 	ok("元老 倚老上限+2 → 7", modv("倚老", "maxHandcard", H, 5) === 7);
 	ok("剑罡 每回合杀限1次", modv("剑罡", "cardUsable", { name: "sha" }, H, 5) === 1);
-	// 留影：本回合标记改用 game.phaseNumber（全局阶段序号）判定，不再挂 phaseEnd 触发器（避免跟余音抢排序）
-	// 并且只拦“使用”不拦“打出”——cardEnabled2 同时被 cardRespondable 读取，所以要看 _status.currentPhase
-	const S = globalThis._status;
-	const prevPhase = S && S.currentPhase;
-	const asMe = () => {
-		if (S) S.currentPhase = H;
-	};
-	const asOther = () => {
-		if (S) S.currentPhase = O;
-	};
-	asMe();
-	H.storage["gu_view"] = game.phaseNumber;
-	ok("留影 发动后本回合不能用杀", modv("留影", "cardEnabled2", { name: "sha" }, H) === false);
-	H.storage["gu_view"] = game.phaseNumber - 1;
-	ok("留影 跨过阶段后自动恢复可出杀", modv("留影", "cardEnabled2", { name: "sha" }, H) !== false);
-	H.storage["gu_view"] = game.phaseNumber;
-	asOther();
-	ok("留影 别人回合要打出杀（南蛮/决斗）不受影响", modv("留影", "cardEnabled2", { name: "sha" }, H) !== false);
-	asMe();
-	ok("留影 本回合内仍然禁杀", modv("留影", "cardEnabled2", { name: "sha" }, H) === false);
-	ok("留影 只拦【杀】，不拦其它牌", modv("留影", "cardEnabled2", { name: "tao" }, H) !== false);
-	if (S && prevPhase !== undefined) S.currentPhase = prevPhase;
-	delete H.storage["gu_view"];
-	ok("留影 不带触发时机（结束阶段不再弹技能排序）", !lib.skill["留影"].trigger);
+	// 留影（2.35）：从"看手牌换禁杀"改为"收下这一击"——useCardAfter 获得该【杀】，每回合限一次
+	{
+		const ying = lib.skill["留影"];
+		const trig = Array.isArray(ying.trigger.global) ? ying.trigger.global : [ying.trigger.global];
+		ok("留影 挂在 useCardAfter（全局）", trig.includes("useCardAfter"));
+		ok("留影 不再挂相位拦截（mod 已无）", !ying.mod);
+		const S = globalThis._status;
+		const prevCur = S && S.currentPhase;
+		if (S) S.currentPhase = { name: "虚", phaseNumber: 7 };
+		const free = proxy(H, { getStorage: () => "" });
+		ok("留影 有人用【杀】后可发动", ying.filter({ card: { name: "sha" } }, free) === true);
+		ok("留影 非【杀】不发动", ying.filter({ card: { name: "tao" } }, free) === false);
+		const spent = proxy(H, { getStorage: () => "虚#7" });
+		ok("留影 同回合只拿一次", ying.filter({ card: { name: "sha" } }, spent) === false);
+		if (S) S.currentPhase = { name: "虚", phaseNumber: 8 };
+		ok("留影 下一回合可再拿", ying.filter({ card: { name: "sha" } }, spent) === true);
+		if (S) S.currentPhase = prevCur;
+	}
 	// 留影与直撞：次数校验走 getCardUsable
 	{
 		const blocked = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 0 });
 		const open = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 1 });
 		ok("直撞 已无出杀次数时不能发动", lib.skill["直撞"].filter({ name: "phaseUse" }, blocked) === false);
 		ok("直撞 还有次数时可以发动", lib.skill["直撞"].filter({ name: "phaseUse" }, open) === true);
-		const used = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 1, getCardUsable: () => 1 });
-		ok("留影 本回合已出过杀时不能发动", lib.skill["留影"].filter({ name: "phaseUse" }, used) === false);
-		const fresh = proxy(H, { countCards: () => 3, distanceTo: () => 1, countUsed: () => 0, getCardUsable: () => 1 });
-		ok("留影 本回合未出过杀时可以发动", lib.skill["留影"].filter({ name: "phaseUse" }, fresh) === true);
 	}
 
 	// 带标记条件的上限类：无标记时不扣
@@ -265,7 +255,7 @@
 
 	// ── 6. 主动技可用性与限定技 ────────────────────────────────────
 	const usableList = [
-		"七香", "借力", "留影", "缠绕", "飞书", "飞剑", "团圆", "骨肉", "采药", "炼丹",
+		"七香", "借力", "缠绕", "飞书", "飞剑", "团圆", "骨肉", "采药", "炼丹",
 		"尾刺", "俯冲", "横冲", "蝠群", "直撞", "元老", "训诫", "人兽", "葬生",
 	];
 	for (const sn of usableList) {

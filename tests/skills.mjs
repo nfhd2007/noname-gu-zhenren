@@ -1172,6 +1172,37 @@ const sk = (id, name) => {
 	ok("记诵 不再与猫眼同为准备阶段观星", !js.trigger);
 }
 
+// ================= 留影（2.35）：从"看手牌换禁杀"改为"收下这一击" =================
+{
+	const pool = rank3;
+	const e = pool.find((x) => x.id === "留影存声蛊");
+	const s = e && e.skills.find((x) => x.name === "留影");
+	if (!s) throw new Error("找不到技能：留影存声蛊/留影");
+	const ying = s.code;
+	const trig = Array.isArray(ying.trigger.global) ? ying.trigger.global : [ying.trigger.global];
+	ok("留影 挂在 useCardAfter", trig.includes("useCardAfter"));
+	ok("留影 不再挂 phaseBegin（靠 key 判回合，不弹清空询问）", !ying.trigger.player);
+	ok("留影 不再拦【杀】（mod 已无）", !ying.mod);
+	const me = mkP({ name: "影" });
+	const prevCur = globalThis._status && globalThis._status.currentPhase;
+	globalThis._status = globalThis._status || {};
+	globalThis._status.currentPhase = { name: "某人", phaseNumber: 1 };
+	let gained = null;
+	me.gain = async (card) => {
+		gained = card;
+	};
+	const sha = { name: "sha" };
+	ok("留影 用【杀】后可发动", ying.filter({ card: sha }, me) === true);
+	ok("留影 非【杀】不发动", ying.filter({ card: { name: "tao" } }, me) === false);
+	await ying.content(skEvt("留影", "useCardAfter"), { card: sha }, me);
+	ok("留影 获得那张【杀】", gained === sha, gained);
+	ok("留影 记下本回合 key", me.getStorage("gu_ying_key", "") === "某人#1", me.getStorage("gu_ying_key", ""));
+	ok("留影 同回合第二次不再发动", ying.filter({ card: sha }, me) === false);
+	globalThis._status.currentPhase = { name: "某人", phaseNumber: 2 };
+	ok("留影 下一回合可再次发动", ying.filter({ card: sha }, me) === true);
+	globalThis._status.currentPhase = prevCur;
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {
