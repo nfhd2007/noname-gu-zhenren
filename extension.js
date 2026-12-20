@@ -5093,7 +5093,7 @@ export default function () {
 					if (player.countMark("gu_trickview") > 0) return false;
 					return event.player.countCards("h") > 0;
 				},
-				content(event, trigger, player) {
+				async content(event, trigger, player) {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark("gu_trickview", 0, false);
@@ -5104,7 +5104,7 @@ export default function () {
 					player.addMark("gu_trickview", 1, false);
 					const cards = src.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
+					await player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
 				},
 			},
 					"明察": {

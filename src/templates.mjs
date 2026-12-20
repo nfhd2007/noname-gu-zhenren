@@ -1404,7 +1404,7 @@ const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 					if (player.countMark(${JSON.stringify(key)}) > 0) return false;
 					return event.player.countCards("h") > 0;
 				},
-				content(event, trigger, player) {
+				async content(event, trigger, player) {
 					if (!trigger) return;
 					if (event.triggername === "phaseBegin") {
 						player.setMark(${JSON.stringify(key)}, 0, false);
@@ -1415,7 +1415,7 @@ const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 					player.addMark(${JSON.stringify(key)}, 1, false);
 					const cards = src.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
+					await player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
 				},
 			}`);
 
