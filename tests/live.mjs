@@ -144,23 +144,13 @@
 	ok("天蓬 蓬身上限-1 → 4", modv("蓬身", "maxHandcard", H, 5) === 4);
 	ok("元老 倚老上限+2 → 7", modv("倚老", "maxHandcard", H, 5) === 7);
 	ok("剑罡 每回合杀限1次", modv("剑罡", "cardUsable", { name: "sha" }, H, 5) === 1);
-	// 留影（2.35）：从"看手牌换禁杀"改为"收下这一击"——useCardAfter 获得该【杀】，每回合限一次
+	// 留影（2.36）：从"收下这一击"改为出牌阶段主动"观看弃牌堆，取一张本回合进堆的牌"
 	{
 		const ying = lib.skill["留影"];
-		const trig = Array.isArray(ying.trigger.global) ? ying.trigger.global : [ying.trigger.global];
-		ok("留影 挂在 useCardAfter（全局）", trig.includes("useCardAfter"));
+		ok("留影 不再是触发技（无 trigger）", !ying.trigger);
 		ok("留影 不再挂相位拦截（mod 已无）", !ying.mod);
-		const S = globalThis._status;
-		const prevCur = S && S.currentPhase;
-		if (S) S.currentPhase = { name: "虚", phaseNumber: 7 };
-		const free = proxy(H, { getStorage: () => "" });
-		ok("留影 有人用【杀】后可发动", ying.filter({ card: { name: "sha" } }, free) === true);
-		ok("留影 非【杀】不发动", ying.filter({ card: { name: "tao" } }, free) === false);
-		const spent = proxy(H, { getStorage: () => "虚#7" });
-		ok("留影 同回合只拿一次", ying.filter({ card: { name: "sha" } }, spent) === false);
-		if (S) S.currentPhase = { name: "虚", phaseNumber: 8 };
-		ok("留影 下一回合可再拿", ying.filter({ card: { name: "sha" } }, spent) === true);
-		if (S) S.currentPhase = prevCur;
+		ok("留影 filter 可执行（返回布尔）", typeof ying.filter({}, H) === "boolean");
+		ok("留影 弃牌堆为空时不可发动", ui.discardPile.childElementCount > 0 ? true : ying.filter({}, H) === false);
 	}
 	// 留影与直撞：次数校验走 getCardUsable
 	{
@@ -255,7 +245,7 @@
 
 	// ── 6. 主动技可用性与限定技 ────────────────────────────────────
 	const usableList = [
-		"七香", "借力", "缠绕", "飞书", "飞剑", "团圆", "骨肉", "采药", "炼丹",
+		"七香", "借力", "留影", "缠绕", "飞书", "飞剑", "团圆", "骨肉", "采药", "炼丹",
 		"尾刺", "俯冲", "横冲", "蝠群", "直撞", "元老", "训诫", "人兽", "葬生",
 	];
 	for (const sn of usableList) {

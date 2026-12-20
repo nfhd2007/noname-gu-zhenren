@@ -1172,35 +1172,52 @@ const sk = (id, name) => {
 	ok("记诵 不再与猫眼同为准备阶段观星", !js.trigger);
 }
 
-// ================= 留影（2.35）：从"看手牌换禁杀"改为"收下这一击" =================
+// ================= 留影（2.36）：改为"观看弃牌堆，取一张本回合进堆的牌" =================
 {
 	const pool = rank3;
 	const e = pool.find((x) => x.id === "留影存声蛊");
 	const s = e && e.skills.find((x) => x.name === "留影");
 	if (!s) throw new Error("找不到技能：留影存声蛊/留影");
 	const ying = s.code;
-	const trig = Array.isArray(ying.trigger.global) ? ying.trigger.global : [ying.trigger.global];
-	ok("留影 挂在 useCardAfter", trig.includes("useCardAfter"));
-	ok("留影 不再挂 phaseBegin（靠 key 判回合，不弹清空询问）", !ying.trigger.player);
+	ok("留影 是出牌阶段限一次主动技", ying.enable === "phaseUse" && ying.usable === 1);
+	ok("留影 不再是 useCardAfter 触发技", !ying.trigger);
 	ok("留影 不再拦【杀】（mod 已无）", !ying.mod);
+	ok("留影 给了 AI 使用权重", !!(ying.ai && ying.ai.order));
+
+	// 造一个弃牌堆（ui 在 skills.mjs 里是局部量，需要临时挂到 globalThis 供技能代码读取）
+	const pile = { childNodes: [] };
+	const prevUi = globalThis.ui;
+	const prevGGH = game.getGlobalHistory;
+	globalThis.ui = { discardPile: pile };
+	game.getGlobalHistory = () => [];
+
 	const me = mkP({ name: "影" });
-	const prevCur = globalThis._status && globalThis._status.currentPhase;
-	globalThis._status = globalThis._status || {};
-	globalThis._status.currentPhase = { name: "某人", phaseNumber: 1 };
+	ok("留影 弃牌堆为空时不可发动", ying.filter({}, me) === false);
+
+	const c1 = { name: "sha", id: "c1" };
+	c1.parent = pile;
+	pile.childNodes.push(c1);
+	ok("留影 堆里有牌但本回合没有牌进堆时不可发动", ying.filter({}, me) === false);
+
+	game.getGlobalHistory = (key) => (key === "useCard" ? [{ card: c1 }] : [{ card: c1 }]);
+	ok("留影 本回合有牌进堆时可发动", ying.filter({}, me) === true);
+
 	let gained = null;
-	me.gain = async (card) => {
-		gained = card;
+	let asked = null;
+	me.gain = async (cards) => {
+		gained = cards;
 	};
-	const sha = { name: "sha" };
-	ok("留影 用【杀】后可发动", ying.filter({ card: sha }, me) === true);
-	ok("留影 非【杀】不发动", ying.filter({ card: { name: "tao" } }, me) === false);
-	await ying.content(skEvt("留影", "useCardAfter"), { card: sha }, me);
-	ok("留影 获得那张【杀】", gained === sha, gained);
-	ok("留影 记下本回合 key", me.getStorage("gu_ying_key", "") === "某人#1", me.getStorage("gu_ying_key", ""));
-	ok("留影 同回合第二次不再发动", ying.filter({ card: sha }, me) === false);
-	globalThis._status.currentPhase = { name: "某人", phaseNumber: 2 };
-	ok("留影 下一回合可再次发动", ying.filter({ card: sha }, me) === true);
-	globalThis._status.currentPhase = prevCur;
+	me.chooseCardButton = (cards, prompt, forced, sel) => {
+		asked = { cards: cards.slice(0), prompt, forced, sel };
+		return { forResult: async () => ({ bool: true, links: cards.slice(0, 1) }) };
+	};
+	await ying.content({}, {}, me);
+	ok("留影 候选只含本回合进堆的牌", !!asked && asked.cards.length === 1 && asked.cards[0] === c1, asked && asked.cards.length);
+	ok("留影 选择框为强制单张", !!asked && asked.forced === true && Array.isArray(asked.sel) && asked.sel[0] === 1 && asked.sel[1] === 1);
+	ok("留影 选中的牌被收入手牌", !!gained && gained.length === 1 && gained[0] === c1);
+
+	globalThis.ui = prevUi;
+	game.getGlobalHistory = prevGGH;
 }
 
 // ---------- 结果 ----------

@@ -3419,22 +3419,48 @@ export default function () {
 				ai: { neg: true },
 			},
 					"留影": {
-						trigger: {
-							global: "useCardAfter",
-						},
-						forced: true,
+						enable: "phaseUse",
+						usable: 1,
 						filter: function filter(event, player) {
-							if (!event.card || get.name(event.card) !== "sha") return false;
-							const owner = globalThis._status && globalThis._status.currentPhase;
-							if (!owner) return true;
-							return player.getStorage("gu_ying_key", "") !== owner.name + "#" + owner.phaseNumber;
+							const pile = ui.discardPile;
+							if (!pile || !pile.childNodes.length) return false;
+							const used = game.getGlobalHistory("useCard", function (evt) {
+									return !!evt.card && evt.card.parent === pile;
+								});
+							if (used.length) return true;
+							return game.filterPlayer(function (p) {
+									return p.getHistory("lose", function (evt) {
+											return evt.position === pile && !!evt.cards && evt.cards.some(function (c) {
+													return c.parent === pile;
+												});
+										}).length > 0;
+								}).length > 0;
 						},
 						content: async function content(event, trigger, player) {
-							const owner = globalThis._status && globalThis._status.currentPhase;
-							if (owner) player.setStorage("gu_ying_key", owner.name + "#" + owner.phaseNumber);
-							const card = trigger.card;
-							if (!card) return;
-							await player.gain(card, "gain2");
+							const pile = ui.discardPile;
+							const list = [];
+							const add = function (c) {
+									if (c && c.parent === pile && !list.includes(c)) list.push(c);
+								};
+							game.getGlobalHistory("useCard").forEach(function (evt) {
+									add(evt.card);
+								});
+							game.filterPlayer(function (p) {
+									p.getHistory("lose").forEach(function (evt) {
+											if (evt.cards) evt.cards.forEach(add);
+										});
+								});
+							if (!list.length) return;
+							const result = await player.chooseCardButton(list, "留影：选择一张本回合进入弃牌堆的牌", true, [1, 1]).forResult();
+							const pick = result && result.links;
+							if (!pick || !pick.length) return;
+							await player.gain(pick.slice(0, 1), "gain2");
+						},
+						ai: {
+							order: 8,
+							result: {
+								player: 1,
+							},
 						},
 					},
 					"存声": {
@@ -5805,7 +5831,7 @@ export default function () {
 					"聚光": "聚光",
 					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
 					"留影": "留影",
-					"留影_info": "锁定技，每回合限一次，当一名角色使用【杀】后，你获得此【杀】（把这一击的影子收进蛊里）。",
+					"留影_info": "出牌阶段限一次，你可以观看弃牌堆，获得其中一张本回合进入弃牌堆的牌（把刚刚消散的影收进蛊里）。",
 					"存声": "存声",
 					"存声_info": "锁定技，你的【杀】造成伤害后，你摸一张牌。",
 					"余音": "余音",
