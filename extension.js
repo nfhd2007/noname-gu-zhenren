@@ -1684,7 +1684,11 @@ export default function () {
 						content: async function content(event, trigger, player) {
 							// 阶段名在 event.triggername；trigger 才是 useCard 事件
 							if (!trigger || event.triggername !== "useCard") return;
-							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
+							// 只有"远远地扎"才吃到 +1：贴身时距离 <2，不加伤，这就是它的破绽
+							const far = (trigger.targets || []).some(function (t) {
+								return t && t !== player && player.distanceTo(t) >= 2;
+							});
+							if (far) trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 					},
 					"蚀月": {
@@ -1948,7 +1952,7 @@ export default function () {
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = 1;
-					if (player.countCards("h") > player.hp) cut += 1;
+					if (player.countCards("h") >= player.hp + 2) cut += 1;
 					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
@@ -2114,18 +2118,9 @@ export default function () {
 			},
 					"骨枪": {
 				mod: {
-					attackRange(player, num) {
-						return num + 9;
+					attackRange(player, range) {
+						return range + 2;
 					},
-				},
-				trigger: { source: "damageBegin3" },
-				forced: true,
-				filter(event) {
-					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
-				},
-				content(event, trigger, player) {
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num += 1;
 				},
 			},
 					"骨竹": {
@@ -2510,7 +2505,7 @@ export default function () {
 					"芒刺": {
 				mod: {
 					attackRange(player, num) {
-						return num + 9;
+						return num + 4;
 					},
 				},
 				trigger: { source: "damageBegin3" },
@@ -2546,7 +2541,7 @@ export default function () {
 					"旋枪": {
 				mod: {
 					attackRange(player, num) {
-						return num + 9;
+						return num + 4;
 					},
 				},
 				trigger: { source: "damageBegin3" },
@@ -2556,7 +2551,7 @@ export default function () {
 				},
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num += 2;
+					trigger.num += 1;
 				},
 			},
 					"穿骨": {
@@ -3603,7 +3598,7 @@ export default function () {
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = 1;
-					if (player.countCards("h") > player.hp) cut += 1;
+					if (player.countCards("h") >= player.hp + 1) cut += 1;
 					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
@@ -4092,7 +4087,7 @@ export default function () {
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = 1;
-					if (player.countCards("h") > player.hp) cut += 1;
+					if (player.countCards("h") >= player.hp + 1) cut += 1;
 					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
@@ -5591,7 +5586,7 @@ export default function () {
 					"轻身": "轻身",
 					"轻身_info": "锁定技，其他角色计算与你的距离+1，你计算与其他角色的距离-1。",
 					"月痕": "月痕",
-					"月痕_info": "锁定技，你使用【杀】无距离限制且伤害+1。",
+					"月痕_info": "锁定技，你使用【杀】无距离限制；你对距离 2 或更远的角色使用【杀】，此【杀】伤害+1（贴身反而没有优势）。",
 					"蚀月": "蚀月",
 					"蚀月_info": "出牌阶段限一次，你可以弃置一张黑色牌，视为使用一张【杀】。",
 					"旋刃": "旋刃",
@@ -5615,7 +5610,7 @@ export default function () {
 					"蜥屋": "蜥屋",
 					"蜥屋_info": "锁定技，其他角色计算与你的距离+2，你计算与其他角色的距离+2。",
 					"铁骨": "铁骨",
-					"铁骨_info": "锁定技，你受到的伤害-1；若你的手牌数大于体力值，改为-2。",
+					"铁骨_info": "锁定技，你受到的伤害-1；若你的手牌数比体力值多出至少 2 张，此伤害改为-2。",
 					"蛮力": "蛮力",
 					"蛮力_info": "锁定技，你的出牌阶段开始时，你获得「蛮力」；你本回合使用的第一张【杀】伤害+2，然后失去「蛮力」。",
 					"熊力": "熊力",
@@ -5631,7 +5626,7 @@ export default function () {
 					"鳄力": "鳄力",
 					"鳄力_info": "锁定技，你的【杀】伤害+1；你每以【杀】造成一次伤害，此加成+1（最多+3）。",
 					"骨枪": "骨枪",
-					"骨枪_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+					"骨枪_info": "锁定技，你的攻击范围+2。",
 					"骨竹": "骨竹",
 					"骨竹_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 					"蛛毒": "蛛毒",
@@ -5683,11 +5678,11 @@ export default function () {
 					"鬃撞": "鬃撞",
 					"鬃撞_info": "出牌阶段限两次，你可以将一张【闪】当【杀】使用。",
 					"芒刺": "芒刺",
-					"芒刺_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+					"芒刺_info": "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
 					"月华": "月华",
 					"月华_info": "出牌阶段限一次，你可以弃置一张手牌，然后摸两张牌；若你本回合已使用过【杀】，改为摸一张牌。",
 					"旋枪": "旋枪",
-					"旋枪_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+2。",
+					"旋枪_info": "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
 					"穿骨": "穿骨",
 					"穿骨_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 					"玉身": "玉身",

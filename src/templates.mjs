@@ -508,15 +508,17 @@ const armorPay = ({ value = 1 } = {}) =>
 				ai: { neg: true },
 			}`);
 
-/** 减伤，手牌多于体力时更硬（铁骨：蓄势则坚，出手即散） */
-const armorThick = ({ value = 1, bonus = 1 } = {}) =>
+/** 减伤，手牌明显多于体力时更硬（铁骨：蓄势则坚，出手即散）
+ *  gap：手牌要比体力多几张才吃到 bonus。默认 1（即"手牌 > 体力"），
+ *  铁骨蛊传 2 —— 一转 1 血武将手牌几乎恒多于体力，gap=1 等于永远 -2，太硬。 */
+const armorThick = ({ value = 1, bonus = 1, gap = 1 } = {}) =>
 	raw(`{
 				trigger: { player: "damageBegin3" },
 				forced: true,
 				content(event, trigger, player) {
 					if (!trigger || event.triggername !== "damageBegin3") return;
 					let cut = ${value};
-					if (player.countCards("h") > player.hp) cut += ${bonus};
+					if (player.countCards("h") >= player.hp + ${gap}) cut += ${bonus};
 					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },

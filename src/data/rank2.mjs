@@ -58,8 +58,8 @@ export const entries = [
 				name: "芒刺",
 				kind: "template",
 				template: "rangePierce",
-				params: { range: 9, value: 1 },
-				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+				params: { range: 4, value: 1 },
+				info: "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
 			},
 			{
 				name: "月华",
@@ -100,8 +100,8 @@ export const entries = [
 				name: "旋枪",
 				kind: "template",
 				template: "rangePierce",
-				params: { range: 9, value: 2 },
-				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+2。",
+				params: { range: 4, value: 1 },
+				info: "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
 			},
 			{
 				name: "穿骨",

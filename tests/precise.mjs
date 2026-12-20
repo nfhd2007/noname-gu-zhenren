@@ -400,6 +400,62 @@
 		ok("骨脆 普通伤害不增（penalty=0）", nor.num === 2, nor.num);
 	}
 
+	// ===== P0 射程压档（2.31）：骨枪 / 旋枪 / 芒刺 / 月痕 / 铁骨 =====
+	{
+		// 骨枪蛊（一转）：只加范围，不再加伤
+		const sp = lib.skill["骨枪"];
+		ok("骨枪 攻击范围 1→3（不再是+9）", sp.mod.attackRange(mk(), 1) === 3, sp.mod.attackRange(mk(), 1));
+		ok("骨枪 已无伤害 trigger（不再+1）", !sp.trigger);
+
+		// 螺旋骨枪蛊（二转）：范围+4、有装备+1
+		const s2 = lib.skill["旋枪"];
+		ok("旋枪 攻击范围 1→5（不再是+9）", s2.mod.attackRange(mk(), 1) === 5, s2.mod.attackRange(mk(), 1));
+		const P2 = mk();
+		const t2 = dmg(2, { target: mk({ equip: 1 }), source: P2, card: { name: "sha" } });
+		await run("旋枪", "damageBegin3", t2, P2);
+		ok("旋枪 有装备 2→3（+1 不再是+2）", t2.num === 3, t2.num);
+		const t2b = dmg(2, { target: mk({ equip: 0 }), source: P2, card: { name: "sha" } });
+		ok("旋枪 filter 不认无装备目标（故不加伤）", s2.filter(t2b, P2, "damageBegin3") === false);
+
+		// 月芒蛊（二转）：范围+4、有装备+1
+		const s3 = lib.skill["芒刺"];
+		ok("芒刺 攻击范围 1→5（不再是+9）", s3.mod.attackRange(mk(), 1) === 5, s3.mod.attackRange(mk(), 1));
+		const P3 = mk();
+		const t3 = dmg(2, { target: mk({ equip: 1 }), source: P3, card: { name: "sha" } });
+		await run("芒刺", "damageBegin3", t3, P3);
+		ok("芒刺 有装备 2→3", t3.num === 3, t3.num);
+
+		// 月痕蛊（二转）：射程保留，贴身吃不到 +1
+		const s4 = lib.skill["月痕"];
+		ok("月痕 攻击范围 1→10（射程照旧保留）", s4.mod.attackRange(mk(), 1) === 10, s4.mod.attackRange(mk(), 1));
+		const P4 = mk();
+		const farTrig = { baseDamage: 1, targets: [mk({ dist: 3 })] };
+		await s4.content(ev("useCard", P4), farTrig, P4);
+		ok("月痕 距离3目标 伤害 1→2", farTrig.baseDamage === 2, farTrig.baseDamage);
+		const nearTrig = { baseDamage: 1, targets: [mk({ dist: 1 })] };
+		await s4.content(ev("useCard", P4), nearTrig, P4);
+		ok("月痕 贴身目标 伤害不增（破绽：近身贴脸）", nearTrig.baseDamage === 1, nearTrig.baseDamage);
+
+		// 铁骨蛊（一转）：门槛提到"手牌 ≥ 体力+2"才 -2
+		const P5 = mk({ hp: 2, hand: 3 });
+		const a5 = dmg(3, { target: P5 });
+		await run("铁骨", "damageBegin3", a5, P5);
+		ok("铁骨 手牌仅多1张 3→2（只-1）", a5.num === 2, a5.num);
+		const P6 = mk({ hp: 2, hand: 4 });
+		const a6 = dmg(3, { target: P6 });
+		await run("铁骨", "damageBegin3", a6, P6);
+		ok("铁骨 手牌多满2张 3→1（-2）", a6.num === 1, a6.num);
+		// 同模板的蜥甲/冰晶必须保持原行为（gap 默认 1 = 手牌>体力即 -2）
+		const P7 = mk({ hp: 2, hand: 3 });
+		const a7 = dmg(3, { target: P7 });
+		await run("蜥甲", "damageBegin3", a7, P7);
+		ok("蜥甲 手牌多1张即 3→1（gap 默认未变）", a7.num === 1, a7.num);
+		const P8 = mk({ hp: 2, hand: 3 });
+		const a8 = dmg(3, { target: P8 });
+		await run("冰晶", "damageBegin3", a8, P8);
+		ok("冰晶 手牌多1张即 3→1（gap 默认未变）", a8.num === 1, a8.num);
+	}
+
 	// ===== 雷翼蛊：距离-1 / 雷杀 / 雷伤+1 =====
 	{
 		const P = mk();

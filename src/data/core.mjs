@@ -323,7 +323,7 @@ export const entries = [
 			{
 				name: "月痕",
 				kind: "custom",
-				info: "锁定技，你使用【杀】无距离限制且伤害+1。",
+				info: "锁定技，你使用【杀】无距离限制；你对距离 2 或更远的角色使用【杀】，此【杀】伤害+1（贴身反而没有优势）。",
 				code: {
 					mod: {
 						attackRange: function attackRange(player, range) {
@@ -340,7 +340,11 @@ export const entries = [
 					content: async function content(event, trigger, player) {
 							// 阶段名在 event.triggername；trigger 才是 useCard 事件
 							if (!trigger || event.triggername !== "useCard") return;
-							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
+							// 只有"远远地扎"才吃到 +1：贴身时距离 <2，不加伤，这就是它的破绽
+							const far = (trigger.targets || []).some(function (t) {
+								return t && t !== player && player.distanceTo(t) >= 2;
+							});
+							if (far) trigger.baseDamage = (trigger.baseDamage || 1) + 1;
 						},
 				},
 			},
