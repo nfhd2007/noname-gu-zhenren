@@ -154,8 +154,8 @@
 				this.storage[k] = v;
 				this.log.push("setStorage:" + k);
 			},
-			getStorage(k) {
-				return this.storage[k];
+			getStorage(k, d) {
+				return this.storage[k] === undefined ? d : this.storage[k];
 			},
 			chooseToUse() {
 				return { forResult: () => Promise.resolve({ bool: true }) };
@@ -454,6 +454,36 @@
 		const a8 = dmg(3, { target: P8 });
 		await run("冰晶", "damageBegin3", a8, P8);
 		ok("冰晶 手牌多1张即 3→1（gap 默认未变）", a8.num === 1, a8.num);
+	}
+
+	// ===== 白银舍利蛊（2.32 压强度）：首伤-1 / 弃牌回血 / 首次受伤后回血 =====
+	{
+		const P = mk({ hp: 2, maxHp: 3 });
+		const s = lib.skill["银舍"];
+		const a = dmg(2, { target: P });
+		ok("银舍 首伤 filter", s.filter(a, P, "damageBegin3") === true);
+		await run("银舍", "damageBegin3", a, P);
+		ok("银舍 首伤 2→1（不再全域-1）", a.num === 1, a.num);
+		ok("银舍 记录本回合已减", P.countMark("gu_silver") === 1);
+		const b = dmg(2, { target: P });
+		ok("银舍 同回合第二段伤害不再减（多段可磨穿）", s.filter(b, P, "damageBegin3") === false);
+
+		const s5 = lib.skill["银辉"];
+		ok("银辉 有牌且已受伤可发动", s5.filter({}, mk({ hand: 1, hp: 2, maxHp: 3 })) === true);
+		ok("银辉 满血不可发动", s5.filter({}, mk({ hand: 1, hp: 3, maxHp: 3 })) === false);
+		ok("银辉 无牌不可发动", s5.filter({}, mk({ hand: 0, hp: 2, maxHp: 3 })) === false);
+
+		const Q = mk({ hp: 2, maxHp: 3 });
+		const d1 = dmg(1, { target: Q, source: mk() });
+		ok("净障 首伤 filter", lib.skill["净障"].filter(d1, Q, "damageEnd") === true);
+		await run("净障", "damageEnd", d1, Q);
+		ok("净障 首次受伤后回1（2→3）", Q.hp === 3, Q.hp);
+		Q.hp = 2;
+		const d2 = dmg(1, { target: Q, source: mk() });
+		ok("净障 同回合第二次不回复", lib.skill["净障"].filter(d2, Q, "damageEnd") === false);
+		Q.hp = 2;
+		await run("净障", "phaseBegin", { player: Q }, Q);
+		ok("净障 新回合重置计数", Q.getStorage("gu_recover") === 0);
 	}
 
 	// ===== 雷翼蛊：距离-1 / 雷杀 / 雷伤+1 =====

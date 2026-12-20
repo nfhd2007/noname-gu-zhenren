@@ -4263,18 +4263,33 @@ export default function () {
 				},
 			},
 					"银舍": {
-				trigger: { player: "damageBegin3" },
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
+				forced: true,
 				filter(event, player, name) {
-					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name === "phaseBegin") {
+						return player.countMark("gu_silver") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
 					if (name && name !== "damageBegin3") return false;
-					return true;
+					return player.countMark("gu_silver") < 1;
 				},
 				content(event, trigger, player) {
-					// 伤害数值挂在 trigger（damage 事件）上
-					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_silver", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					player.addMark("gu_silver", 1, false);
 					trigger.num = Math.max(0, trigger.num - 1);
 				},
-				forced: true,
 				ai: { neg: true },
 			},
 					"银辉": {
@@ -5884,7 +5899,7 @@ export default function () {
 					"长眠": "长眠",
 					"长眠_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
 					"银舍": "银舍",
-					"银舍_info": "锁定技，你受到的任何伤害-1。",
+					"银舍_info": "锁定技，每回合你受到的第一点伤害-1。",
 					"银辉": "银辉",
 					"银辉_info": "出牌阶段限一次，你可以弃置一张牌，然后回复1点体力。",
 					"净障": "净障",

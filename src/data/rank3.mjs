@@ -748,9 +748,9 @@ export const entries = [
 			{
 				name: "银舍",
 				kind: "template",
-				template: "reduceDamage",
-				params: { value: 1, nature: "any" },
-				info: "锁定技，你受到的任何伤害-1。",
+				template: "armorOnce",
+				params: { value: 1, key: "gu_silver" },
+				info: "锁定技，每回合你受到的第一点伤害-1。",
 			},
 			{
 				name: "银辉",
