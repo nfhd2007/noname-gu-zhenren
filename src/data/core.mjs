@@ -198,27 +198,10 @@ export const entries = [
 		skills: [
 			{
 				name: "照明",
-				kind: "custom",
-				info: "出牌阶段限一次，你可以观看一名其他角色的所有手牌。",
-				code: {
-					enable: "phaseUse",
-					usable: 1,
-					filter: function filter(event, player) {
-							return game.hasPlayer((current) => current != player && current.countCards("h") > 0);
-						},
-					filterTarget: function filterTarget(card, player, target) {
-							return target && target != player && target.countCards("h") > 0;
-						},
-					content: async function content(event, trigger, player) {
-							await player.viewHandcards(event.target);
-						},
-					ai: {
-						order: 2,
-						result: {
-							target: 1,
-						},
-					},
-				},
+				kind: "template",
+				template: "peekTop",
+				params: { count: 1 },
+				info: "准备阶段，你可以观看牌堆顶的一张牌（照明只照亮眼前一步，看不了别人的手牌）。",
 			},
 		],
 	},
@@ -268,14 +251,30 @@ export const entries = [
 			{
 				name: "夜视",
 				kind: "custom",
-				info: "准备阶段，你可以观看牌堆顶的两张牌并调整其顺序。",
+				info: "每回合限一次，当你成为【杀】的目标后，你可以观看使用者的一张手牌（夜色里看清是谁在动手）。",
 				code: {
 					trigger: {
-						player: "phaseZhunbeiBegin",
+						player: ["useCardToTargeted", "phaseBegin"],
 					},
-					forced: true,
+					frequent: true,
+					filter: function filter(event, player, name) {
+							if (name === "phaseBegin") return true;
+							if (name && name !== "useCardToTargeted") return false;
+							if (player.getStorage("gu_yeshi", 0) >= 1) return false;
+							if (!event.card || get.name(event.card) !== "sha") return false;
+							return event.player !== player && event.player && event.player.countCards("h") > 0;
+						},
 					content: async function content(event, trigger, player) {
-							await player.chooseToGuanxing(2).set("prompt", "夜视：观看牌堆顶的两张牌，可调整其顺序").forResult();
+							if (event.triggername === "phaseBegin") {
+								player.setStorage("gu_yeshi", 0);
+								return;
+							}
+							const from = trigger.player;
+							const cards = from.getCards("h");
+							if (!cards.length) return;
+							player.setStorage("gu_yeshi", 1);
+							const card = cards[Math.floor(Math.random() * cards.length)];
+							await player.viewCards("夜视：" + get.translation(from) + " 的一张手牌", [card]);
 						},
 				},
 			},

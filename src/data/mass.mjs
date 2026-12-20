@@ -550,10 +550,24 @@ export const entries = [
 		skills: [
 			{
 				name: "记诵",
-				kind: "template",
-				template: "peekTop",
-				params: { count: 3 },
-				info: "准备阶段，你可以观看牌堆顶三张牌，然后以任意顺序放回。",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以观看牌堆顶的三张牌，并以任意顺序放回（先背下来，再决定这一手怎么打）。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter: function filter(event, player) {
+							return true;
+						},
+					content: async function content(event, trigger, player) {
+							await player.chooseToGuanxing(3).forResult();
+						},
+					ai: {
+						order: 1,
+						result: {
+							player: 0.2,
+						},
+					},
+				},
 			},
 		],
 	},

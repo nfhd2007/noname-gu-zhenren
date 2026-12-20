@@ -12,6 +12,7 @@
 
 import { templates } from "../src/templates.mjs";
 import { entries as mass } from "../src/data/mass.mjs";
+import { entries as core } from "../src/data/core.mjs";
 import { entries as rank2 } from "../src/data/rank2.mjs";
 import { entries as rank3 } from "../src/data/rank3.mjs";
 
@@ -1092,6 +1093,62 @@ const sk = (id, name) => {
 	await sheli.content(skEvt("舍利", "phaseUse"), { name: "phaseUse" }, r);
 	ok("舍利 发动后不能出桃（mod 保留）", sheli.mod.cardEnabled2({ name: "tao" }, r) === false);
 	ok("舍利 发动后技能回到可用技能表", !("舍利" in r.disabledSkills), r.disabledSkills);
+}
+
+// ================= P2 语义纠偏：照明 / 夜视 / 记诵 不再都是"预知" =================
+{
+	// core 与 mass 里的技能，template 走 load、custom 直接取 code（custom 的代码是函数字面量）
+	const anySk = (pool, id, name) => {
+		const e = pool.find((x) => x.id === id);
+		if (!e) throw new Error("找不到武将：" + id);
+		const s = e.skills.find((x) => x.name === name);
+		if (!s) throw new Error("找不到技能：" + id + "/" + name);
+		if (s.kind === "template") return load(s.template, { ...(s.params || {}), __name: s.name });
+		return s.code;
+	};
+
+	const zm = anySk(core, "小光蛊", "照明");
+	ok("照明 挂在准备阶段", !!zm.trigger && zm.trigger.player === "phaseZhunbeiBegin");
+	ok("照明 不再是出牌阶段看手牌", !zm.enable && !zm.filterTarget);
+	const me = mkP({ name: "光" });
+	me.chooseToGuanxing = (n) => {
+		me.__n = n;
+		return { forResult: () => Promise.resolve({}) };
+	};
+	await zm.content(skEvt("照明", "phaseZhunbeiBegin"), {}, me);
+	ok("照明 只看牌堆顶 1 张", me.__n === 1, me.__n);
+
+	const ys = anySk(core, "猫眼蛊", "夜视");
+	ok("夜视 挂 useCardToTargeted", (ys.trigger.player || []).includes("useCardToTargeted"));
+	const me2 = mkP({ name: "猫" });
+	me2.viewCards = async (title, cards) => {
+		me2.__seen = cards && cards.length;
+	};
+	const atk = mkP({ name: "刺客" });
+	atk.getCards = (pos) => (pos === "h" ? [{ name: "sha" }, { name: "shan" }] : []);
+	atk.countCards = () => 2;
+	const evUse = { card: { name: "sha" }, player: atk };
+	ok("夜视 成为【杀】目标时可发动", ys.filter(evUse, me2, "useCardToTargeted") === true);
+	ok("夜视 非【杀】不发动", ys.filter({ card: { name: "tao" }, player: atk }, me2, "useCardToTargeted") === false);
+	ok("夜视 自己用【杀】不发动", ys.filter({ card: { name: "sha" }, player: me2 }, me2, "useCardToTargeted") === false);
+	await ys.content(skEvt("夜视", "useCardToTargeted"), evUse, me2);
+	ok("夜视 看对方 1 张手牌", me2.__seen === 1, me2.__seen);
+	ok("夜视 本回合计数=1", me2.getStorage("gu_yeshi", 0) === 1, me2.getStorage("gu_yeshi", 0));
+	ok("夜视 同回合第二次不再发动", ys.filter(evUse, me2, "useCardToTargeted") === false);
+	await ys.content(skEvt("夜视", "phaseBegin"), {}, me2);
+	ok("夜视 新回合重置计数", me2.getStorage("gu_yeshi", 0) === 0);
+	ok("夜视 不再观星", !ys.mod && !ys.trigger.player.includes("phaseZhunbeiBegin"));
+
+	const js = anySk(mass, "书虫", "记诵");
+	ok("记诵 改为出牌阶段限一次", js.enable === "phaseUse" && js.usable === 1);
+	const me3 = mkP({ name: "虫" });
+	me3.chooseToGuanxing = (n) => {
+		me3.__n = n;
+		return { forResult: () => Promise.resolve({}) };
+	};
+	await js.content(skEvt("记诵", "phaseUse"), {}, me3);
+	ok("记诵 看牌堆顶 3 张", me3.__n === 3, me3.__n);
+	ok("记诵 不再与猫眼同为准备阶段观星", !js.trigger);
 }
 
 // ---------- 结果 ----------

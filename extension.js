@@ -1617,24 +1617,11 @@ export default function () {
 						},
 					},
 					"照明": {
-						enable: "phaseUse",
-						usable: 1,
-						filter: function filter(event, player) {
-							return game.hasPlayer((current) => current != player && current.countCards("h") > 0);
-						},
-						filterTarget: function filterTarget(card, player, target) {
-							return target && target != player && target.countCards("h") > 0;
-						},
-						content: async function content(event, trigger, player) {
-							await player.viewHandcards(event.target);
-						},
-						ai: {
-							order: 2,
-							result: {
-								target: 1,
-							},
-						},
-					},
+				trigger: { player: "phaseZhunbeiBegin" },
+				content(event, trigger, player) {
+					player.chooseToGuanxing(1);
+				},
+			},
 					"净毒": {
 						trigger: {
 							player: "damageBegin3",
@@ -1651,11 +1638,27 @@ export default function () {
 					},
 					"夜视": {
 						trigger: {
-							player: "phaseZhunbeiBegin",
+							player: ["useCardToTargeted", "phaseBegin"],
 						},
-						forced: true,
+						frequent: true,
+						filter: function filter(event, player, name) {
+							if (name === "phaseBegin") return true;
+							if (name && name !== "useCardToTargeted") return false;
+							if (player.getStorage("gu_yeshi", 0) >= 1) return false;
+							if (!event.card || get.name(event.card) !== "sha") return false;
+							return event.player !== player && event.player && event.player.countCards("h") > 0;
+						},
 						content: async function content(event, trigger, player) {
-							await player.chooseToGuanxing(2).set("prompt", "夜视：观看牌堆顶的两张牌，可调整其顺序").forResult();
+							if (event.triggername === "phaseBegin") {
+								player.setStorage("gu_yeshi", 0);
+								return;
+							}
+							const from = trigger.player;
+							const cards = from.getCards("h");
+							if (!cards.length) return;
+							player.setStorage("gu_yeshi", 1);
+							const card = cards[Math.floor(Math.random() * cards.length)];
+							await player.viewCards("夜视：" + get.translation(from) + " 的一张手牌", [card]);
 						},
 					},
 					"轻身": {
@@ -2347,11 +2350,21 @@ export default function () {
 				},
 			},
 					"记诵": {
-				trigger: { player: "phaseZhunbeiBegin" },
-				content(event, trigger, player) {
-					player.chooseToGuanxing(3);
-				},
-			},
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+							return true;
+						},
+						content: async function content(event, trigger, player) {
+							await player.chooseToGuanxing(3).forResult();
+						},
+						ai: {
+							order: 1,
+							result: {
+								player: 0.2,
+							},
+						},
+					},
 					"蛐蛐": {
 				mod: {
 					globalFrom(from, to, distance) {
@@ -5593,11 +5606,11 @@ export default function () {
 					"醇养": "醇养",
 					"醇养_info": "锁定技，你的手牌上限+2；回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
 					"照明": "照明",
-					"照明_info": "出牌阶段限一次，你可以观看一名其他角色的所有手牌。",
+					"照明_info": "准备阶段，你可以观看牌堆顶的一张牌（照明只照亮眼前一步，看不了别人的手牌）。",
 					"净毒": "净毒",
 					"净毒_info": "锁定技，你受到属性伤害时，此伤害-1（最低为0）。",
 					"夜视": "夜视",
-					"夜视_info": "准备阶段，你可以观看牌堆顶的两张牌并调整其顺序。",
+					"夜视_info": "每回合限一次，当你成为【杀】的目标后，你可以观看使用者的一张手牌（夜色里看清是谁在动手）。",
 					"轻身": "轻身",
 					"轻身_info": "锁定技，其他角色计算与你的距离+1，你计算与其他角色的距离-1。",
 					"月痕": "月痕",
@@ -5673,7 +5686,7 @@ export default function () {
 					"地听": "地听",
 					"地听_info": "准备阶段，你可以观看一名其他角色的手牌。",
 					"记诵": "记诵",
-					"记诵_info": "准备阶段，你可以观看牌堆顶三张牌，然后以任意顺序放回。",
+					"记诵_info": "出牌阶段限一次，你可以观看牌堆顶的三张牌，并以任意顺序放回（先背下来，再决定这一手怎么打）。",
 					"蛐蛐": "蛐蛐",
 					"蛐蛐_info": "锁定技，你计算与其他角色的距离-1。",
 					"闪光": "闪光",
