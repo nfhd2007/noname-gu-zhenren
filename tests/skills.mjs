@@ -921,8 +921,9 @@ const sk = (id, name) => {
 // 目击「洞悉」改版：被普通锦囊指定时看使用者一张手牌，每回合限一次（旧版是准备阶段观星2）
 {
 	const { obj: dong } = sk("目击蛊", "洞悉");
-	const trigs = JSON.stringify(dong.trigger.player);
-	ok("洞悉 挂在 useCardToTargeted", trigs.includes("useCardToTargeted"));
+	const trigs = JSON.stringify(dong.trigger);
+	ok("洞悉 作为目标挂在 useCardToTargeted", JSON.stringify(dong.trigger.target || []).includes("useCardToTargeted"));
+	ok("洞悉 不是使用者侧触发", !JSON.stringify(dong.trigger.player || []).includes("useCardToTargeted"));
 	ok("洞悉 挂 phaseBegin 清标记", trigs.includes("phaseBegin"));
 	const me3 = mkP({ name: "目击" });
 	const caster = mkP({ name: "施法者", cards: 2 });

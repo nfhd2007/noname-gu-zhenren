@@ -1394,7 +1394,7 @@ const hurtDiscardSource = () =>
  *   只认 "trick" 天然把乐不思蜀、闪电排除在外，不必再查 subtype） */
 const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 	raw(`{
-				trigger: { player: ["useCardToTargeted", "phaseBegin"] },
+				trigger: { player: ["phaseBegin"], target: ["useCardToTargeted"] },
 				forced: true,
 				filter(event, player, name) {
 					if (name === "phaseBegin") return player.countMark(${JSON.stringify(key)}) > 0;
@@ -1413,6 +1413,7 @@ const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 					const src = trigger.player;
 					if (!src || src.countCards("h") === 0) return;
 					player.addMark(${JSON.stringify(key)}, 1, false);
+					if (typeof game.log === "function") game.log(player, "观看了", src, "的一张手牌");
 					const cards = src.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
 					// 不走 player.viewCards：它内部靠 ui.create.confirm 等玩家点确定，
@@ -1443,6 +1444,7 @@ const naturePeek = ({ nature = "thunder" } = {}) =>
 				async content(event, trigger, player) {
 					const target = trigger.player;
 					if (!target || target.countCards("h") === 0) return;
+					if (typeof game.log === "function") game.log(player, "观看了", target, "的一张手牌");
 					const cards = target.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
 					if (player !== game.me) return;
