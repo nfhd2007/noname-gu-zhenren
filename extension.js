@@ -2256,7 +2256,16 @@ export default function () {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					await player.viewHandcards(target);
 					if (target.countCards("h", { color: "black" }) > 0) {
@@ -2391,7 +2400,16 @@ export default function () {
 							return target !== player && target.countCards("he") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].chooseToDiscard("he", true);
 				},
 				ai: { order: 2, result: { player: 0.5 } },
@@ -2843,7 +2861,16 @@ export default function () {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					const cards = target.getCards("h");
 					if (!cards.length) return;
@@ -2880,7 +2907,16 @@ export default function () {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					const cards = target.getCards("h");
 					if (!cards.length) return;
@@ -2912,7 +2948,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].gain(card.cards, player);
 					player.draw();
 				},
@@ -2951,7 +2996,16 @@ export default function () {
 							return target.hp < target.maxHp;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					player.removeMark("gu_leaf", 1, false);
 					result.targets[0].recover(1);
 				},
@@ -3011,7 +3065,16 @@ export default function () {
 							return target !== player && target.countCards("he") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].chooseToDiscard("he", true);
 				},
 				ai: { order: 2, result: { player: 0.5 } },
@@ -3278,7 +3341,16 @@ export default function () {
 					const source = trigger.source;
 					if (!source || source.countCards("he") === 0) return;
 					const result = await player.chooseBool("是否弃置伤害来源一张牌？").forResult();
-					if (!result.bool) return;
+					if (!result.bool) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await player.discardPlayerCard({ target: source, position: "he", forced: true, filterOk: () => true });
 				},
 			},
@@ -3306,7 +3378,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					target.addTempSkill("缠缚", { player: "phaseAfter" });
 					
@@ -3336,7 +3417,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					await target.turnOver();
 					target.draw(2);
@@ -3711,7 +3801,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].gain(card.cards, player);
 					player.draw();
 				},
@@ -4438,7 +4537,16 @@ export default function () {
 							return target.hp < target.maxHp;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					player.removeMark("gu_leaf", 1, false);
 					result.targets[0].recover(1);
 				},
@@ -4517,7 +4625,16 @@ export default function () {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					const cards = target.getCards("h");
 					if (!cards.length) return;
@@ -5020,7 +5137,16 @@ export default function () {
 							return target !== player && target.countCards("h") > 0;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					const cards = target.getCards("h");
 					if (!cards.length) return;
@@ -5087,6 +5213,14 @@ export default function () {
 						.forResult();
 					if (result.bool && result.targets && result.targets.length) {
 						await player.viewHandcards(result.targets[0]);
+						return;
+					}
+					// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+					const stat = player.stat && player.stat[player.stat.length - 1];
+					const key2 = event.skill;
+					if (stat && stat.skill && typeof stat.skill[key2] === "number") {
+						if (stat.skill[key2] > 1) stat.skill[key2] -= 1;
+						else delete stat.skill[key2];
 					}
 				},
 				ai: { order: 1, result: { player: 0.5 } },
@@ -5171,7 +5305,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].gain(card.cards, player);
 					player.draw();
 				},
@@ -5199,7 +5342,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					await result.targets[0].gain(card.cards, player);
 					result.targets[0].draw(1);
 				},
@@ -5218,7 +5370,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					target.addTempSkill("训诫·禁杀", { player: "phaseAfter" });
 					
@@ -5291,7 +5452,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					target.addTempSkill("乱心·禁锦", { player: "phaseAfter" });
 					
@@ -5329,7 +5499,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					await target.turnOver();
 					target.draw(0);
@@ -5457,7 +5636,16 @@ export default function () {
 				},
 				async content(event, trigger, player) {
 					const result = await player.judge().forResult();
-					if (!result.bool) return;
+					if (!result.bool) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const c = result.color || (result.card ? get.color(result.card) : null);
 					if (c !== "black") return;
 					const evt = trigger && typeof trigger.getParent === "function" ? trigger.getParent() : null;
@@ -5481,7 +5669,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					target.addTempSkill("食言·禁锦", { player: "phaseAfter" });
 					player.addMark("gu_syan", 1, false);
@@ -5534,7 +5731,16 @@ export default function () {
 						.chooseBool("替死：移去一个「傀」，令此伤害 -" + 2 + "？")
 						.set("choice", trigger.num >= 2 || player.hp <= trigger.num)
 						.forResult();
-					if (!result.bool) return;
+					if (!result.bool) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					player.removeMark("gu_kui", 1, false);
 					// 层数归零要把图标撤掉，否则会一直挂着一个"傀2"的死图标
 					player.countMark("gu_kui") > 0 ? player.markSkill("傀") : player.unmarkSkill("傀");
@@ -5578,7 +5784,16 @@ export default function () {
 							return target !== player;
 						})
 						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) return;
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
 					const target = result.targets[0];
 					target.addTempSkill("惊魂·禁杀", { player: "phaseAfter" });
 					player.addMark("gu_hui", 1, false);

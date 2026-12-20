@@ -918,6 +918,28 @@ const sk = (id, name) => {
 	ok("电眼 准备阶段触发", !!eye.trigger && eye.trigger.player === "phaseZhunbeiBegin");
 }
 
+// 目击：点了取消不该把出牌阶段的次数吃掉
+// 框架在 useSkill 的第一段 content 里就 stat.skill[skill]++（content.js:9775-9780），
+// 技能正文再问目标；取消若不退回，usable:1 当场封死，按钮直接消失。
+{
+	const { obj: ji } = sk("目击蛊", "目击");
+	const p = mkP({ name: "目击者" });
+	p.stat = [{ skill: { 目击: 1 } }];
+	p.chooseTarget = () => ({
+		set() {
+			return this;
+		},
+		forResult: async () => ({ bool: false, targets: [] }),
+	});
+	let viewed = 0;
+	p.viewHandcards = async () => {
+		viewed++;
+	};
+	await ji.content({ skill: "目击" }, {}, p);
+	ok("目击 取消后次数退回", !p.stat[0].skill["目击"], p.stat[0].skill);
+	ok("目击 取消不观看手牌", viewed === 0, viewed);
+}
+
 // 目击「洞悉」改版：被普通锦囊指定时看使用者一张手牌，每回合限一次（旧版是准备阶段观星2）
 {
 	const { obj: dong } = sk("目击蛊", "洞悉");
