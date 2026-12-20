@@ -1415,7 +1415,18 @@ const trickTargetPeek = ({ key = "gu_trickview" } = {}) =>
 					player.addMark(${JSON.stringify(key)}, 1, false);
 					const cards = src.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.viewCards(get.translation(src) + " 的一张随机手牌", [card]);
+					// 不走 player.viewCards：它内部靠 ui.create.confirm 等玩家点确定，
+					// 在 useCardToTargeted 这种牌处理中途拿不到控制条，按钮不出现、事件还会挂住。
+					// 这里自己开对话框，按固定时长停住，谁也顶不掉。
+					if (player !== game.me) return;
+					if (typeof game.addCardKnower === "function") game.addCardKnower([card], player);
+					const dialog = ui.create.dialog(get.translation(src) + " 的一张随机手牌", [card]);
+					await new Promise((resolve) => {
+						setTimeout(resolve, typeof _status !== "undefined" && _status.auto ? 700 : 2400);
+					});
+					try {
+						dialog.close();
+					} catch (error) {}
 				},
 			}`);
 
@@ -1434,7 +1445,15 @@ const naturePeek = ({ nature = "thunder" } = {}) =>
 					if (!target || target.countCards("h") === 0) return;
 					const cards = target.getCards("h");
 					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.viewCards(get.translation(target) + " 的一张随机手牌", [card]);
+					if (player !== game.me) return;
+					if (typeof game.addCardKnower === "function") game.addCardKnower([card], player);
+					const dialog = ui.create.dialog(get.translation(target) + " 的一张随机手牌", [card]);
+					await new Promise((resolve) => {
+						setTimeout(resolve, typeof _status !== "undefined" && _status.auto ? 700 : 2400);
+					});
+					try {
+						dialog.close();
+					} catch (error) {}
 				},
 			}`);
 

@@ -934,11 +934,23 @@ const sk = (id, name) => {
 	ok("洞悉 自己用自己的锦囊不发动", dong.filter({ card: { name: "wuzhong" }, player: me3 }, me3, "useCardToTargeted") === false);
 	const mute = mkP({ name: "空手施法者", cards: 0 });
 	ok("洞悉 使用者无手牌不发动", dong.filter({ card: { name: "huogong" }, player: mute }, me3, "useCardToTargeted") === false);
-	me3.viewCards = async (title, cards) => {
-		me3.__seen = cards ? cards.length : 0;
+	const seen = [];
+	game.me = me3;
+	game.addCardKnower = () => {};
+	ui.create = {
+		dialog: (title, cards) => {
+			seen.push(cards ? cards.length : 0);
+			return { close() {} };
+		},
+	};
+	const realST = globalThis.setTimeout;
+	globalThis.setTimeout = (fn) => {
+		fn();
+		return 0;
 	};
 	await dong.content({ triggername: "useCardToTargeted" }, { card: { name: "huogong" }, player: caster }, me3);
-	ok("洞悉 观看施法者一张随机手牌", me3.__seen === 1, me3.__seen);
+	globalThis.setTimeout = realST;
+	ok("洞悉 观看施法者一张随机手牌", seen.length === 1 && seen[0] === 1, seen);
 	ok("洞悉 触发后本回合标记 +1", me3.countMark("gu_trickview") === 1, me3.countMark("gu_trickview"));
 	ok("洞悉 同回合第二次不再发动", dong.filter({ card: { name: "juedou" }, player: caster }, me3, "useCardToTargeted") === false);
 	await dong.content({ triggername: "phaseBegin" }, {}, me3);
@@ -986,11 +998,23 @@ const sk = (id, name) => {
 	empty.getCards = () => [];
 	empty.countCards = () => 0;
 	ok("目眩 目标无手牌不触发", xuan.filter(dmg(empty, 1, "thunder", [], eye), eye, "damageEnd") === false);
-	eye.viewCards = async (title, cards) => {
-		eye.__seen = cards ? cards.length : 0;
+	const seen2 = [];
+	game.me = eye;
+	game.addCardKnower = () => {};
+	ui.create = {
+		dialog: (title, cards) => {
+			seen2.push(cards ? cards.length : 0);
+			return { close() {} };
+		},
+	};
+	const realST2 = globalThis.setTimeout;
+	globalThis.setTimeout = (fn) => {
+		fn();
+		return 0;
 	};
 	await xuan.content({}, dmg(victim, 1, "thunder", [], eye), eye);
-	ok("目眩 只看一张随机手牌", eye.__seen === 1, eye.__seen);
+	globalThis.setTimeout = realST2;
+	ok("目眩 只看一张随机手牌", seen2.length === 1 && seen2[0] === 1, seen2);
 }
 
 // ================= 批 10b：机制系五只 =================
