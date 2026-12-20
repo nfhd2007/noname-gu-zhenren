@@ -804,6 +804,14 @@ export const entries = [
 				info: "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
 			},
 		],
+		extraSkills: [
+			{
+				name: "续寿_mod",
+				kind: "template",
+				template: "awakenHandicapMod",
+				params: { handicap: 2, owner: "续寿" },
+			},
+		],
 	},
 
 	// 佛光护体：什么都挡一点，还能自净

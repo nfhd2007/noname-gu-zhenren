@@ -674,6 +674,15 @@ export const entries = [
 				info: "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你的手牌上限-2。",
 			},
 		],
+		// 手牌上限惩罚搬到这里承载：本体用掉后会被禁用，挂在它身上的 mod 会一起失效
+		extraSkills: [
+			{
+				name: "寿元_mod",
+				kind: "template",
+				template: "awakenHandicapMod",
+				params: { handicap: 2, owner: "寿元" },
+			},
+		],
 	},
 	{
 		id: "跳僵蛊",

@@ -115,6 +115,11 @@ for (const e of all) {
 // "用草傀蛊看不到自己有几个傀，替死问话时无从判断"。
 // 这里注册三个同名伪技能，由模板里的 player.markSkill("傀") 触发绘制，
 // 数字走 intro.markcount 去读真正的存储键（player.storage[标记名]）。
+//
+// ⚠ 伪技能的键不能和任何技能名重名：下面是无条件写进 skill 表的，重名会把真技能整个覆盖。
+// 真出过事：标记名原写作"寿元"，而十年寿蛊的技能就叫「寿元」，于是 lib.skill["寿元"] 里
+// 只剩下 {mark, marktext, intro}，那只蛊的限定技在游戏里是空的（没有 enable、没有 content）。
+// 所以寿元的标记改叫"寿元层"，并在循环里加一道重名拦截。
 const markSkills = {
 	傀: {
 		mark: true,
@@ -126,13 +131,17 @@ const markSkills = {
 		marktext: "毒",
 		intro: { name: "毒", markcount: (storage, player) => player.countMark("gu_poison") },
 	},
-	寿元: {
+	寿元层: {
 		mark: true,
 		marktext: "寿",
 		intro: { name: "寿元", markcount: (storage, player) => player.countMark("gu_life") },
 	},
 };
 for (const [markName, markDef] of Object.entries(markSkills)) {
+	if (skill[markName]) {
+		console.error(`标记伪技能名 ${markName} 与已有技能重名，会把真技能覆盖掉，请改名`);
+		process.exit(1);
+	}
 	skill[markName] = markDef;
 	translate[markName] = markName;
 	translate[`${markName}_info`] = "";

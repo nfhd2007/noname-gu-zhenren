@@ -2478,13 +2478,36 @@ export default function () {
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"寿元": {
-						mark: true,
-						marktext: "寿",
-						intro: {
-							name: "寿元",
-							markcount: (storage, player) => player.countMark("gu_life"),
-						},
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				init(player) {
+					player.addSkill("寿元" + "_mod");
+				},
+				filter(event, player) {
+					return !player.awakenedSkills.includes("寿元");
+				},
+				content(event, trigger, player) {
+					player.awakenSkill("寿元");
+					player.gainMaxHp(2);
+					player.recover(2);
+					player.addMark("gu_life", 1, false);
+					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
+					// 标记伪技能叫"寿元层"：原名"寿元"会和本技能名撞，把技能整个覆盖（见 build.mjs markSkills）
+					player.markSkill("寿元层");
+				},
+				ai: { order: 5, result: { player: 2 } },
+			},
+					"寿元_mod": {
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.awakenedSkills.includes("寿元") ? 2 : 0);
 					},
+				},
+			},
 					"跳僵": {
 				trigger: { player: "dying" },
 				forced: true,
@@ -3089,24 +3112,16 @@ export default function () {
 				limited: true,
 				skillAnimation: true,
 				animationColor: "orange",
-				filter(event, player, name) {
-					if (name === "phaseEnd") return player.hasMark("gu_desperate");
+				filter(event, player) {
 					return !player.awakenedSkills.includes("石窍");
 				},
 				content(event, trigger, player) {
-					if (trigger && event.triggername === "phaseEnd") {
-						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
-						else player.loseHp(1);
-						return;
-					}
 					player.awakenSkill("石窍");
 					player.addMark("gu_desperate", 1, false);
 					player.gainMaxHp(2);
 					player.recover(2);
-					player.enableSkill("石窍" + "_awake");
+					player.addSkill("石窍" + "_awaken");
 				},
-				trigger: { player: "phaseEnd" },
-				forced: true,
 				ai: { order: 5, result: { player: 2 } },
 			},
 					"窍壁": {
@@ -3115,6 +3130,18 @@ export default function () {
 						
 						return num + 1;
 					},
+				},
+			},
+					"石窍_awaken": {
+				charlotte: true,
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.hasMark("gu_desperate");
+				},
+				content(event, trigger, player) {
+					if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
+					else player.loseHp(1);
 				},
 			},
 					"赤铁": {
@@ -3169,6 +3196,9 @@ export default function () {
 				limited: true,
 				skillAnimation: true,
 				animationColor: "orange",
+				init(player) {
+					player.addSkill("增寿" + "_mod");
+				},
 				filter(event, player) {
 					return !player.awakenedSkills.includes("增寿");
 				},
@@ -3178,13 +3208,8 @@ export default function () {
 					player.recover(3);
 					player.addMark("gu_life", 1, false);
 					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
-					player.markSkill("寿元");
-					player.enableSkill("增寿" + "_awake");
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num - (player.countMark("gu_life") > 0 ? 2 : 0);
-					},
+					// 标记伪技能叫"寿元层"：原名"寿元"会和本技能名撞，把技能整个覆盖（见 build.mjs markSkills）
+					player.markSkill("寿元层");
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -3196,12 +3221,23 @@ export default function () {
 					},
 				},
 			},
+					"增寿_mod": {
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.awakenedSkills.includes("增寿") ? 2 : 0);
+					},
+				},
+			},
 					"游僵": {
 				trigger: { player: "dying" },
 				forced: true,
 				limited: true,
 				skillAnimation: true,
 				animationColor: "metal",
+				init(player) {
+					player.addSkill("游僵" + "_mod");
+				},
 				filter(event, player) {
 					return !player.awakenedSkills.includes("游僵");
 				},
@@ -3210,12 +3246,6 @@ export default function () {
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
 					player.recover(2 - player.hp);
 					player.addMark("gu_zombie", 1, false);
-					player.enableSkill("游僵" + "_awake");
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num - (player.countMark("gu_zombie") > 0 ? 1 : 0);
-					},
 				},
 			},
 					"吸血": {
@@ -3236,6 +3266,14 @@ export default function () {
 					if (event.triggername !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
 					player.recover(1);
+				},
+			},
+					"游僵_mod": {
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.awakenedSkills.includes("游僵") ? 1 : 0);
+					},
 				},
 			},
 					"影殇": {
@@ -4347,6 +4385,9 @@ export default function () {
 				limited: true,
 				skillAnimation: true,
 				animationColor: "orange",
+				init(player) {
+					player.addSkill("续寿" + "_mod");
+				},
 				filter(event, player) {
 					return !player.awakenedSkills.includes("续寿");
 				},
@@ -4356,13 +4397,8 @@ export default function () {
 					player.recover(3);
 					player.addMark("gu_life", 1, false);
 					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
-					player.markSkill("寿元");
-					player.enableSkill("续寿" + "_awake");
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num - (player.countMark("gu_life") > 0 ? 2 : 0);
-					},
+					// 标记伪技能叫"寿元层"：原名"寿元"会和本技能名撞，把技能整个覆盖（见 build.mjs markSkills）
+					player.markSkill("寿元层");
 				},
 				ai: { order: 5, result: { player: 2 } },
 			},
@@ -4393,6 +4429,14 @@ export default function () {
 				},
 				content(event, trigger, player) {
 					if (player.hp < player.maxHp) player.recover();
+				},
+			},
+					"续寿_mod": {
+				charlotte: true,
+				mod: {
+					maxHandcard(player, num) {
+						return num - (player.awakenedSkills.includes("续寿") ? 2 : 0);
+					},
 				},
 			},
 					"银舍": {
@@ -5880,6 +5924,14 @@ export default function () {
 							markcount: (storage, player) => player.countMark("gu_poison"),
 						},
 					},
+					"寿元层": {
+						mark: true,
+						marktext: "寿",
+						intro: {
+							name: "寿元",
+							markcount: (storage, player) => player.countMark("gu_life"),
+						},
+					},
 				},
 				translate: {
 					"月刃": "月刃",
@@ -5985,7 +6037,9 @@ export default function () {
 					"舍利": "舍利",
 					"舍利_info": "限定技，出牌阶段，你可以令自己的体力上限+1并回复1点体力；用掉就没有了。",
 					"寿元": "寿元",
-					"寿元_info": "",
+					"寿元_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你的手牌上限-2。",
+					"寿元_mod": "寿元_mod",
+					"寿元_mod_info": "",
 					"跳僵": "跳僵",
 					"跳僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
 					"黑鬃": "黑鬃",
@@ -6052,6 +6106,8 @@ export default function () {
 					"石窍_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；之后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
 					"窍壁": "窍壁",
 					"窍壁_info": "锁定技，你的手牌上限+1。",
+					"石窍_awaken": "石窍_awaken",
+					"石窍_awaken_info": "",
 					"赤铁": "赤铁",
 					"赤铁_info": "限定技，出牌阶段，你可以令自己的体力上限+2并回复2点体力；用掉就没有了。",
 					"铁壳": "铁壳",
@@ -6060,10 +6116,14 @@ export default function () {
 					"增寿_info": "限定技，出牌阶段，你可以令自己的体力上限+3并回复3点体力；之后你的手牌上限-2。",
 					"养生": "养生",
 					"养生_info": "锁定技，你的手牌上限+1。",
+					"增寿_mod": "增寿_mod",
+					"增寿_mod_info": "",
 					"游僵": "游僵",
 					"游僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至2点；之后你的手牌上限-1。",
 					"吸血": "吸血",
 					"吸血_info": "锁定技，你造成伤害后，回复1点体力（每回合限一次）。",
+					"游僵_mod": "游僵_mod",
+					"游僵_mod_info": "",
 					"影殇": "影殇",
 					"影殇_info": "锁定技，你受到伤害后，伤害来源弃置一张牌。",
 					"影遁": "影遁",
@@ -6198,6 +6258,8 @@ export default function () {
 					"龟息_info": "锁定技，每回合你第一次受到伤害后，回复1点体力。",
 					"长眠": "长眠",
 					"长眠_info": "锁定技，回合结束时，若你本回合未造成伤害，你回复1点体力。",
+					"续寿_mod": "续寿_mod",
+					"续寿_mod_info": "",
 					"银舍": "银舍",
 					"银舍_info": "限定技，出牌阶段，你可以消耗这枚舍利：体力上限+2并回复2点体力，用掉就没有了。",
 					"银辉": "银辉",
@@ -6366,6 +6428,8 @@ export default function () {
 					"傀_info": "",
 					"毒": "毒",
 					"毒_info": "",
+					"寿元层": "寿元层",
+					"寿元层_info": "",
 				},
 			},
 			card: {

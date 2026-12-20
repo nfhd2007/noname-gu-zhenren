@@ -1258,40 +1258,9 @@ const reflectDiscard = () =>
 			}`);
 
 /** 限定技：上限 +up 并回复 up；之后每回合结束弃一张牌，无牌则失去 1 点体力（石窍：榨干底蕴）
- *  同 lifeHp：本技能 awaken 后会被 disable，连自带的 phaseEnd 触发一起失效，
- *  所以 awaken 之后要 enableSkill 放回来，主动发动那一路改由 awakenedSkills 判断。 */
+ *  "用掉之后每回合弃一张牌"是一段持续触发，和 mod 一样会因为 awakenSkill 禁掉技能而消失，
+ *  所以拆成独立的隐藏技能 <技能名>_awaken，发动时 addSkill 挂上去（官方 sp.js:6168 OL庄荣同款）。 */
 const desperateHp = ({ up = 2, __name } = {}) =>
-	raw(`{
-				enable: "phaseUse",
-				usable: 1,
-				limited: true,
-				skillAnimation: true,
-				animationColor: "orange",
-				filter(event, player, name) {
-					if (name === "phaseEnd") return player.hasMark("gu_desperate");
-					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
-				},
-				content(event, trigger, player) {
-					if (trigger && event.triggername === "phaseEnd") {
-						if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
-						else player.loseHp(1);
-						return;
-					}
-					player.awakenSkill(${JSON.stringify(__name)});
-					player.addMark("gu_desperate", 1, false);
-					player.gainMaxHp(${up});
-					player.recover(${up});
-					player.enableSkill(${JSON.stringify(__name)} + "_awake");
-				},
-				trigger: { player: "phaseEnd" },
-				forced: true,
-				ai: { order: 5, result: { player: 2 } },
-			}`);
-
-/** 限定技：上限 +up 并回复 up；之后手牌上限 -handicap（十年寿：以寿命换身板 / 千年寿：续寿）
- *  同 relicHp：awakenSkill 会 disable 本技能，导致同技能上的 maxHandcard 修正一起失效，
- *  所以 awaken 之后要 enableSkill 放回来，一次性改由 awakenedSkills 判断。 */
-const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
 	raw(`{
 				enable: "phaseUse",
 				usable: 1,
@@ -1303,17 +1272,43 @@ const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
 				},
 				content(event, trigger, player) {
 					player.awakenSkill(${JSON.stringify(__name)});
+					player.addMark("gu_desperate", 1, false);
+					player.gainMaxHp(${up});
+					player.recover(${up});
+					player.addSkill(${JSON.stringify(__name)} + "_awaken");
+				},
+				ai: { order: 5, result: { player: 2 } },
+			}`);
+
+/** 限定技：上限 +up 并回复 up；之后手牌上限 -handicap（十年寿：以寿命换身板 / 千年寿：续寿）
+ *  为什么不再用 enableSkill 复活自己：awakenSkill 会把技能整个写进 disabledSkills
+ *  （player.js:11197 → disableSkill(skill+"_awake", skill)），而 game.filterSkills（game/index.js:9600）
+ *  第一件事就是把 disabledSkills 里的技能从 getSkills 里删掉；getModableSkills 也走 getSkills，
+ *  于是"挂在同一个技能对象上的 maxHandcard 修正"必然跟着失效。
+ *  官方解法是把后续效果交给一只常驻的隐藏技能（sp.js:6168 OL庄荣 addSkill("olzhuangrong_awaken")、
+ *  clan.js:5755 族铭戒 init 里 addSkill 记录技能）：本技能只负责"发动一次"，
+ *  修正搬到 <技能名>_mod 上——那个技能 charlotte 隐藏、永不会被禁，靠 awakenedSkills 判断本体用掉没有。 */
+const lifeHp = ({ up = 2, handicap = 2, __name } = {}) =>
+	raw(`{
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				init(player) {
+					player.addSkill(${JSON.stringify(__name)} + "_mod");
+				},
+				filter(event, player) {
+					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
+				},
+				content(event, trigger, player) {
+					player.awakenSkill(${JSON.stringify(__name)});
 					player.gainMaxHp(${up});
 					player.recover(${up});
 					player.addMark("gu_life", 1, false);
 					// 寿元层数直接决定手牌上限 -2 是否生效，必须可见
-					player.markSkill("寿元");
-					player.enableSkill(${JSON.stringify(__name)} + "_awake");
-				},
-				mod: {
-					maxHandcard(player, num) {
-						return num - (player.countMark("gu_life") > 0 ? ${handicap} : 0);
-					},
+					// 标记伪技能叫"寿元层"：原名"寿元"会和本技能名撞，把技能整个覆盖（见 build.mjs markSkills）
+					player.markSkill("寿元层");
 				},
 				ai: { order: 5, result: { player: 2 } },
 			}`);
@@ -1348,7 +1343,8 @@ const relicHp = ({ up = 1, __name } = {}) =>
 				ai: { order: 5, result: { player: 2 } },
 			}`);
 
-/** 限定技：濒死时弃光手牌，回复至 to 点；之后手牌上限 -handicap（游僵：僵尸僵硬） */
+/** 限定技：濒死时弃光手牌，回复至 to 点；之后手牌上限 -handicap（游僵：僵尸僵硬）
+ *  同 lifeHp：手牌上限修正搬到 <技能名>_mod 影子技能上，本体才能真变灰。 */
 const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 	raw(`{
 				trigger: { player: "dying" },
@@ -1356,6 +1352,9 @@ const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 				limited: true,
 				skillAnimation: true,
 				animationColor: "metal",
+				init(player) {
+					player.addSkill(${JSON.stringify(__name)} + "_mod");
+				},
 				filter(event, player) {
 					return !player.awakenedSkills.includes(${JSON.stringify(__name)});
 				},
@@ -1364,12 +1363,35 @@ const zombieV2 = ({ to = 2, handicap = 1, __name } = {}) =>
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
 					player.recover(${to} - player.hp);
 					player.addMark("gu_zombie", 1, false);
-					player.enableSkill(${JSON.stringify(__name)} + "_awake");
 				},
+			}`);
+
+/** 限定技用掉之后的手牌上限修正（lifeHp / zombieV2 的影子技能）
+ *  被 awakenSkill 禁掉的技能会连同它的 mod 一起从 getSkills 里消失（game/index.js:9600），
+ *  所以修正单独放在这只 charlotte 隐藏技能上：本体 init 时 addSkill 挂上，它自己永不被禁。
+ *  owner = 本体技能名，用它判断"已经用掉了没有"。 */
+const awakenHandicapMod = ({ handicap = 2, owner } = {}) =>
+	raw(`{
+				charlotte: true,
 				mod: {
 					maxHandcard(player, num) {
-						return num - (player.countMark("gu_zombie") > 0 ? ${handicap} : 0);
+						return num - (player.awakenedSkills.includes(${JSON.stringify(owner)}) ? ${handicap} : 0);
 					},
+				},
+			}`);
+
+/** 石窍用掉之后：每回合结束时弃一张牌，无牌则失去 1 点体力（desperateHp 的影子技能） */
+const desperateAwaken = ({ __name } = {}) =>
+	raw(`{
+				charlotte: true,
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.hasMark("gu_desperate");
+				},
+				content(event, trigger, player) {
+					if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
+					else player.loseHp(1);
 				},
 			}`);
 
@@ -2342,7 +2364,9 @@ export const templates = {
 	hideDistance,
 	reflectDiscard,
 	desperateHp,
+	desperateAwaken,
 	lifeHp,
+	awakenHandicapMod,
 	relicHp,
 	zombieV2,
 	reduceDamage,

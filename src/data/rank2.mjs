@@ -433,6 +433,15 @@ export const entries = [
 				info: "锁定技，你的手牌上限+1。",
 			},
 		],
+		// 「用掉之后每回合弃牌」是持续触发，搬进影子技能才能让本体真变灰
+		extraSkills: [
+			{
+				name: "石窍_awaken",
+				kind: "template",
+				template: "desperateAwaken",
+				params: {},
+			},
+		],
 	},
 	{
 		id: "赤铁舍利蛊",
@@ -481,6 +490,14 @@ export const entries = [
 				info: "锁定技，你的手牌上限+1。",
 			},
 		],
+		extraSkills: [
+			{
+				name: "增寿_mod",
+				kind: "template",
+				template: "awakenHandicapMod",
+				params: { handicap: 2, owner: "增寿" },
+			},
+		],
 	},
 	{
 		id: "游僵蛊",
@@ -503,6 +520,14 @@ export const entries = [
 				template: "lifesteal",
 				params: {},
 				info: "锁定技，你造成伤害后，回复1点体力（每回合限一次）。",
+			},
+		],
+		extraSkills: [
+			{
+				name: "游僵_mod",
+				kind: "template",
+				template: "awakenHandicapMod",
+				params: { handicap: 1, owner: "游僵" },
 			},
 		],
 	},

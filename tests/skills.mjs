@@ -1215,28 +1215,59 @@ const sk = (id, name) => {
 	ok("反噬 失去 1 点体力", eater.hp === 2, eater.hp);
 }
 
-// ===== 寿系限定技：awaken 会 disable 技能本体，mod 必须靠 enableSkill 保住（2.25） =====
+// ===== 寿系/石窍限定技：本体用掉后真变灰，后续效果交给影子技能（2.47） =====
+// 为什么必须搬出去：awakenSkill 会把技能写进 disabledSkills，game.filterSkills（game/index.js:9600）
+// 再把它从 getSkills 里删掉，挂在同一个对象上的 mod 与 trigger 都会跟着失效。
+// 官方同款：sp.js:6168 OL庄荣觉醒后 addSkill("olzhuangrong_awaken")。
 {
+	const syEntry = byId("十年寿蛊");
 	const { obj: shouyuan } = sk("十年寿蛊", "寿元");
 	const p = mkP({ name: "寿", hp: 3, maxHp: 3 });
+	shouyuan.init(p);
+	const syMod = load(syEntry.extraSkills.find((x) => x.name === "寿元_mod").template, { handicap: 2, owner: "寿元" });
+	ok("寿元 init 时挂上影子技能", p.hasSkill("寿元_mod"));
 	ok("寿元 未发动时可用", shouyuan.filter({ name: "phaseUse" }, p) === true);
-	ok("寿元 未发动时手牌上限不减", shouyuan.mod.maxHandcard(p, 3) === 3, shouyuan.mod.maxHandcard(p, 3));
+	ok("寿元 未发动时手牌上限不减", syMod.mod.maxHandcard(p, 3) === 3, syMod.mod.maxHandcard(p, 3));
 	await shouyuan.content(skEvt("寿元", "phaseUse"), { name: "phaseUse" }, p);
 	ok("寿元 上限 +2 且回到满血", p.maxHp === 5 && p.hp === 5, [p.maxHp, p.hp]);
 	ok("寿元 发动后记入 awakenedSkills（UI 变灰）", p.awakenedSkills.includes("寿元"));
 	ok("寿元 发动后 filter 挡住第二次", shouyuan.filter({ name: "phaseUse" }, p) === false);
-	ok("寿元 发动后手牌上限 -2 仍生效", shouyuan.mod.maxHandcard(p, 5) === 3, shouyuan.mod.maxHandcard(p, 5));
-	ok(
-		"寿元 发动后技能回到可用技能表（disabledSkills 的键被删掉，mod 才参与计算）",
-		!("寿元" in p.disabledSkills),
-		p.disabledSkills
-	);
+	ok("寿元 发动后真被禁用（按钮置灰）", !!(p.disabledSkills["寿元"] || []).length, p.disabledSkills);
+	ok("寿元 发动后手牌上限 -2 仍生效（影子技能）", syMod.mod.maxHandcard(p, 5) === 3, syMod.mod.maxHandcard(p, 5));
 
 	const { obj: xushou } = sk("千年寿蛊", "续寿");
 	const q = mkP({ name: "千", hp: 3, maxHp: 3 });
+	xushou.init(q);
 	await xushou.content(skEvt("续寿", "phaseUse"), { name: "phaseUse" }, q);
 	ok("续寿 上限 +3 且回满到 6", q.maxHp === 6 && q.hp === 6, [q.maxHp, q.hp]);
-	ok("续寿 之后手牌上限 6→4", xushou.mod.maxHandcard(q, 6) === 4, xushou.mod.maxHandcard(q, 6));
+	ok("续寿 之后真被禁用", !!(q.disabledSkills["续寿"] || []).length, q.disabledSkills);
+	const xsMod = load(byId("千年寿蛊").extraSkills.find((x) => x.name === "续寿_mod").template, { handicap: 2, owner: "续寿" });
+	ok("续寿 之后手牌上限 6→4（影子技能）", xsMod.mod.maxHandcard(q, 6) === 4, xsMod.mod.maxHandcard(q, 6));
+
+	// 石窍：用掉之后"每回合结束弃一张牌"是持续触发，同样搬进影子技能
+	const { obj: shiqiao } = sk("石窍蛊", "石窍");
+	const t = mkP({ name: "石", hp: 3, maxHp: 3, cards: 2 });
+	await shiqiao.content(skEvt("石窍", "phaseUse"), { name: "phaseUse" }, t);
+	ok("石窍 用后真被禁用", !!(t.disabledSkills["石窍"] || []).length, t.disabledSkills);
+	ok("石窍 用后挂上影子技能", t.hasSkill("石窍_awaken"));
+	const dspAwa = load(byId("石窍蛊").extraSkills.find((x) => x.name === "石窍_awaken").template, {});
+	ok("石窍 影子技能 有印记才触发", dspAwa.filter({}, t) === true);
+	dspAwa.content({}, {}, t);
+	ok("石窍 影子技能 有牌时走弃牌分支", t.__lastArgs === "he", t.__lastArgs);
+	const t0 = mkP({ name: "石空", hp: 3, maxHp: 3, cards: 0 });
+	t0.addMark("gu_desperate", 1);
+	dspAwa.content({}, {}, t0);
+	ok("石窍 影子技能 无牌时失去 1 点体力", t0.hp === 2, t0.hp);
+
+	// 游僵：同样是 mod，搬到影子技能
+	const { obj: youjiang } = sk("游僵蛊", "游僵");
+	const u = mkP({ name: "游", hp: 1, maxHp: 3, cards: 0 });
+	youjiang.init(u);
+	await youjiang.content({ name: "游僵", triggername: "dying" }, { name: "dying" }, u);
+	ok("游僵 之后真被禁用", !!(u.disabledSkills["游僵"] || []).length, u.disabledSkills);
+	ok("游僵 回血到 2", u.hp === 2, u.hp);
+	const yjMod = load(byId("游僵蛊").extraSkills.find((x) => x.name === "游僵_mod").template, { handicap: 1, owner: "游僵" });
+	ok("游僵 之后手牌上限 -1（影子技能）", yjMod.mod.maxHandcard(u, 5) === 4, yjMod.mod.maxHandcard(u, 5));
 
 	const { obj: sheli } = sk("青铜舍利蛊", "舍利");
 	const r = mkP({ name: "青", hp: 3, maxHp: 3 });
