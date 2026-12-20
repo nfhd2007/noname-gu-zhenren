@@ -53,7 +53,12 @@ node tests\cdp.mjs -f tests\auto.mjs      # 通过 33 / 失败 0
 
 # 4) 数值层：46 只三转的减伤/加伤/上限/距离/标记，断言到具体定值
 node tests\cdp.mjs -f tests\precise.mjs   # 通过 159 / 失败 0
+
+# 5) 素材层：家族主体图是否齐、manifest 配方是否覆盖每只、部署目录是否 116 张齐全
+node tests\artcheck.mjs                   # 立绘体检：通过（exit 0）
 ```
+
+`artcheck.mjs` 只读文件、不开游戏，改武将或改立绘后跑一次即可。它按来源分开查：家族立绘的主体图在 `art/src/`，专属立绘源文件不进仓库、只以部署目录为准。
 
 各管什么：
 
@@ -63,6 +68,7 @@ node tests\cdp.mjs -f tests\precise.mjs   # 通过 159 / 失败 0
 | `live.mjs` | 116 只武将是否都在 `lib.character`、242 个技能是否都注册、技能名是否与武将一致、`mod` 是否挂上 | 每次改数据/构建 |
 | `auto.mjs` | 交互类技能的执行链（先弃牌再选目标、给谁加什么临时技等） | 改交互类技能 |
 | `precise.mjs` | 三转 46 只的最终数值（冰伤 2→1、手牌上限 5→4、距离 2→1 这类） | 改数值类技能 |
+| `artcheck.mjs` | 家族主体图、manifest 配方、部署目录的立绘覆盖 | 改武将/改立绘 |
 
 前两套是基础，改完一定跑；后两套跑一次能管很久。
 
