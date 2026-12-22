@@ -2114,6 +2114,7 @@ export default function () {
 				trigger: { source: ["damageBegin3", "damageEnd"] },
 				forced: true,
 				filter(event, player, name) {
+					
 					if (!event.card || get.name(event.card) !== "sha") return false;
 					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < 3;
 					if (name && name !== "damageBegin3") return false;
@@ -2121,8 +2122,10 @@ export default function () {
 				},
 				content(event, trigger, player) {
 					if (!trigger) return;
+					
 					if (event.triggername === "damageEnd") {
 						player.addMark("gu_grow", 1, false);
+						
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;

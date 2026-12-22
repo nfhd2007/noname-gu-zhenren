@@ -1443,6 +1443,35 @@ const sk = (id, name) => {
 	ok("银舍 用后 filter 挡住第二次", yin.filter({ name: "phaseUse" }, s2) === false);
 }
 
+// ===== growSha 的 oncePerTurn：每回合最多涨一层（血颅·洗练，2.50 预置） =====
+// 为什么要这个参数：不加限制时一回合连砍三刀就是 +1/+2/+3 连环跳，
+// 四转血颅又自带 +上限、回血、减伤，会变成滚雪球；加了之后跨回合累积不变，
+// 单回合只许涨一层。鳄力不传该参数，行为与旧版完全一致。
+{
+	const g = load("growSha", { base: 1, step: 1, max: 4, oncePerTurn: true });
+	const p = mkP({});
+	const shaCard = { name: "sha" };
+	const hurt = () => ({ name: "damage", num: 1, card: shaCard, player: mkP({}), source: p });
+	ok("洗练 首刀可涨", g.filter(hurt(), p, "damageEnd") === true);
+	g.content({ triggername: "damageEnd" }, hurt(), p);
+	ok("洗练 涨 1 层", p.countMark("gu_grow") === 1, p.countMark("gu_grow"));
+	ok("洗练 记下本回合已涨", p.countMark("gu_grow_turn") === 1, p.countMark("gu_grow_turn"));
+	ok("洗练 同回合第二刀不再涨", g.filter(hurt(), p, "damageEnd") === false);
+	const d = hurt();
+	g.content({ triggername: "damageBegin3" }, d, p);
+	ok("洗练 造伤加值 = 基础1 + 1 + 累计层数1", d.num === 3, d.num);
+	ok("洗练 回合开始需要清计数", g.filter({}, p, "phaseBegin") === true);
+	g.content({ triggername: "phaseBegin" }, {}, p);
+	ok("洗练 回合开始清本回合计数", p.countMark("gu_grow_turn") === 0, p.countMark("gu_grow_turn"));
+	ok("洗练 累计层数不随回合清零", p.countMark("gu_grow") === 1, p.countMark("gu_grow"));
+	ok("洗练 新回合可再涨", g.filter(hurt(), p, "damageEnd") === true);
+
+	const old = load("growSha", { base: 1, step: 1, max: 3 });
+	const q = mkP({});
+	old.content({ triggername: "damageEnd" }, hurt(), q);
+	ok("鳄力 未开 oncePerTurn 时同回合可连涨", old.filter(hurt(), q, "damageEnd") === true);
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {

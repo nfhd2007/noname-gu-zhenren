@@ -868,27 +868,44 @@ const paySha = ({ value = 2 } = {}) =>
 				ai: { order: 3, result: { player: 1 } },
 			}`);
 
-/** 【杀】伤害 +base；每以【杀】造成一次伤害，加成 +step（鳄力：用得越久，力气越沉） */
-const growSha = ({ base = 1, step = 1, max = 3 } = {}) =>
-	raw(`{
-				trigger: { source: ["damageBegin3", "damageEnd"] },
+/** 【杀】伤害 +base；每以【杀】造成一次伤害，加成 +step（鳄力：用得越久，力气越沉）
+ *  oncePerTurn：每回合最多涨一次（血颅·洗练：反复洗练，但不许一回合内暴涨） */
+const growSha = ({ base = 1, step = 1, max = 3, oncePerTurn = false } = {}) => {
+	const turnTrigger = oncePerTurn ? `, player: "phaseBegin"` : "";
+	const turnFilter = oncePerTurn
+		? `if (name === "phaseBegin") return player.countMark("gu_grow_turn") > 0;`
+		: "";
+	const growGate = oncePerTurn ? ` && player.countMark("gu_grow_turn") < 1` : "";
+	const turnSet = oncePerTurn ? `player.addMark("gu_grow_turn", 1, false);` : "";
+	const turnClear = oncePerTurn
+		? `if (event.triggername === "phaseBegin") {
+						player.setMark("gu_grow_turn", 0, false);
+						return;
+					}`
+		: "";
+	return raw(`{
+				trigger: { source: ["damageBegin3", "damageEnd"]${turnTrigger} },
 				forced: true,
 				filter(event, player, name) {
+					${turnFilter}
 					if (!event.card || get.name(event.card) !== "sha") return false;
-					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < ${max};
+					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < ${max}${growGate};
 					if (name && name !== "damageBegin3") return false;
 					return true;
 				},
 				content(event, trigger, player) {
 					if (!trigger) return;
+					${turnClear}
 					if (event.triggername === "damageEnd") {
 						player.addMark("gu_grow", ${step}, false);
+						${turnSet}
 						return;
 					}
 					if (event.triggername !== "damageBegin3") return;
 					trigger.num += ${base} + player.countMark("gu_grow");
 				},
 			}`);
+};
 
 /** 手牌当【杀】，造成伤害后摸一张（花豕：比天牛久，能续） */
 const shaConvert = ({ limit = 1 } = {}) =>
