@@ -1731,7 +1731,7 @@ export const entries = [
 				kind: "template",
 				template: "backlash",
 				params: { key: "gu_zangsheng", value: 1 },
-				info: "锁定技，你发动〖葬生〗后，每回合结束时你失去1点体力。",
+				info: "锁定技，你发动〖葬生〗的回合结束时，你失去1点体力，然后此技能不再生效。",
 			},
 		],
 		extraSkills: [

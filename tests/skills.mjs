@@ -1210,9 +1210,11 @@ const sk = (id, name) => {
 	const eater = mkP({});
 	ok("反噬 没发动葬生不触发", bite.filter({}, eater, "phaseEnd") === false);
 	eater.addMark("gu_zangsheng", 1);
-	ok("反噬 发动后每回合触发", bite.filter({}, eater, "phaseEnd") === true);
+	ok("反噬 发动后触发", bite.filter({}, eater, "phaseEnd") === true);
 	bite.content({}, {}, eater);
 	ok("反噬 失去 1 点体力", eater.hp === 2, eater.hp);
+	ok("反噬 结算后清空标记", eater.countMark("gu_zangsheng") === 0, eater.countMark("gu_zangsheng"));
+	ok("反噬 只结算一次", bite.filter({}, eater, "phaseEnd") === false);
 }
 
 // ===== 寿系/石窍限定技：本体用掉后真变灰，后续效果交给影子技能（2.47） =====

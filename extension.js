@@ -5892,6 +5892,7 @@ export default function () {
 					return player.countMark("gu_zangsheng") > 0;
 				},
 				content(event, trigger, player) {
+					player.removeMark("gu_zangsheng", player.countMark("gu_zangsheng"));
 					player.loseHp(1);
 				},
 				ai: { neg: true },
@@ -6421,7 +6422,7 @@ export default function () {
 					"葬生": "葬生",
 					"葬生_info": "限定技，出牌阶段，你可以减1点体力上限，本回合你使用【杀】的伤害+3。",
 					"反噬": "反噬",
-					"反噬_info": "锁定技，你发动〖葬生〗后，每回合结束时你失去1点体力。",
+					"反噬_info": "锁定技，你发动〖葬生〗的回合结束时，你失去1点体力，然后此技能不再生效。",
 					"葬生·力": "葬生·力",
 					"葬生·力_info": "锁定技，本回合你的【杀】伤害+3。",
 					"傀": "傀",

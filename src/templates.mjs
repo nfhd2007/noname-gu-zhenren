@@ -2282,7 +2282,7 @@ const puppetFrail = ({ key = "gu_kui", value = 1 } = {}) =>
 			}`);
 
 /** 限定技：体力上限 -value，本回合你的【杀】伤害额外加成（人兽葬生：葬生。子技配 zangShaBonus）
- *  同时挂一个永久标记 gu_zangsheng，供「反噬」读。 */
+ *  同时挂一个 gu_zangsheng 标记，供「反噬」读一次后清空。 */
 const sacrificeMaxHp = ({ extra = "", value = 1, __name = "蛊" } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -2318,7 +2318,9 @@ const zangShaBonus = ({ value = 3 } = {}) =>
 				ai: { neg: true },
 			}`);
 
-/** 锁定技：身上有 key 标记（发动过限定技）后，每回合结束失去 value 点体力（人兽葬生：反噬） */
+/** 锁定技：身上有 key 标记（发动过限定技）后，回合结束失去 value 点体力，然后标记清空（只结算一次）。
+ *  人兽葬生：反噬 */
+
 const backlash = ({ key = "gu_zangsheng", value = 1 } = {}) =>
 	raw(`{
 				trigger: { player: "phaseEnd" },
@@ -2328,6 +2330,7 @@ const backlash = ({ key = "gu_zangsheng", value = 1 } = {}) =>
 					return player.countMark(${JSON.stringify(key)}) > 0;
 				},
 				content(event, trigger, player) {
+					player.removeMark(${JSON.stringify(key)}, player.countMark(${JSON.stringify(key)}));
 					player.loseHp(${value});
 				},
 				ai: { neg: true },
