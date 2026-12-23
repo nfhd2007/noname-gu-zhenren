@@ -159,4 +159,4 @@ powershell.exe -NoProfile -File art/compose.ps1   # 必须用 5.1 执行，且�
 
 ## 授权
 
-代码部分采用 MIT 协议，详见 [LICENSE](LICENSE)。题材与角色设定版权归原作者所有。
+代码部分采用 MITNC-1.0（MIT + NO CLAUDE）协议，详见 [LICENSE](LICENSE)。题材与角色设定版权归原作者所有。
