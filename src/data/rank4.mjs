@@ -470,4 +470,153 @@ export const entries = [
 			},
 		],
 	},
+
+	// ===== 召唤 =====
+	// 真召唤：走 game.addPlayerOL 往对局里加一个独立武将，不是标记流。
+	// 三条实测铁律（详见 docs/四转批次计划.md 的 R1）：
+	//   1. addPlayerOL 全程不碰 side，必须手动设成召唤者阵营，否则 isFriendOf / getFriends 全错
+	//   2. 退场绝不能调 removePlayerOL —— 它末尾无条件 dieAfter()，单挑（dianjiang）模式会直接
+	//      触发 checkResult() 结算整局
+	//   3. 狼不能真死：dieBegin 里 cancel 掉再静默回收
+	{
+		id: "驭狼蛊",
+		rank: 4,
+		family: "兽",
+		tier: "rank4",
+		desc: "四转蛊虫，以狼印驭使狼兽，印在手则狼在侧",
+		art: SHOU,
+		skills: [
+			{
+				name: "驭狼",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以弃一枚「狼印」，召唤一匹「狼」到你的下家，狼视为你的队友（联机不可用）。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter(event, player) {
+						if (_status.connectMode) return false;
+						if (player.countMark("gu_wolfmark") < 1) return false;
+						const wolf = player.storage.gu_wolf;
+						return !wolf || wolf.removed || !wolf.isAlive();
+					},
+					async content(event, trigger, player) {
+						player.removeMark("gu_wolfmark", 1, false);
+						const wolf = await game.addPlayerOL(player, "狼", null, true, { source: player, animate: false });
+						wolf.side = player.side;
+						wolf.storage.gu_wolf_owner = player;
+						player.storage.gu_wolf = wolf;
+						game.log(player, "召唤了", "#g狼");
+					},
+					ai: { order: 4, result: { player: 1 } },
+				},
+			},
+			{
+				name: "蓄印",
+				kind: "custom",
+				info: "锁定技，回合开始时，你获得一枚「狼印」（至多三枚）。",
+				code: {
+					trigger: { player: "phaseBegin" },
+					forced: true,
+					filter(event, player) {
+						return player.countMark("gu_wolfmark") < 3;
+					},
+					content(event, trigger, player) {
+						player.addMark("gu_wolfmark", 1, false);
+						game.log(player, "获得了一枚", "#g狼印");
+					},
+				},
+			},
+			{
+				name: "狼殒",
+				kind: "custom",
+				info: "锁定技，当「狼」被打倒时，它退回狼印中（不计入死亡），你摸两张牌并获得一枚「狼印」。",
+				code: {
+					trigger: { global: "dieBegin" },
+					forced: true,
+					filter(event, player) {
+						const wolf = player.storage.gu_wolf;
+						return !!wolf && event.player === wolf;
+					},
+					content(event, trigger, player) {
+						trigger.cancel();
+						const wolf = trigger.player;
+						const pos = parseInt(wolf.dataset.position);
+						game.players.concat(game.dead).forEach((p) => {
+							if (p !== wolf && parseInt(p.dataset.position) > pos) {
+								p.dataset.position = parseInt(p.dataset.position) - 1;
+							}
+						});
+						ui.arena.setNumber(parseInt(ui.arena.dataset.number) - 1);
+						wolf.classList.add("dead");
+						wolf.classList.add("out");
+						wolf.style.display = "none";
+						game.players.remove(wolf);
+						game.dead.remove(wolf);
+						wolf.removed = true;
+						wolf.delete();
+						game.arrangePlayers();
+						player.storage.gu_wolf = null;
+						player.draw(2);
+						player.addMark("gu_wolfmark", 1, false);
+						game.log(player, "发动了", "#g狼殒");
+					},
+				},
+			},
+			{
+				name: "号令",
+				kind: "custom",
+				info: "锁定技，当「狼」在场时，你每回合可以多使用一张【杀】。",
+				code: {
+					mod: {
+						cardUsable(card, player, num) {
+							const wolf = player.storage && player.storage.gu_wolf;
+							if (!wolf || wolf.removed) return;
+							if (card.name === "sha") return num + 1;
+						},
+					},
+				},
+			},
+		],
+	},
+
+	// ===== 召唤物：狼（不进选将池，只由「驭狼」放进对局）=====
+	{
+		id: "狼",
+		hidden: true,
+		hp: 3,
+		family: "兽",
+		tier: "summon",
+		desc: "驭狼蛊召来的狼兽，只会扑咬",
+		art: SHOU,
+		skills: [
+			{
+				name: "扑咬",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以视为对攻击范围内一名其他角色使用一张【杀】（不计入出杀次数）。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter(event, player) {
+						return game.hasPlayer(function (target) {
+							return target !== player && player.inRange(target);
+						});
+					},
+					async content(event, trigger, player) {
+						const result = await player
+							.chooseTarget({
+								forced: true,
+								prompt: "扑咬：选择攻击范围内的一名角色",
+								filterTarget(card, player, target) {
+									return player !== target && player.inRange(target);
+								},
+							})
+							.forResult();
+						if (!result.bool || !result.targets || !result.targets.length) return;
+						await player.useCard({ name: "sha" }, [], result.targets[0]).set("addCount", false);
+					},
+					ai: { order: 3, result: { player: 1 } },
+				},
+			},
+		],
+	},
 ];

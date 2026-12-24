@@ -18,6 +18,8 @@ import { entries as rank3 } from "../src/data/rank3.mjs";
 import { entries as rank4 } from "../src/data/rank4.mjs";
 
 // ---------- mock ----------
+// 技能代码里会读 _status（如驭狼的联机禁用判定），测试环境给个最小替身
+globalThis._status = globalThis._status || { connectMode: false };
 const get = {
 	prompt2: () => "prompt",
 	value: () => 5,
@@ -1484,13 +1486,16 @@ const sk = (id, name) => {
 		"黄金舍利蛊",
 		"东窗蛊",
 		"鹰扬蛊",
+		"驭狼蛊",
 	];
-	ok("四转首批 8 只", rank4.length === 8, rank4.length);
+	// 狼是召唤物（hidden），不进选将池、也不占「转数=技能数」
+	const rank4Real = rank4.filter((e) => !e.hidden);
+	ok("四转 9 只蛊 + 1 只召唤物", rank4Real.length === 9 && rank4.length === 10, `${rank4Real.length}/${rank4.length}`);
 	ok("四转名单齐全", need.every((n) => rank4.some((e) => e.id === n)));
 	ok(
 		"四转每只 4 血 4 技能",
-		rank4.every((e) => e.rank === 4 && e.skills.length === 4),
-		rank4.filter((e) => e.rank !== 4 || e.skills.length !== 4).map((e) => e.id).join("、")
+		rank4Real.every((e) => e.rank === 4 && e.skills.length === 4),
+		rank4Real.filter((e) => e.rank !== 4 || e.skills.length !== 4).map((e) => e.id).join("、")
 	);
 	const dup = [];
 	const seenSkill = {};
@@ -1551,6 +1556,38 @@ const sk = (id, name) => {
 	ok("extraSha 手动 useCard", String(es.content).includes("player.useCard("));
 	ok("extraSha 不计入出杀次数", String(es.content).includes('set("addCount", false)'));
 	ok("extraSha 不再走 chooseToUse", !String(es.content).includes("chooseToUse"));
+
+	// 驭狼：真召唤走 addPlayerOL，side 手动设；退回走自定义回收，绝不 removePlayerOL
+	const yulang = rank4.find((e) => e.id === "驭狼蛊");
+	const yl = yulang.skills.find((s) => s.name === "驭狼");
+	ok("驭狼 走 addPlayerOL 真召唤", String(yl.code.content).includes("game.addPlayerOL"));
+	ok("驭狼 手动设 side", String(yl.code.content).includes("wolf.side = player.side"));
+	ok("驭狼 联机禁用", String(yl.code.filter).includes("_status.connectMode"));
+	ok("驭狼 无印记不可发动", yl.code.filter({}, { countMark: () => 0, storage: {} }) === false);
+	ok("驭狼 有印记且无狼可发动", yl.code.filter({}, { countMark: () => 1, storage: {} }) === true);
+
+	const xy = yulang.skills.find((s) => s.name === "蓄印");
+	ok("蓄印 未满三枚可涨", xy.code.filter({}, { countMark: () => 2 }) === true);
+	ok("蓄印 满三枚后不再涨", xy.code.filter({}, { countMark: () => 3 }) === false);
+
+	const ly = yulang.skills.find((s) => s.name === "狼殒");
+	ok("狼殒 拦在 dieBegin", ly.code.trigger.global === "dieBegin");
+	ok("狼殒 取消死亡", String(ly.code.content).includes("trigger.cancel()"));
+	ok("狼殒 不走 removePlayerOL", !String(ly.code.content).includes("removePlayerOL"));
+	ok("狼殒 摸两张并返一枚印", String(ly.code.content).includes("player.draw(2)") && String(ly.code.content).includes('addMark("gu_wolfmark"'));
+	const deadWolf = { name: "狼" };
+	ok("狼殒 只认自家的狼", ly.code.filter({ player: deadWolf }, { storage: { gu_wolf: deadWolf } }) === true);
+	ok("狼殒 别人死不触发", ly.code.filter({ player: { name: "路人" } }, { storage: { gu_wolf: deadWolf } }) === false);
+
+	const hl = yulang.skills.find((s) => s.name === "号令");
+	ok("号令 狼不在场不加次数", hl.code.mod.cardUsable({ name: "sha" }, { storage: {} }, 1) === undefined);
+	ok("号令 狼在场杀次数 +1", hl.code.mod.cardUsable({ name: "sha" }, { storage: { gu_wolf: { removed: false } } }, 1) === 2);
+	ok("号令 非杀不加次数", hl.code.mod.cardUsable({ name: "tao" }, { storage: { gu_wolf: { removed: false } } }, 1) === undefined);
+
+	const wolf = rank4.find((e) => e.id === "狼");
+	ok("狼 是隐藏武将", wolf.hidden === true);
+	ok("狼 3 血只带扑咬", wolf.hp === 3 && wolf.skills.length === 1 && wolf.skills[0].name === "扑咬");
+	ok("扑咬 不计入出杀次数", String(wolf.skills[0].code.content).includes('set("addCount", false)'));
 
 	// 洗练：growSha max 4 + 每回合限一次
 	const xilian = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "洗练");

@@ -662,7 +662,19 @@
 	{
 		"id": "鹰扬蛊",
 		"file": "兽.png",
-		"palette": "#6f6c3a",
+		"palette": "#6f543a",
 		"seed": 93742
+	},
+	{
+		"id": "驭狼蛊",
+		"file": "兽.png",
+		"palette": "#867446",
+		"seed": 38235
+	},
+	{
+		"id": "狼",
+		"file": "兽.png",
+		"palette": "#58552e",
+		"seed": 29436
 	}
 ]

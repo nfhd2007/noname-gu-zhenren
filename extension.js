@@ -16,7 +16,7 @@ if (typeof document !== "undefined" && !document.getElementById("gu-zhenren-styl
 }
 
 export default function () {
-	return {
+	const pack = {
 		name: "蛊真人",
 		editable: true,
 		connect: false,
@@ -1482,6 +1482,16 @@ export default function () {
 						img: "extension/蛊真人/鹰扬蛊.jpg",
 						trashBin: ["des:四转蛊虫，化翼腾空、来去如风的飞行蛊"],
 					},
+					"驭狼蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["驭狼", "蓄印", "狼殒", "号令"],
+						img: "extension/蛊真人/驭狼蛊.jpg",
+						trashBin: ["des:四转蛊虫，以狼印驭使狼兽，印在手则狼在侧"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -1608,6 +1618,7 @@ export default function () {
 					"黄金舍利蛊": "黄金舍利蛊",
 					"东窗蛊": "东窗蛊",
 					"鹰扬蛊": "鹰扬蛊",
+					"驭狼蛊": "驭狼蛊",
 				},
 			},
 			skill: {
@@ -6679,6 +6690,113 @@ export default function () {
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
+					"驭狼": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						if (_status.connectMode) return false;
+						if (player.countMark("gu_wolfmark") < 1) return false;
+						const wolf = player.storage.gu_wolf;
+						return !wolf || wolf.removed || !wolf.isAlive();
+					},
+						content: async function content(event, trigger, player) {
+						player.removeMark("gu_wolfmark", 1, false);
+						const wolf = await game.addPlayerOL(player, "狼", null, true, { source: player, animate: false });
+						wolf.side = player.side;
+						wolf.storage.gu_wolf_owner = player;
+						player.storage.gu_wolf = wolf;
+						game.log(player, "召唤了", "#g狼");
+					},
+						ai: {
+							order: 4,
+							result: {
+								player: 1,
+							},
+						},
+					},
+					"蓄印": {
+						trigger: {
+							player: "phaseBegin",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+						return player.countMark("gu_wolfmark") < 3;
+					},
+						content: function content(event, trigger, player) {
+						player.addMark("gu_wolfmark", 1, false);
+						game.log(player, "获得了一枚", "#g狼印");
+					},
+					},
+					"狼殒": {
+						trigger: {
+							global: "dieBegin",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+						const wolf = player.storage.gu_wolf;
+						return !!wolf && event.player === wolf;
+					},
+						content: function content(event, trigger, player) {
+						trigger.cancel();
+						const wolf = trigger.player;
+						const pos = parseInt(wolf.dataset.position);
+						game.players.concat(game.dead).forEach((p) => {
+							if (p !== wolf && parseInt(p.dataset.position) > pos) {
+								p.dataset.position = parseInt(p.dataset.position) - 1;
+							}
+						});
+						ui.arena.setNumber(parseInt(ui.arena.dataset.number) - 1);
+						wolf.classList.add("dead");
+						wolf.classList.add("out");
+						wolf.style.display = "none";
+						game.players.remove(wolf);
+						game.dead.remove(wolf);
+						wolf.removed = true;
+						wolf.delete();
+						game.arrangePlayers();
+						player.storage.gu_wolf = null;
+						player.draw(2);
+						player.addMark("gu_wolfmark", 1, false);
+						game.log(player, "发动了", "#g狼殒");
+					},
+					},
+					"号令": {
+						mod: {
+							cardUsable: function cardUsable(card, player, num) {
+							const wolf = player.storage && player.storage.gu_wolf;
+							if (!wolf || wolf.removed) return;
+							if (card.name === "sha") return num + 1;
+						},
+						},
+					},
+					"扑咬": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return game.hasPlayer(function (target) {
+							return target !== player && player.inRange(target);
+						});
+					},
+						content: async function content(event, trigger, player) {
+						const result = await player
+							.chooseTarget({
+								forced: true,
+								prompt: "扑咬：选择攻击范围内的一名角色",
+								filterTarget(card, player, target) {
+									return player !== target && player.inRange(target);
+								},
+							})
+							.forResult();
+						if (!result.bool || !result.targets || !result.targets.length) return;
+						await player.useCard({ name: "sha" }, [], result.targets[0]).set("addCount", false);
+					},
+						ai: {
+							order: 3,
+							result: {
+								player: 1,
+							},
+						},
+					},
 					"傀": {
 						mark: true,
 						marktext: "傀",
@@ -7263,6 +7381,16 @@ export default function () {
 					"疾飞_info": "出牌阶段限一次，你可以摸一张牌。",
 					"掠空": "掠空",
 					"掠空_info": "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离3以内的角色使用【杀】（不计入本回合出杀次数）。",
+					"驭狼": "驭狼",
+					"驭狼_info": "出牌阶段限一次，你可以弃一枚「狼印」，召唤一匹「狼」到你的下家，狼视为你的队友（联机不可用）。",
+					"蓄印": "蓄印",
+					"蓄印_info": "锁定技，回合开始时，你获得一枚「狼印」（至多三枚）。",
+					"狼殒": "狼殒",
+					"狼殒_info": "锁定技，当「狼」被打倒时，它退回狼印中（不计入死亡），你摸两张牌并获得一枚「狼印」。",
+					"号令": "号令",
+					"号令_info": "锁定技，当「狼」在场时，你每回合可以多使用一张【杀】。",
+					"扑咬": "扑咬",
+					"扑咬_info": "出牌阶段限一次，你可以视为对攻击范围内一名其他角色使用一张【杀】（不计入出杀次数）。",
 					"傀": "傀",
 					"傀_info": "",
 					"毒": "毒",
@@ -7407,10 +7535,14 @@ export default function () {
 				"丹.png",
 				"虫.png",
 				"兽.png",
+				"兽.png",
+				"兽.png",
 			],
 			card: [],
 			skill: [],
 			audio: [],
 		},
 	};
+	lib.character["狼"] = {"sex":"none","group":"qun","hp":3,"maxHp":3,"hujia":0,"skills":["扑咬"],"img":"extension/蛊真人/狼.jpg","trashBin":["des:驭狼蛊召来的狼兽，只会扑咬"]};
+	return pack;
 }

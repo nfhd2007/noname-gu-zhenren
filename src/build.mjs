@@ -34,9 +34,15 @@ for (const e of all) {
 	assert(!seenId.has(e.id), `武将 id 重复：${e.id}`);
 	seenId.add(e.id);
 
-	assert(Number.isInteger(e.rank) && e.rank >= 1 && e.rank <= 10, `${e.id}: rank 必须是 1~10，现为 ${e.rank}`);
+	assert(Number.isInteger(e.rank) || e.hidden, `${e.id}: rank 必须是 1~10，现为 ${e.rank}`);
 	assert(Array.isArray(e.skills), `${e.id}: 缺少 skills`);
-	assert(Array.isArray(e.skills) && e.skills.length === e.rank, `${e.id}: 技能数 ${e.skills?.length} ≠ 转数 ${e.rank}`);
+	// 召唤物（hidden）不进选将池，也不受「转数=体力=技能数」约束，单独用 hp 声明
+	if (e.hidden) {
+		assert(Number.isInteger(e.hp) && e.hp >= 1, `${e.id}: 隐藏武将必须声明 hp`);
+	} else {
+		assert(Number.isInteger(e.rank) && e.rank >= 1 && e.rank <= 10, `${e.id}: rank 必须是 1~10，现为 ${e.rank}`);
+		assert(Array.isArray(e.skills) && e.skills.length === e.rank, `${e.id}: 技能数 ${e.skills?.length} ≠ 转数 ${e.rank}`);
+	}
 	assert(e.desc, `${e.id}: 缺少 desc`);
 	assert(e.art && e.art.file, `${e.id}: 缺少 art.file`);
 	if (e.art && e.art.kind === "own") {
@@ -83,19 +89,23 @@ const charTranslate = {};
 const arts = [];
 
 for (const e of all) {
-	character[e.id] = {
-		sex: "none",
-		group: "qun",
-		hp: e.rank,
-		maxHp: e.rank,
-		hujia: 0,
-		skills: e.skills.map((s) => s.name),
-		// 立绘一律以武将名命名（量产层由 art/compose.ps1 按 $id.jpg 输出，核心里为保证一致也用 id）
-		img: `extension/蛊真人/${e.id}.jpg`,
-		trashBin: [`des:${e.desc}`],
-	};
+	if (!e.hidden) {
+		character[e.id] = {
+			sex: "none",
+			group: "qun",
+			hp: e.rank,
+			maxHp: e.rank,
+			hujia: 0,
+			skills: e.skills.map((s) => s.name),
+			// 立绘一律以武将名命名（量产层由 art/compose.ps1 按 $id.jpg 输出，核心里为保证一致也用 id）
+			img: `extension/蛊真人/${e.id}.jpg`,
+			trashBin: [`des:${e.desc}`],
+		};
+		// 武将名翻译必须放在 character 子包里，扩展编辑器渲染武将列表时读的是 page.pack.translate[name]
+		charTranslate[e.id] = e.id;
+	}
+
 	// 武将名翻译必须放在 character 子包里，扩展编辑器渲染武将列表时读的是 page.pack.translate[name]
-	charTranslate[e.id] = e.id;
 	for (const s of e.skills) {
 		skill[s.name] = expand(s);
 		translate[s.name] = s.name;
@@ -389,6 +399,25 @@ const pack = {
 	},
 };
 
+// 召唤物不进 character 子包（否则会进选将池），改在扩展加载时直接写 lib.character，
+// 这样 addPlayerOL("狼") 能 init 出角色，玩家在选将界面却看不到它。
+const hiddenInject = all
+	.filter((e) => e.hidden)
+	.map(
+		(e) =>
+			`\tlib.character[${JSON.stringify(e.id)}] = ${JSON.stringify({
+				sex: "none",
+				group: "qun",
+				hp: e.hp,
+				maxHp: e.hp,
+				hujia: 0,
+				skills: e.skills.map((s) => s.name),
+				img: `extension/蛊真人/${e.id}.jpg`,
+				trashBin: [`des:${e.desc}`],
+			})};`
+	)
+	.join("\n");
+
 const head = `import { lib, game, ui, get, ai, _status } from "noname";
 
 // 本文件由 src/build.mjs 生成，请勿手改；要改技能请改 src/data/*.mjs
@@ -407,13 +436,15 @@ if (typeof document !== "undefined" && !document.getElementById("gu-zhenren-styl
 }
 
 export default function () {
-	return ${serialize(pack, 1)};
+	const pack = ${serialize(pack, 1)};
+${hiddenInject}
+	return pack;
 }
 `;
 
 // ---------- 输出 ----------
 const stats = {
-	武将: all.length,
+	武将: all.filter((e) => !e.hidden).length,
 	技能: Object.keys(skill).length,
 	立绘: arts.length,
 	图鉴条目: codexEntries.length,
