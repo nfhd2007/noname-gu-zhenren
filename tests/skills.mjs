@@ -1530,6 +1530,22 @@ const sk = (id, name) => {
 	ok("血河 造成伤害后回 2 点", hb.__recovered === 2, hb.__recovered);
 	ok("血河 同回合只回一次", xueheObj.filter({ num: 1 }, hb, "damageEnd") === false);
 
+	// 血债：回复体力后摸牌，单回合封顶 2 张（血河回 2 就摸 2，吸血→过牌成体系）
+	const xuezhai = rank4.find((e) => e.id === "血河蟒").skills.find((s) => s.name === "血债");
+	ok("血债 是 custom 不挂模板", xuezhai.kind === "custom" && !xuezhai.template);
+	const xzP = mkP({});
+	xzP.draw = (n) => {
+		xzP.__drawn = (xzP.__drawn || 0) + n;
+	};
+	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 1 }, xzP);
+	ok("血债 回复1点摸1张", xzP.__drawn === 1, xzP.__drawn);
+	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 2 }, xzP);
+	ok("血债 单回合封顶摸2张", xzP.__drawn === 2, xzP.__drawn);
+	ok("血债 到顶后 filter 关闭", xuezhai.code.filter({ num: 1 }, xzP, "recoverEnd") === false);
+	xuezhai.code.content({ triggername: "phaseBegin" }, {}, xzP);
+	ok("血债 回合开始清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
+	ok("血河蟒 不再有逆血", !rank4.find((e) => e.id === "血河蟒").skills.some((s) => s.name === "逆血"));
+
 	// 洗练：growSha max 4 + 每回合限一次
 	const xilian = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "洗练");
 	ok("洗练 max=4 且每回合限一次", xilian.params.max === 4 && xilian.params.oncePerTurn === true);

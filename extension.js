@@ -1438,7 +1438,7 @@ export default function () {
 						hp: 4,
 						maxHp: 4,
 						hujia: 0,
-						skills: ["血河", "蟒缠", "逆血", "血鳞"],
+						skills: ["血河", "蟒缠", "血债", "血鳞"],
 						img: "extension/蛊真人/血河蟒.jpg",
 						trashBin: ["des:四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶"],
 					},
@@ -6302,24 +6302,29 @@ export default function () {
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
-					"逆血": {
-				trigger: { player: ["damageEnd", "phaseBegin"] },
-				filter(event, player, name) {
-					if (name === "phaseBegin") return true;
-					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
-					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
-				},
-				forced: true,
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setStorage("gu_recover", 0);
-						return;
-					}
-					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
-					player.recover(2);
-				},
-			},
+					"血债": {
+						trigger: {
+							player: ["recoverEnd", "phaseBegin"],
+						},
+						forced: true,
+						filter: function filter(event, player, name) {
+						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
+						if (name && name !== "recoverEnd") return false;
+						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
+					},
+						content: function content(event, trigger, player) {
+						if (!trigger) return;
+						if (event.triggername === "phaseBegin") {
+							player.setMark("gu_blooddebt", 0, false);
+							return;
+						}
+						const rest = 2 - player.countMark("gu_blooddebt");
+						const num = Math.min(trigger.num, rest);
+						if (num <= 0) return;
+						player.addMark("gu_blooddebt", num, false);
+						player.draw(num);
+					},
+					},
 					"血鳞": {
 				trigger: { player: "damageBegin3" },
 				forced: true,
@@ -7202,8 +7207,8 @@ export default function () {
 					"血河_info": "锁定技，你造成伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
 					"蟒缠": "蟒缠",
 					"蟒缠_info": "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
-					"逆血": "逆血",
-					"逆血_info": "锁定技，当你受到伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
+					"血债": "血债",
+					"血债_info": "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
 					"血鳞": "血鳞",
 					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
 					"敛息": "敛息",

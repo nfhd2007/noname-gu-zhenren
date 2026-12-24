@@ -235,11 +235,30 @@ export const entries = [
 				info: "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
 			},
 			{
-				name: "逆血",
-				kind: "template",
-				template: "recoverAfterDamaged",
-				params: { value: 2 },
-				info: "锁定技，当你受到伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
+				name: "血债",
+				kind: "custom",
+				info: "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
+				code: {
+					trigger: { player: ["recoverEnd", "phaseBegin"] },
+					forced: true,
+					filter(event, player, name) {
+						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
+						if (name && name !== "recoverEnd") return false;
+						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
+					},
+					content(event, trigger, player) {
+						if (!trigger) return;
+						if (event.triggername === "phaseBegin") {
+							player.setMark("gu_blooddebt", 0, false);
+							return;
+						}
+						const rest = 2 - player.countMark("gu_blooddebt");
+						const num = Math.min(trigger.num, rest);
+						if (num <= 0) return;
+						player.addMark("gu_blooddebt", num, false);
+						player.draw(num);
+					},
+				},
 			},
 			{
 				name: "血鳞",
