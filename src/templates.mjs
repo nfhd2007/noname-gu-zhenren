@@ -182,7 +182,7 @@ const damageBonus = ({ value = 1, emptyValue = null } = {}) =>
 				forced: true,
 			}`);
 
-/** 出牌阶段限 limit 次，将一张手牌当【杀】使用 */
+/** 出牌阶段限 limit 次，将一张手牌当【杀】使用（额外一刀，不占出杀次数） */
 const extraSha = ({ limit = 1 } = {}) =>
 	raw(`{
 				enable: "phaseUse",
@@ -191,17 +191,26 @@ const extraSha = ({ limit = 1 } = {}) =>
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.chooseToUse({
-						prompt: "将一张手牌当【杀】使用",
-						filterCard(card, player) {
-							return true;
-						},
-						selectCard: 1,
-						viewAs: { name: "sha" },
-						filterTarget(card, player, target) {
-							return player !== target;
-						},
-					}).forResult();
+					const pick = await player
+						.chooseCard({
+							position: "h",
+							selectCard: 1,
+							forced: true,
+							prompt: "将一张手牌当【杀】使用（不计入出杀次数）",
+						})
+						.forResult();
+					if (!pick.bool || !pick.cards || !pick.cards.length) return;
+					const result = await player
+						.chooseTarget({
+							forced: true,
+							prompt: "选择【杀】的目标",
+							filterTarget(card, player, target) {
+								return player !== target && player.inRange(target);
+							},
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.useCard({ name: "sha" }, pick.cards, result.targets[0]).set("addCount", false);
 				},
 				ai: { order: 3, result: { player: 1 } },
 			}`);

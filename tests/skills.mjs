@@ -1546,6 +1546,12 @@ const sk = (id, name) => {
 	ok("血债 回合开始清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
 	ok("血河蟒 不再有逆血", !rank4.find((e) => e.id === "血河蟒").skills.some((s) => s.name === "逆血"));
 
+	// extraSha：额外一刀，走手动 useCard + addCount:false（chooseToUse 版会因出杀次数被卡住）
+	const es = load("extraSha", { limit: 1 });
+	ok("extraSha 手动 useCard", String(es.content).includes("player.useCard("));
+	ok("extraSha 不计入出杀次数", String(es.content).includes('set("addCount", false)'));
+	ok("extraSha 不再走 chooseToUse", !String(es.content).includes("chooseToUse"));
+
 	// 洗练：growSha max 4 + 每回合限一次
 	const xilian = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "洗练");
 	ok("洗练 max=4 且每回合限一次", xilian.params.max === 4 && xilian.params.oncePerTurn === true);
@@ -1572,8 +1578,9 @@ const sk = (id, name) => {
 	ok("血颅 有队友且有牌可发动", xl.code.filter({}, owner) === true);
 	ok("血颅 弃的是队友", String(xl.code.content).includes("getFriends().includes(target)"));
 	ok("血颅 判定区也能弃", String(xl.code.content).includes('["j", "判定"]'));
+	ok("血颅 摸弃置数+2", String(xl.code.content).includes("picked.length + 2"));
 
-	// 血亲：队友死亡摸 3，自己/敌人死亡不摸
+	// 血亲：队友死亡 +1 体力上限，自己/敌人死亡不给
 	const xq = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "血亲");
 	const deadFriend = { name: "死掉的队友" };
 	const owner2 = mkP({});
@@ -1581,9 +1588,13 @@ const sk = (id, name) => {
 	ok("血亲 队友死亡触发", xq.code.filter({ player: deadFriend }, owner2) === true);
 	ok("血亲 敌人死亡不触发", xq.code.filter({ player: { name: "敌人" } }, owner2) === false);
 	ok("血亲 自己死亡不触发", xq.code.filter({ player: owner2 }, owner2) === false);
-	const owner3 = mkP({});
+	const owner3 = mkP({ hp: 4, maxHp: 4 });
+	owner3.draw = (n) => {
+		owner3.__drawn = (owner3.__drawn || 0) + n;
+	};
 	xq.code.content({ player: deadFriend }, {}, owner3);
-	ok("血亲 摸三张", owner3.__drawn === 3, owner3.__drawn);
+	ok("血亲 体力上限 +1", owner3.maxHp === 5, owner3.maxHp);
+	ok("血亲 不摸牌了", !owner3.__drawn, owner3.__drawn);
 	ok("血亲 是锁定技", xq.code.forced === true);
 
 	// 扮常：弃一类牌，直到下个回合开始挡同类

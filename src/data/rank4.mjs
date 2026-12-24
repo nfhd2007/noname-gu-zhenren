@@ -140,7 +140,7 @@ export const entries = [
 			{
 				name: "血颅",
 				kind: "custom",
-				info: "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量的牌。",
+				info: "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量+2张牌。",
 				code: {
 					enable: "phaseUse",
 					usable: 1,
@@ -178,7 +178,7 @@ export const entries = [
 						}
 						if (!picked.length) return;
 						await target.discard(picked);
-						await player.draw(picked.length);
+						await player.draw(picked.length + 2);
 						game.log(player, "发动了", "#g血颅");
 					},
 					ai: { order: 3, result: { player: 1 } },
@@ -187,7 +187,7 @@ export const entries = [
 			{
 				name: "血亲",
 				kind: "custom",
-				info: "锁定技，当你的队友死亡后，你摸三张牌。",
+				info: "锁定技，当你的队友死亡后，你的体力上限+1。",
 				code: {
 					trigger: { global: "die" },
 					forced: true,
@@ -196,7 +196,7 @@ export const entries = [
 						return player.getFriends(null, true).includes(event.player);
 					},
 					content(event, trigger, player) {
-						player.draw(3);
+						player.gainMaxHp(1);
 						game.log(player, "发动了", "#g血亲");
 					},
 				},
@@ -452,7 +452,7 @@ export const entries = [
 				kind: "template",
 				template: "extraSha",
 				params: { limit: 1 },
-				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用（不计入出杀次数）。",
 			},
 			{
 				name: "疾飞",

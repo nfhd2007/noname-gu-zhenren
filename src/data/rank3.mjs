@@ -461,7 +461,7 @@ export const entries = [
 				kind: "template",
 				template: "extraSha",
 				params: { limit: 1 },
-				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+				info: "出牌阶段限一次，你可以将一张手牌当【杀】使用（不计入出杀次数）。",
 			},
 			{
 				name: "乘风",

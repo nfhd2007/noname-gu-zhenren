@@ -3993,17 +3993,26 @@ export default function () {
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.chooseToUse({
-						prompt: "将一张手牌当【杀】使用",
-						filterCard(card, player) {
-							return true;
-						},
-						selectCard: 1,
-						viewAs: { name: "sha" },
-						filterTarget(card, player, target) {
-							return player !== target;
-						},
-					}).forResult();
+					const pick = await player
+						.chooseCard({
+							position: "h",
+							selectCard: 1,
+							forced: true,
+							prompt: "将一张手牌当【杀】使用（不计入出杀次数）",
+						})
+						.forResult();
+					if (!pick.bool || !pick.cards || !pick.cards.length) return;
+					const result = await player
+						.chooseTarget({
+							forced: true,
+							prompt: "选择【杀】的目标",
+							filterTarget(card, player, target) {
+								return player !== target && player.inRange(target);
+							},
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.useCard({ name: "sha" }, pick.cards, result.targets[0]).set("addCount", false);
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
@@ -6199,7 +6208,7 @@ export default function () {
 						}
 						if (!picked.length) return;
 						await target.discard(picked);
-						await player.draw(picked.length);
+						await player.draw(picked.length + 2);
 						game.log(player, "发动了", "#g血颅");
 					},
 						ai: {
@@ -6219,7 +6228,7 @@ export default function () {
 						return player.getFriends(null, true).includes(event.player);
 					},
 						content: function content(event, trigger, player) {
-						player.draw(3);
+						player.gainMaxHp(1);
 						game.log(player, "发动了", "#g血亲");
 					},
 					},
@@ -6611,17 +6620,26 @@ export default function () {
 					return player.countCards("h") > 0;
 				},
 				async content(event, trigger, player) {
-					await player.chooseToUse({
-						prompt: "将一张手牌当【杀】使用",
-						filterCard(card, player) {
-							return true;
-						},
-						selectCard: 1,
-						viewAs: { name: "sha" },
-						filterTarget(card, player, target) {
-							return player !== target;
-						},
-					}).forResult();
+					const pick = await player
+						.chooseCard({
+							position: "h",
+							selectCard: 1,
+							forced: true,
+							prompt: "将一张手牌当【杀】使用（不计入出杀次数）",
+						})
+						.forResult();
+					if (!pick.bool || !pick.cards || !pick.cards.length) return;
+					const result = await player
+						.chooseTarget({
+							forced: true,
+							prompt: "选择【杀】的目标",
+							filterTarget(card, player, target) {
+								return player !== target && player.inRange(target);
+							},
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) return;
+					await player.useCard({ name: "sha" }, pick.cards, result.targets[0]).set("addCount", false);
 				},
 				ai: { order: 3, result: { player: 1 } },
 			},
@@ -6952,7 +6970,7 @@ export default function () {
 					"鹰翼": "鹰翼",
 					"鹰翼_info": "锁定技，你计算与其他角色的距离-1；若你本回合已受伤，此效果失效。",
 					"俯冲": "俯冲",
-					"俯冲_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+					"俯冲_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用（不计入出杀次数）。",
 					"乘风": "乘风",
 					"乘风_info": "锁定技，每回合你受到的第一点伤害-1；当你受到伤害后，本回合〖鹰翼〗失效。",
 					"血肉": "血肉",
@@ -7198,9 +7216,9 @@ export default function () {
 					"洗练": "洗练",
 					"洗练_info": "锁定技，你使用【杀】造成的伤害+1；你每用【杀】造成一次伤害，此加成+1，至多+5。每回合你至多以此法获得一次加成。",
 					"血颅": "血颅",
-					"血颅_info": "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量的牌。",
+					"血颅_info": "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量+2张牌。",
 					"血亲": "血亲",
-					"血亲_info": "锁定技，当你的队友死亡后，你摸三张牌。",
+					"血亲_info": "锁定技，当你的队友死亡后，你的体力上限+1。",
 					"颅骨": "颅骨",
 					"颅骨_info": "锁定技，每回合你首次受到伤害时，此伤害-1。",
 					"血河": "血河",
@@ -7240,7 +7258,7 @@ export default function () {
 					"鹰扬": "鹰扬",
 					"鹰扬_info": "锁定技，你计算与其他角色的距离-2。",
 					"六翼": "六翼",
-					"六翼_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+					"六翼_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用（不计入出杀次数）。",
 					"疾飞": "疾飞",
 					"疾飞_info": "出牌阶段限一次，你可以摸一张牌。",
 					"掠空": "掠空",
