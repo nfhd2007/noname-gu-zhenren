@@ -187,7 +187,7 @@ export const entries = [
 			{
 				name: "血亲",
 				kind: "custom",
-				info: "锁定技，当你的队友死亡后，你的体力上限+1。",
+				info: "锁定技，当你的队友死亡后，你的体力上限增加其体力上限的点数。",
 				code: {
 					trigger: { global: "die" },
 					forced: true,
@@ -196,7 +196,7 @@ export const entries = [
 						return player.getFriends(null, true).includes(event.player);
 					},
 					content(event, trigger, player) {
-						player.gainMaxHp(1);
+						player.gainMaxHp(trigger.player.maxHp);
 						game.log(player, "发动了", "#g血亲");
 					},
 				},

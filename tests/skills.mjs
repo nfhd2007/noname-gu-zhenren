@@ -1582,7 +1582,7 @@ const sk = (id, name) => {
 
 	// 血亲：队友死亡 +1 体力上限，自己/敌人死亡不给
 	const xq = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "血亲");
-	const deadFriend = { name: "死掉的队友" };
+	const deadFriend = { name: "死掉的队友", maxHp: 4 };
 	const owner2 = mkP({});
 	owner2.getFriends = (fn, includeDie) => (includeDie ? [deadFriend] : []);
 	ok("血亲 队友死亡触发", xq.code.filter({ player: deadFriend }, owner2) === true);
@@ -1592,8 +1592,8 @@ const sk = (id, name) => {
 	owner3.draw = (n) => {
 		owner3.__drawn = (owner3.__drawn || 0) + n;
 	};
-	xq.code.content({ player: deadFriend }, {}, owner3);
-	ok("血亲 体力上限 +1", owner3.maxHp === 5, owner3.maxHp);
+	xq.code.content({}, { player: deadFriend }, owner3);
+	ok("血亲 上限加死者上限（4→8）", owner3.maxHp === 8, owner3.maxHp);
 	ok("血亲 不摸牌了", !owner3.__drawn, owner3.__drawn);
 	ok("血亲 是锁定技", xq.code.forced === true);
 

@@ -6228,7 +6228,7 @@ export default function () {
 						return player.getFriends(null, true).includes(event.player);
 					},
 						content: function content(event, trigger, player) {
-						player.gainMaxHp(1);
+						player.gainMaxHp(trigger.player.maxHp);
 						game.log(player, "发动了", "#g血亲");
 					},
 					},
@@ -7218,7 +7218,7 @@ export default function () {
 					"血颅": "血颅",
 					"血颅_info": "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量+2张牌。",
 					"血亲": "血亲",
-					"血亲_info": "锁定技，当你的队友死亡后，你的体力上限+1。",
+					"血亲_info": "锁定技，当你的队友死亡后，你的体力上限增加其体力上限的点数。",
 					"颅骨": "颅骨",
 					"颅骨_info": "锁定技，每回合你首次受到伤害时，此伤害-1。",
 					"血河": "血河",
