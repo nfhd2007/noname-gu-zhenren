@@ -1442,16 +1442,6 @@ export default function () {
 						img: "extension/蛊真人/血河蟒.jpg",
 						trashBin: ["des:四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶"],
 					},
-					"自力更生蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 4,
-						maxHp: 4,
-						hujia: 0,
-						skills: ["自力", "更生", "自足", "不借"],
-						img: "extension/蛊真人/自力更生蛊.jpg",
-						trashBin: ["des:四转蛊虫，削己之寿换杀伐之力，凡事只靠自己"],
-					},
 					"敛息蛊": {
 						sex: "none",
 						group: "qun",
@@ -1614,7 +1604,6 @@ export default function () {
 					"苦力蛊": "苦力蛊",
 					"血颅蛊": "血颅蛊",
 					"血河蟒": "血河蟒",
-					"自力更生蛊": "自力更生蛊",
 					"敛息蛊": "敛息蛊",
 					"黄金舍利蛊": "黄金舍利蛊",
 					"东窗蛊": "东窗蛊",
@@ -6342,57 +6331,6 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
-					"自力": {
-				trigger: { player: "gameStart", source: "damageBegin3" },
-				forced: true,
-				filter(event, player, name) {
-					if (name === "gameStart") return true;
-					return !!event.card && get.name(event.card) === "sha";
-				},
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "gameStart") {
-						player.loseMaxHp(1);
-						return;
-					}
-					trigger.num += 2;
-				},
-			},
-					"更生": {
-				trigger: { player: ["damageEnd", "phaseBegin"] },
-				filter(event, player, name) {
-					if (name === "phaseBegin") return true;
-					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
-					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
-				},
-				forced: true,
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setStorage("gu_recover", 0);
-						return;
-					}
-					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
-					player.recover(1);
-				},
-			},
-					"自足": {
-				trigger: { player: "phaseEnd" },
-				filter(event, player) {
-					return player.countCards("h") < player.getHandcardLimit();
-				},
-				content(event, trigger, player) {
-					player.draw(1);
-				},
-			},
-					"不借": {
-				mod: {
-					maxHandcard(player, num) {
-						
-						return num + 1;
-					},
-				},
-			},
 					"敛息": {
 				mod: {
 					globalTo(from, to, distance) {
@@ -7268,14 +7206,6 @@ export default function () {
 					"逆血_info": "锁定技，当你受到伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
 					"血鳞": "血鳞",
 					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
-					"自力": "自力",
-					"自力_info": "锁定技，游戏开始时，你的体力上限-1；你使用【杀】造成的伤害+2。",
-					"更生": "更生",
-					"更生_info": "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-					"自足": "自足",
-					"自足_info": "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸一张牌。",
-					"不借": "不借",
-					"不借_info": "锁定技，你的手牌上限+1。",
 					"敛息": "敛息",
 					"敛息_info": "锁定技，其他角色计算与你的距离+2；你使用【杀】后，直到回合结束此效果失效。",
 					"扮常": "扮常",
@@ -7450,7 +7380,6 @@ export default function () {
 				"力.png",
 				"骨.png",
 				"兽.png",
-				"力.png",
 				"影.png",
 				"丹.png",
 				"虫.png",

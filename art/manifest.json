@@ -62,25 +62,25 @@
 	{
 		"id": "花豕蛊",
 		"file": "力.png",
-		"palette": "#c03a40",
+		"palette": "#c03a3f",
 		"seed": 358
 	},
 	{
 		"id": "黑豕蛊",
 		"file": "力.png",
-		"palette": "#cb5453",
+		"palette": "#cb5553",
 		"seed": 19558
 	},
 	{
 		"id": "白豕蛊",
 		"file": "力.png",
-		"palette": "#a53932",
+		"palette": "#a53a32",
 		"seed": 98194
 	},
 	{
 		"id": "鳄力蛊",
 		"file": "力.png",
-		"palette": "#c0493a",
+		"palette": "#c04b3a",
 		"seed": 56915
 	},
 	{
@@ -230,7 +230,7 @@
 	{
 		"id": "黑鬃蛊",
 		"file": "力.png",
-		"palette": "#cb6653",
+		"palette": "#cb6953",
 		"seed": 36056
 	},
 	{
@@ -380,7 +380,7 @@
 	{
 		"id": "力气蛊",
 		"file": "力.png",
-		"palette": "#a54a32",
+		"palette": "#a54d32",
 		"seed": 14481
 	},
 	{
@@ -530,13 +530,13 @@
 	{
 		"id": "横冲蛊",
 		"file": "力.png",
-		"palette": "#c05d3a",
+		"palette": "#c0613a",
 		"seed": 898
 	},
 	{
 		"id": "炸雷蛊",
 		"file": "力.png",
-		"palette": "#cb7953",
+		"palette": "#cb7d53",
 		"seed": 63179
 	},
 	{
@@ -548,7 +548,7 @@
 	{
 		"id": "直撞蛊",
 		"file": "力.png",
-		"palette": "#a55c32",
+		"palette": "#a56032",
 		"seed": 97376
 	},
 	{
@@ -614,19 +614,19 @@
 	{
 		"id": "人兽葬生蛊",
 		"file": "力.png",
-		"palette": "#c0723a",
+		"palette": "#c0783a",
 		"seed": 54164
 	},
 	{
 		"id": "全力以赴蛊",
 		"file": "力.png",
-		"palette": "#cb8b53",
+		"palette": "#cb9153",
 		"seed": 34312
 	},
 	{
 		"id": "苦力蛊",
 		"file": "力.png",
-		"palette": "#a56e32",
+		"palette": "#a57332",
 		"seed": 93173
 	},
 	{
@@ -640,12 +640,6 @@
 		"file": "兽.png",
 		"palette": "#58392e",
 		"seed": 17087
-	},
-	{
-		"id": "自力更生蛊",
-		"file": "力.png",
-		"palette": "#c0873a",
-		"seed": 43790
 	},
 	{
 		"id": "敛息蛊",

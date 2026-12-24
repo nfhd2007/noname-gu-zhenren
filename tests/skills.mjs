@@ -1480,13 +1480,12 @@ const sk = (id, name) => {
 		"苦力蛊",
 		"血颅蛊",
 		"血河蟒",
-		"自力更生蛊",
 		"敛息蛊",
 		"黄金舍利蛊",
 		"东窗蛊",
 		"鹰扬蛊",
 	];
-	ok("四转首批 9 只", rank4.length === 9, rank4.length);
+	ok("四转首批 8 只", rank4.length === 8, rank4.length);
 	ok("四转名单齐全", need.every((n) => rank4.some((e) => e.id === n)));
 	ok(
 		"四转每只 4 血 4 技能",

@@ -1,6 +1,9 @@
 // 四转层：4 血 4 技能。
-// 首批 9 只（驭狼蛊留到最后攻坚，见 docs/四转批次计划.md R1）：
-// 全力以赴、苦力、血颅、血河蟒、自力更生、敛息、黄金舍利、东窗、鹰扬。
+// 首批 8 只（驭狼蛊留到最后攻坚，见 docs/四转批次计划.md R1）：
+// 全力以赴、苦力、血颅、血河蟒、敛息、黄金舍利、东窗、鹰扬。
+//
+// 「自力更生蛊」不在本层：原著是七转（力道蛊兼治疗），2.51 曾错放进四转，
+// 2.52 已挪回七转批次，等七转开工时再做。
 //
 // 四转口径：
 // 1. 转数 = 体力 = 技能数，4 血 4 技能，是"一方霸主"档，允许攻防节奏都在一只身上。
@@ -244,45 +247,6 @@ export const entries = [
 				template: "armorThick",
 				params: { value: 1, bonus: 1, gap: 1 },
 				info: "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
-			},
-		],
-	},
-
-	{
-		id: "自力更生蛊",
-		rank: 4,
-		family: "力",
-		tier: "rank4",
-		desc: "四转蛊虫，削己之寿换杀伐之力，凡事只靠自己",
-		art: LI,
-		skills: [
-			{
-				name: "自力",
-				kind: "template",
-				template: "damageForHp",
-				params: { value: 2, hp: 1 },
-				info: "锁定技，游戏开始时，你的体力上限-1；你使用【杀】造成的伤害+2。",
-			},
-			{
-				name: "更生",
-				kind: "template",
-				template: "recoverAfterDamaged",
-				params: { value: 1 },
-				info: "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-			},
-			{
-				name: "自足",
-				kind: "template",
-				template: "drawIfShort",
-				params: { count: 1 },
-				info: "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸一张牌。",
-			},
-			{
-				name: "不借",
-				kind: "template",
-				template: "maxHandcardMod",
-				params: { value: 1 },
-				info: "锁定技，你的手牌上限+1。",
 			},
 		],
 	},
