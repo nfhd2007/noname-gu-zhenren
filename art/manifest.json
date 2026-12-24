@@ -637,8 +637,8 @@
 	},
 	{
 		"id": "血河蟒",
-		"file": "兽.png",
-		"palette": "#58392e",
+		"file": "蟒.png",
+		"palette": "#8a2020",
 		"seed": 17087
 	},
 	{
@@ -662,19 +662,19 @@
 	{
 		"id": "鹰扬蛊",
 		"file": "兽.png",
-		"palette": "#6f543a",
+		"palette": "#58392e",
 		"seed": 93742
 	},
 	{
 		"id": "驭狼蛊",
 		"file": "兽.png",
-		"palette": "#867446",
+		"palette": "#6f5a3a",
 		"seed": 38235
 	},
 	{
 		"id": "狼",
 		"file": "兽.png",
-		"palette": "#58552e",
+		"palette": "#868246",
 		"seed": 29436
 	}
 ]

@@ -20,6 +20,8 @@ const SHOU = { kind: "family", file: "兽.png", palette: "#6f5a3a" };
 const YING = { kind: "family", file: "影.png", palette: "#5a5f8a" };
 const DAN = { kind: "family", file: "丹.png", palette: "#e0a83c" };
 const CHONG = { kind: "family", file: "虫.png", palette: "#7fa8c9" };
+// 血河蟒单独开一张蟒蛇主体图：兽族底图是四足兽，套在蟒身上形象对不上
+const MANG = { kind: "family", file: "蟒.png", palette: "#8a2020" };
 
 export const entries = [
 	// ===== 爆发斩杀 =====
@@ -218,7 +220,7 @@ export const entries = [
 		family: "兽",
 		tier: "rank4",
 		desc: "四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶",
-		art: SHOU,
+		art: MANG,
 		skills: [
 			{
 				name: "血河",
@@ -596,9 +598,27 @@ export const entries = [
 				code: {
 					enable: "phaseUse",
 					usable: 1,
+					// 狼的 side 虽然由「驭狼」设成召唤者阵营，但这版 get.attitude 并不看 side
+					// （实测召唤者与敌人同为 -10），光靠 side 拦不住 AI 咬主人。
+					// 这里用 targetEnabled 直接把召唤者从【杀】的可选目标里摘掉，等于物理层封死。
+					mod: {
+						targetEnabled(card, player, target) {
+							if (!card || get.name(card) !== "sha") return;
+							const own = player.storage && player.storage.gu_wolf_owner;
+							if (own && target === own) return false;
+						},
+					},
 					filter(event, player) {
+						const owner = player.storage && player.storage.gu_wolf_owner;
 						return game.hasPlayer(function (target) {
-							return target !== player && player.inRange(target);
+							if (target === player) return false;
+							if (owner && target === owner) return false;
+							if (!player.inRange(target)) return false;
+							const anyEnemy = game.hasPlayer(function (t) {
+								return t !== player && t !== owner && player.inRange(t) && !player.isFriendOf(t);
+							});
+							if (anyEnemy && player.isFriendOf(target)) return false;
+							return true;
 						});
 					},
 					async content(event, trigger, player) {
@@ -607,7 +627,17 @@ export const entries = [
 								forced: true,
 								prompt: "扑咬：选择攻击范围内的一名角色",
 								filterTarget(card, player, target) {
-									return player !== target && player.inRange(target);
+									if (target === player) return false;
+									const own = player.storage && player.storage.gu_wolf_owner;
+									if (own && target === own) return false;
+									if (!player.inRange(target)) return false;
+									// side 有真有假的模式：只咬外人。全员 side 相同（部分对决图）时推不出敌我，
+									// 这时不排友军，否则狼一个目标都选不出、整回合哑火。
+									const anyEnemy = game.hasPlayer(function (t) {
+										return t !== player && t !== own && player.inRange(t) && !player.isFriendOf(t);
+									});
+									if (anyEnemy && player.isFriendOf(target)) return false;
+									return true;
 								},
 							})
 							.forResult();

@@ -1588,6 +1588,16 @@ const sk = (id, name) => {
 	ok("狼 是隐藏武将", wolf.hidden === true);
 	ok("狼 3 血只带扑咬", wolf.hp === 3 && wolf.skills.length === 1 && wolf.skills[0].name === "扑咬");
 	ok("扑咬 不计入出杀次数", String(wolf.skills[0].code.content).includes('set("addCount", false)'));
+	ok("扑咬 排除召唤者（filterTarget）", String(wolf.skills[0].code.content).includes("gu_wolf_owner"));
+	ok("扑咬 排除召唤者（filter）", String(wolf.skills[0].code.filter).includes("gu_wolf_owner"));
+	ok("扑咬 targetEnabled 封死召唤者", String(wolf.skills[0].code.mod.targetEnabled).includes("gu_wolf_owner"));
+	const wolfTE = wolf.skills[0].code.mod.targetEnabled;
+	const wolfOwnerP = { name: "宿主" };
+	const wolfSelfP = { storage: { gu_wolf_owner: wolfOwnerP } };
+	ok("扑咬 targetEnabled 对召唤者返回 false", wolfTE({ name: "sha" }, wolfSelfP, wolfOwnerP) === false);
+	ok("扑咬 targetEnabled 对其他人放行", wolfTE({ name: "sha" }, wolfSelfP, { name: "敌人" }) === undefined);
+	ok("扑咬 targetEnabled 不管非杀", wolfTE({ name: "tao" }, wolfSelfP, wolfOwnerP) === undefined);
+	ok("扑咬 有敌人时排友军", String(wolf.skills[0].code.content).includes("anyEnemy"));
 
 	// 洗练：growSha max 4 + 每回合限一次
 	const xilian = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "洗练");

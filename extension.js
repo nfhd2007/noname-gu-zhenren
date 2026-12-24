@@ -6772,9 +6772,24 @@ export default function () {
 					"扑咬": {
 						enable: "phaseUse",
 						usable: 1,
+						mod: {
+							targetEnabled: function targetEnabled(card, player, target) {
+							if (!card || get.name(card) !== "sha") return;
+							const own = player.storage && player.storage.gu_wolf_owner;
+							if (own && target === own) return false;
+						},
+						},
 						filter: function filter(event, player) {
+						const owner = player.storage && player.storage.gu_wolf_owner;
 						return game.hasPlayer(function (target) {
-							return target !== player && player.inRange(target);
+							if (target === player) return false;
+							if (owner && target === owner) return false;
+							if (!player.inRange(target)) return false;
+							const anyEnemy = game.hasPlayer(function (t) {
+								return t !== player && t !== owner && player.inRange(t) && !player.isFriendOf(t);
+							});
+							if (anyEnemy && player.isFriendOf(target)) return false;
+							return true;
 						});
 					},
 						content: async function content(event, trigger, player) {
@@ -6783,7 +6798,17 @@ export default function () {
 								forced: true,
 								prompt: "扑咬：选择攻击范围内的一名角色",
 								filterTarget(card, player, target) {
-									return player !== target && player.inRange(target);
+									if (target === player) return false;
+									const own = player.storage && player.storage.gu_wolf_owner;
+									if (own && target === own) return false;
+									if (!player.inRange(target)) return false;
+									// side 有真有假的模式：只咬外人。全员 side 相同（部分对决图）时推不出敌我，
+									// 这时不排友军，否则狼一个目标都选不出、整回合哑火。
+									const anyEnemy = game.hasPlayer(function (t) {
+										return t !== player && t !== own && player.inRange(t) && !player.isFriendOf(t);
+									});
+									if (anyEnemy && player.isFriendOf(target)) return false;
+									return true;
 								},
 							})
 							.forResult();
@@ -7530,7 +7555,7 @@ export default function () {
 				"力.png",
 				"力.png",
 				"骨.png",
-				"兽.png",
+				"蟒.png",
 				"影.png",
 				"丹.png",
 				"虫.png",
