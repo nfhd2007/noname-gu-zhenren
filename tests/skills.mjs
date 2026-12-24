@@ -15,6 +15,7 @@ import { entries as mass } from "../src/data/mass.mjs";
 import { entries as core } from "../src/data/core.mjs";
 import { entries as rank2 } from "../src/data/rank2.mjs";
 import { entries as rank3 } from "../src/data/rank3.mjs";
+import { entries as rank4 } from "../src/data/rank4.mjs";
 
 // ---------- mock ----------
 const get = {
@@ -1470,6 +1471,139 @@ const sk = (id, name) => {
 	const q = mkP({});
 	old.content({ triggername: "damageEnd" }, hurt(), q);
 	ok("鳄力 未开 oncePerTurn 时同回合可连涨", old.filter(hurt(), q, "damageEnd") === true);
+}
+
+// ---------- 四转（2.51）：首批 9 只 ----------
+{
+	const need = [
+		"全力以赴蛊",
+		"苦力蛊",
+		"血颅蛊",
+		"血河蟒",
+		"自力更生蛊",
+		"敛息蛊",
+		"黄金舍利蛊",
+		"东窗蛊",
+		"鹰扬蛊",
+	];
+	ok("四转首批 9 只", rank4.length === 9, rank4.length);
+	ok("四转名单齐全", need.every((n) => rank4.some((e) => e.id === n)));
+	ok(
+		"四转每只 4 血 4 技能",
+		rank4.every((e) => e.rank === 4 && e.skills.length === 4),
+		rank4.filter((e) => e.rank !== 4 || e.skills.length !== 4).map((e) => e.id).join("、")
+	);
+	const dup = [];
+	const seenSkill = {};
+	for (const e of rank4)
+		for (const s of e.skills) {
+			if (seenSkill[s.name]) dup.push(s.name);
+			seenSkill[s.name] = 1;
+		}
+	ok("四转内部技能名不重复", !dup.length, dup.join("、"));
+	ok(
+		"四转每条技能都有 info",
+		rank4.every((e) => [...e.skills, ...(e.extraSkills || [])].every((s) => s.info && s.info.length > 6))
+	);
+
+	// 赴死：1 血时不可发动（否则就是自杀），发动后只挂一个临时技
+	const fusi = rank4[0].skills.find((s) => s.name === "赴死");
+	ok("赴死 2 血可发动", fusi.code.filter({}, { hp: 2 }) === true);
+	ok("赴死 1 血不可发动", fusi.code.filter({}, { hp: 1 }) === false);
+	ok("赴死 发动后挂「赴死·力」", String(fusi.code.content).includes('addTempSkill("赴死·力"'));
+	ok("赴死 代价是失去体力不是上限", String(fusi.code.content).includes("loseHp(1)"));
+
+	const fsl = rank4[0].extraSkills.find((s) => s.name === "赴死·力");
+	const fslObj = load("damageBonus", fsl.params);
+	const fslT = { num: 1, card: { name: "sha" } };
+	fslObj.content({ triggername: "damageBegin3" }, fslT, mkP());
+	ok("赴死·力 杀伤害 +3（1→4）", fslT.num === 4, fslT.num);
+
+	// 血河：lifesteal 传 2，回 2 而不是固定的 1
+	const xuehe = rank4.find((e) => e.id === "血河蟒").skills.find((s) => s.name === "血河");
+	ok("血河 参数 value=2", xuehe.params.value === 2);
+	const xueheObj = load("lifesteal", xuehe.params);
+	const hb = mkP({ hp: 2, maxHp: 4 });
+	hb.recover = (n) => {
+		hb.__recovered = (hb.__recovered || 0) + n;
+	};
+	xueheObj.content({ triggername: "damageEnd" }, { num: 1 }, hb);
+	ok("血河 造成伤害后回 2 点", hb.__recovered === 2, hb.__recovered);
+	ok("血河 同回合只回一次", xueheObj.filter({ num: 1 }, hb, "damageEnd") === false);
+
+	// 洗练：growSha max 4 + 每回合限一次
+	const xilian = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "洗练");
+	ok("洗练 max=4 且每回合限一次", xilian.params.max === 4 && xilian.params.oncePerTurn === true);
+	const xilianObj = load("growSha", xilian.params);
+	const sl = mkP({});
+	const firstSha = { num: 1, card: { name: "sha" } };
+	xilianObj.content({ triggername: "damageBegin3" }, firstSha, sl);
+	ok("洗练 首刀 +1（1→2）", firstSha.num === 2, firstSha.num);
+	xilianObj.content({ triggername: "damageEnd" }, { num: 1, card: { name: "sha" } }, sl);
+	const secondSha = { num: 1, card: { name: "sha" } };
+	xilianObj.content({ triggername: "damageBegin3" }, secondSha, sl);
+	ok("洗练 命中一次后 +2（1→3）", secondSha.num === 3, secondSha.num);
+	ok("洗练 累计层数不随回合清零", sl.countMark("gu_grow") === 1, sl.countMark("gu_grow"));
+
+	// 血颅：只认队友，单挑哑火（用户明确要求不加兜底）
+	const xl = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "血颅");
+	const noFriend = mkP({});
+	noFriend.getFriends = () => [];
+	ok("血颅 无队友时不可发动", xl.code.filter({}, noFriend) === false);
+	const friend = mkP({});
+	friend.countCards = () => 2;
+	const owner = mkP({});
+	owner.getFriends = () => [friend];
+	ok("血颅 有队友且有牌可发动", xl.code.filter({}, owner) === true);
+	ok("血颅 弃的是队友", String(xl.code.content).includes("getFriends().includes(target)"));
+	ok("血颅 判定区也能弃", String(xl.code.content).includes('["j", "判定"]'));
+
+	// 血亲：队友死亡摸 3，自己/敌人死亡不摸
+	const xq = rank4.find((e) => e.id === "血颅蛊").skills.find((s) => s.name === "血亲");
+	const deadFriend = { name: "死掉的队友" };
+	const owner2 = mkP({});
+	owner2.getFriends = (fn, includeDie) => (includeDie ? [deadFriend] : []);
+	ok("血亲 队友死亡触发", xq.code.filter({ player: deadFriend }, owner2) === true);
+	ok("血亲 敌人死亡不触发", xq.code.filter({ player: { name: "敌人" } }, owner2) === false);
+	ok("血亲 自己死亡不触发", xq.code.filter({ player: owner2 }, owner2) === false);
+	const owner3 = mkP({});
+	xq.code.content({ player: deadFriend }, {}, owner3);
+	ok("血亲 摸三张", owner3.__drawn === 3, owner3.__drawn);
+	ok("血亲 是锁定技", xq.code.forced === true);
+
+	// 扮常：弃一类牌，直到下个回合开始挡同类
+	const bc = rank4.find((e) => e.id === "敛息蛊").skills.find((s) => s.name === "扮常");
+	ok("扮常 有牌可发动", bc.code.filter({}, mkP({})) === true);
+	const aura = rank4.find((e) => e.id === "敛息蛊").extraSkills.find((s) => s.name === "扮常·隐");
+	const banned = mkP({});
+	banned.storage.gu_banchang = "basic";
+	ok("扮常·隐 弃基本牌后挡【杀】", aura.code.mod.targetEnabled({ name: "sha" }, banned) === false);
+	ok("扮常·隐 不挡锦囊", aura.code.mod.targetEnabled({ name: "wuzhong" }, banned) !== false);
+	const unbanned = mkP({});
+	ok("扮常·隐 未发动时不拦截", aura.code.mod.targetEnabled({ name: "sha" }, unbanned) !== false);
+
+	// 金光：属性伤害 -1（nature 传数组，三种属性都覆盖）
+	const jg = rank4.find((e) => e.id === "黄金舍利蛊").skills.find((s) => s.name === "金光");
+	ok("金光 覆盖火冰雷", Array.isArray(jg.params.nature) && jg.params.nature.join(",") === "fire,ice,thunder");
+	const jgObj = load("reduceDamage", jg.params);
+	const iceEv = { num: 2, hasNature: (n) => n === "ice" };
+	jgObj.content({ triggername: "damageBegin3" }, iceEv, mkP());
+	ok("金光 冰伤 2→1", iceEv.num === 1, iceEv.num);
+	const normalEv = { num: 2, hasNature: () => false };
+	ok("金光 普通伤不触发 filter", jgObj.filter(normalEv, mkP(), "damageBegin3") === false);
+	ok("金光 雷伤也认得", jgObj.filter({ hasNature: (n) => n === "thunder" }, mkP(), "damageBegin3") === true);
+
+	// 掠空：射程 3
+	const lk = rank4.find((e) => e.id === "鹰扬蛊").skills.find((s) => s.name === "掠空");
+	ok("掠空 参数 range=3", lk.params.range === 3);
+
+	// 舍利两口：都必须是限定技，且各觉醒自己
+	const js = rank4.find((e) => e.id === "黄金舍利蛊").skills.find((s) => s.name === "金舍");
+	const sz = rank4.find((e) => e.id === "黄金舍利蛊").skills.find((s) => s.name === "舍利子");
+	ok("金舍 加 3 上限", js.params.up === 3);
+	ok("金舍 是限定技", load("relicHp", js.params).limited === true);
+	ok("舍利子 加 1 上限", sz.params.value === 1);
+	ok("舍利子 是限定技", load("gainMaxHp", sz.params).limited === true);
 }
 
 // ---------- 结果 ----------

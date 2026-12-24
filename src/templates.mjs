@@ -11,7 +11,7 @@
 
 const raw = (text) => ({ __raw__: true, text });
 
-/** 受到的伤害 -value；nature 为空表示不限伤害类型 */
+/** 受到的伤害 -value；nature 为空表示不限伤害类型，传数组表示任一类命中即可 */
 const reduceDamage = ({ value = 1, nature = "any", min = 0 } = {}) =>
 	raw(`{
 				trigger: { player: "damageBegin3" },
@@ -23,7 +23,9 @@ const reduceDamage = ({ value = 1, nature = "any", min = 0 } = {}) =>
 							? "return true"
 							: nature === "normal"
 								? "return typeof event.hasNature === 'function' && !event.hasNature()"
-								: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`
+								: Array.isArray(nature)
+									? `return typeof event.hasNature === 'function' && [${nature.map((n) => JSON.stringify(n)).join(", ")}].some((n) => event.hasNature(n))`
+									: `return typeof event.hasNature === 'function' && event.hasNature(${JSON.stringify(nature)})`
 					};
 				},
 				content(event, trigger, player) {
@@ -1661,8 +1663,8 @@ const stealCard = () =>
 				ai: { order: 3, result: { player: 2 } },
 			}`);
 
-/** 造成伤害后回复 1 点体力，每回合限一次（游僵·吸血） */
-const lifesteal = () =>
+/** 造成伤害后回复 value 点体力，每回合限一次（游僵·吸血；血河蟒传 2） */
+const lifesteal = ({ value = 1 } = {}) =>
 	raw(`{
 				trigger: { source: "damageEnd", player: "phaseBegin" },
 				forced: true,
@@ -1680,7 +1682,7 @@ const lifesteal = () =>
 					}
 					if (event.triggername !== "damageEnd") return;
 					player.addMark("gu_stealhp", 1, false);
-					player.recover(1);
+					player.recover(${value});
 				},
 			}`);
 

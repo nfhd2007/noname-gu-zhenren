@@ -1,7 +1,10 @@
 // 把含函数的对象序列化成可嵌入单文件的源码文本。
 // 约定：技能里的函数必须自包含，不要引用模块级变量（否则 toString 后取不到）。
 
-const IDENT_RE = /^(async\s+)?([A-Za-z_$][\w$]*)\s*\(/;
+// 只把"方法简写 form(args){}"改写成 function form(args){}。
+// 必须排除 function 关键字本身：匿名函数表达式 toString 出来是 "function (a,b){}"，
+// 以前这条正则会把 function 当成方法名，生成 "function function(a,b)"，整个扩展解析失败。
+const IDENT_RE = /^(async\s+)?(?!function\b)([A-Za-z_$][\w$]*)\s*\(/;
 
 function fnToString(fn) {
 	let s = fn.toString();

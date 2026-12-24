@@ -15,7 +15,13 @@ const repo = path.resolve("D:/XDDS/豆包/noname-gu-zhenren");
 const out = process.env.GU_OUT || "C:/Users/LENOVO/AppData/Local/Programs/noname/resources/app/extension/蛊真人";
 
 const load = async (n) => (await import(pathToFileURL(path.join(repo, "src/data", n + ".mjs")).href)).entries;
-const all = [...(await load("core")), ...(await load("mass")), ...(await load("rank2")), ...(await load("rank3"))];
+const all = [
+	...(await load("core")),
+	...(await load("mass")),
+	...(await load("rank2")),
+	...(await load("rank3")),
+	...(await load("rank4")),
+];
 
 const manifestPath = path.join(repo, "art/manifest.json");
 if (!fs.existsSync(manifestPath)) {

@@ -1402,6 +1402,96 @@ export default function () {
 						img: "extension/蛊真人/人兽葬生蛊.jpg",
 						trashBin: ["des:三转蛊虫，人兽合一再葬送肉身，一刀换一条命，早晚要被自己反噬"],
 					},
+					"全力以赴蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["赴死", "一击", "嗜血", "余勇"],
+						img: "extension/蛊真人/全力以赴蛊.jpg",
+						trashBin: ["des:四转蛊虫，以命换力的搏杀蛊，方源北原恶战里的破局手段"],
+					},
+					"苦力蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["苦力", "绵长", "耐战", "死磕"],
+						img: "extension/蛊真人/苦力蛊.jpg",
+						trashBin: ["des:四转蛊虫，扛得住也耗得起的苦役蛊，方源在北原搬山运粮时的依仗"],
+					},
+					"血颅蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["洗练", "血颅", "血亲", "颅骨"],
+						img: "extension/蛊真人/血颅蛊.jpg",
+						trashBin: ["des:四转蛊虫，以血亲之身养己身的邪蛊，方源影宗时期用来清洗族人的杀器"],
+					},
+					"血河蟒": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["血河", "蟒缠", "逆血", "血鳞"],
+						img: "extension/蛊真人/血河蟒.jpg",
+						trashBin: ["des:四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶"],
+					},
+					"自力更生蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["自力", "更生", "自足", "不借"],
+						img: "extension/蛊真人/自力更生蛊.jpg",
+						trashBin: ["des:四转蛊虫，削己之寿换杀伐之力，凡事只靠自己"],
+					},
+					"敛息蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["敛息", "扮常", "藏锋", "观息"],
+						img: "extension/蛊真人/敛息蛊.jpg",
+						trashBin: ["des:四转蛊虫，藏气敛息、匿于暗处，一动手便暴露的刺客蛊"],
+					},
+					"黄金舍利蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["金舍", "底蕴", "金光", "舍利子"],
+						img: "extension/蛊真人/黄金舍利蛊.jpg",
+						trashBin: ["des:四转蛊虫，金身舍利，靠堆血硬吃伤害的护体蛊"],
+					},
+					"东窗蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["东窗", "传讯", "窃听", "密报"],
+						img: "extension/蛊真人/东窗蛊.jpg",
+						trashBin: ["des:四转蛊虫，专司窃听传讯的谍报蛊，东窗事发便是一条人命"],
+					},
+					"鹰扬蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 4,
+						maxHp: 4,
+						hujia: 0,
+						skills: ["鹰扬", "六翼", "疾飞", "掠空"],
+						img: "extension/蛊真人/鹰扬蛊.jpg",
+						trashBin: ["des:四转蛊虫，化翼腾空、来去如风的飞行蛊"],
+					},
 				},
 				translate: {
 					"月光蛊": "月光蛊",
@@ -1520,6 +1610,15 @@ export default function () {
 					"草傀蛊": "草傀蛊",
 					"鬼叫蛊": "鬼叫蛊",
 					"人兽葬生蛊": "人兽葬生蛊",
+					"全力以赴蛊": "全力以赴蛊",
+					"苦力蛊": "苦力蛊",
+					"血颅蛊": "血颅蛊",
+					"血河蟒": "血河蟒",
+					"自力更生蛊": "自力更生蛊",
+					"敛息蛊": "敛息蛊",
+					"黄金舍利蛊": "黄金舍利蛊",
+					"东窗蛊": "东窗蛊",
+					"鹰扬蛊": "鹰扬蛊",
 				},
 			},
 			skill: {
@@ -5912,6 +6011,713 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
+					"赴死": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.hp > 1;
+					},
+						content: async function content(event, trigger, player) {
+						await player.loseHp(1);
+						player.addTempSkill("赴死·力", { player: "phaseAfter" });
+						game.log(player, "发动了", "#g赴死");
+					},
+						ai: {
+							order: 6,
+							result: {
+								player: 2,
+							},
+						},
+					},
+					"一击": {
+				trigger: { source: "damageBegin3" },
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
+				},
+				forced: true,
+			},
+					"嗜血": {
+				trigger: { source: "damageEnd", player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
+					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
+				},
+				content(event, trigger, player) {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_stealhp", 0, false);
+						return;
+					}
+					if (event.triggername !== "damageEnd") return;
+					player.addMark("gu_stealhp", 1, false);
+					player.recover(1);
+				},
+			},
+					"余勇": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "phaseEnd") return false;
+					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"赴死·力": {
+				trigger: { source: "damageBegin3" },
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 3;
+				},
+				forced: true,
+			},
+					"苦力": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") < player.getHandcardLimit();
+				},
+				content(event, trigger, player) {
+					player.draw(2);
+				},
+			},
+					"绵长": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 2;
+					},
+				},
+			},
+					"耐战": {
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(1);
+				},
+			},
+					"死磕": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageBegin3") return false;
+					if (!event.player || !event.player.isAlive()) return false;
+					if (!event.num || event.num <= 0) return false;
+					return typeof event.hasNature === 'function' && !event.hasNature();
+				},
+				async content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					if (player.hasDiscardableCards(player, "he")) {
+						const result = await player
+							.chooseToDiscard({
+								forced: true,
+								position: "he",
+								selectCard: () => [1, 1],
+								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
+								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
+								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
+								prompt2: "锁定技：弃一张牌，令此伤害-1",
+							})
+							.forResult();
+						if (!result.cards || !result.cards.length) return;
+					}
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"洗练": {
+				trigger: { source: ["damageBegin3", "damageEnd"], player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_grow_turn") > 0;
+					if (!event.card || get.name(event.card) !== "sha") return false;
+					if (name === "damageEnd") return event.num > 0 && player.countMark("gu_grow") < 4 && player.countMark("gu_grow_turn") < 1;
+					if (name && name !== "damageBegin3") return false;
+					return true;
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_grow_turn", 0, false);
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						player.addMark("gu_grow", 1, false);
+						player.addMark("gu_grow_turn", 1, false);
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					trigger.num += 1 + player.countMark("gu_grow");
+				},
+			},
+					"血颅": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.getFriends().some(function (friend) {
+							return friend.countCards("hej") > 0;
+						});
+					},
+						content: async function content(event, trigger, player) {
+						const result = await player
+							.chooseTarget("血颅：选择一名队友，弃置其至多三张牌", function (card, player, target) {
+								return player.getFriends().includes(target) && target.countCards("hej") > 0;
+							})
+							.forResult();
+						if (!result.bool || !result.targets || !result.targets.length) return;
+						const target = result.targets[0];
+						const picked = [];
+						const zones = [
+							["h", "手牌"],
+							["e", "装备"],
+							["j", "判定"],
+						];
+						for (const zone of zones) {
+							if (!target.countCards(zone[0])) continue;
+							const pick = await player
+								.choosePlayerCard({
+									target: target,
+									position: zone[0],
+									selectButton: [1, 1],
+									prompt: "血颅：弃置" + target.getName() + "的一张" + zone[1] + "（可取消）",
+									forced: false,
+								})
+								.forResult();
+							if (pick.bool && pick.links && pick.links.length) picked.push(...pick.links);
+						}
+						if (!picked.length) return;
+						await target.discard(picked);
+						await player.draw(picked.length);
+						game.log(player, "发动了", "#g血颅");
+					},
+						ai: {
+							order: 3,
+							result: {
+								player: 1,
+							},
+						},
+					},
+					"血亲": {
+						trigger: {
+							global: "die",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+						if (event.player === player) return false;
+						return player.getFriends(null, true).includes(event.player);
+					},
+						content: function content(event, trigger, player) {
+						player.draw(3);
+						game.log(player, "发动了", "#g血亲");
+					},
+					},
+					"颅骨": {
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") {
+						return player.countMark("gu_armor") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
+					if (name && name !== "damageBegin3") return false;
+					return player.countMark("gu_armor") < 1;
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_armor", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					player.addMark("gu_armor", 1, false);
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"血河": {
+				trigger: { source: "damageEnd", player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
+					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
+				},
+				content(event, trigger, player) {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_stealhp", 0, false);
+						return;
+					}
+					if (event.triggername !== "damageEnd") return;
+					player.addMark("gu_stealhp", 1, false);
+					player.recover(2);
+				},
+			},
+					"蟒缠": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("蟒缠：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
+					const target = result.targets[0];
+					target.addTempSkill("缠缚", { player: "phaseAfter" });
+					
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"逆血": {
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(2);
+				},
+			},
+					"血鳞": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					let cut = 1;
+					if (player.countCards("h") >= player.hp + 1) cut += 1;
+					trigger.num = Math.max(0, trigger.num - cut);
+				},
+				ai: { neg: true },
+			},
+					"自力": {
+				trigger: { player: "gameStart", source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "gameStart") return true;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "gameStart") {
+						player.loseMaxHp(1);
+						return;
+					}
+					trigger.num += 2;
+				},
+			},
+					"更生": {
+				trigger: { player: ["damageEnd", "phaseBegin"] },
+				filter(event, player, name) {
+					if (name === "phaseBegin") return true;
+					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
+					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
+				},
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setStorage("gu_recover", 0);
+						return;
+					}
+					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
+					player.recover(1);
+				},
+			},
+					"自足": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") < player.getHandcardLimit();
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
+					"不借": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 1;
+					},
+				},
+			},
+					"敛息": {
+				mod: {
+					globalTo(from, to, distance) {
+						if (to.countMark("gu_hide") > 0) return distance;
+						return distance + 2;
+					},
+				},
+				trigger: { player: ["useCard", "phaseEnd"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseEnd") return player.countMark("gu_hide") > 0;
+					if (name && name !== "useCard") return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseEnd") {
+						player.setMark("gu_hide", 0, false);
+						return;
+					}
+					if (event.triggername !== "useCard") return;
+					player.setMark("gu_hide", 1, false);
+				},
+			},
+					"扮常": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.countCards("he") > 0;
+					},
+						content: async function content(event, trigger, player) {
+						const result = await player
+							.chooseCard({
+								position: "he",
+								selectCard: 1,
+								filterCard: function (card) {
+									const type = get.type(card);
+									return type === "basic" || type === "trick" || type === "delay";
+								},
+								prompt: "扮常：弃置一张基本牌或锦囊牌，直到你的下个回合开始不能成为同类牌的目标",
+							})
+							.forResult();
+						if (!result.bool || !result.cards || !result.cards.length) return;
+						const type = get.type(result.cards[0]);
+						await player.discard(result.cards);
+						player.storage.gu_banchang = type;
+						player.addTempSkill("扮常·隐", { player: "phaseBegin" });
+						game.log(player, "发动了", "#g扮常");
+					},
+						ai: {
+							order: 2,
+							result: {
+								player: 1,
+							},
+						},
+					},
+					"藏锋": {
+				trigger: { player: ["phaseUseBegin", "useCard"], source: "damageBegin3" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseUseBegin") return true;
+					if (name === "useCard") {
+						return player.countMark("gu_burst") > 0 && !!event.card && get.name(event.card) === "sha";
+					}
+					return !!player.getStorage("gu_burst_card") && !!event.card && event.card === player.getStorage("gu_burst_card");
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseUseBegin") {
+						player.setMark("gu_burst", 1, false);
+						player.setStorage("gu_burst_card", null);
+						return;
+					}
+					if (event.triggername === "useCard") {
+						player.setMark("gu_burst", 0, false);
+						player.setStorage("gu_burst_card", trigger.card);
+						return;
+					}
+					player.setStorage("gu_burst_card", null);
+					trigger.num += 2;
+				},
+			},
+					"观息": {
+				trigger: { player: "phaseZhunbeiBegin" },
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("观看一名其他角色的一张随机手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
+					const target = result.targets[0];
+					const cards = target.getCards("h");
+					if (!cards.length) return;
+					const card = cards[Math.floor(Math.random() * cards.length)];
+					await player.viewCards("观息：" + get.translation(target) + " 的一张随机手牌", [card]);
+				},
+			},
+					"扮常·隐": {
+						mod: {
+							targetEnabled: function targetEnabled(card, player) {
+							const type = player.storage && player.storage.gu_banchang;
+							if (!type) return;
+							if (get.type(card) === type) return false;
+						},
+						},
+					},
+					"金舍": {
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "metal",
+				filter(event, player) {
+					return !player.awakenedSkills.includes("金舍");
+				},
+				content(event, trigger, player) {
+					player.awakenSkill("金舍");
+					player.gainMaxHp(3);
+					player.recover(3);
+					player.addMark("gu_relic", 1, false);
+				},
+				ai: { order: 5, result: { player: 2 } },
+			},
+					"底蕴": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 3;
+					},
+				},
+			},
+					"金光": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && ["fire", "ice", "thunder"].some((n) => event.hasNature(n));
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"舍利子": {
+				enable: "phaseUse",
+				usable: 1,
+				limited: true,
+				skillAnimation: true,
+				animationColor: "orange",
+				filter(event, player) {
+					return true;
+				},
+				content(event, trigger, player) {
+					player.awakenSkill("舍利子");
+					player.gainMaxHp(1);
+					player.recover(1);
+				},
+				ai: { order: 5, result: { player: 2 } },
+			},
+					"东窗": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") > 0 && player.countMark("gu_store") < 3;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 3], false)
+						.forResult();
+					if (result.bool && result.cards && result.cards.length) {
+						await player.discard(result.cards);
+						player.addMark("gu_store", result.cards.length, true);
+					}
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("gu_store");
+					},
+				},
+			},
+					"传讯": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0 && game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const card = await player.chooseCard("h", "传讯：将一张手牌交给一名其他角色，然后你摸一张牌", 1).forResult();
+					if (!card.bool) return;
+					const result = await player
+						.chooseTarget("选择一名其他角色", (c, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
+					await result.targets[0].gain(card.cards, player);
+					player.draw();
+				},
+				ai: { order: 1, result: { player: 1 } },
+			},
+					"窃听": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("观看一名其他角色的手牌", (card, player, target) => {
+							return target !== player && target.countCards("h") > 0;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						await player.viewHandcards(result.targets[0]);
+						return;
+					}
+					// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+					const stat = player.stat && player.stat[player.stat.length - 1];
+					const key2 = event.skill;
+					if (stat && stat.skill && typeof stat.skill[key2] === "number") {
+						if (stat.skill[key2] > 1) stat.skill[key2] -= 1;
+						else delete stat.skill[key2];
+					}
+				},
+				ai: { order: 1, result: { player: 0.5 } },
+			},
+					"密报": {
+				trigger: { player: "phaseZhunbeiBegin" },
+				content(event, trigger, player) {
+					player.chooseToGuanxing(2);
+				},
+			},
+					"鹰扬": {
+				mod: {
+					globalFrom(from, to, distance) {
+						
+						return distance + -2;
+					},
+					globalTo(from, to, distance) {
+						
+						return distance + 0;
+					},
+				},
+			},
+					"六翼": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.chooseToUse({
+						prompt: "将一张手牌当【杀】使用",
+						filterCard(card, player) {
+							return true;
+						},
+						selectCard: 1,
+						viewAs: { name: "sha" },
+						filterTarget(card, player, target) {
+							return player !== target;
+						},
+					}).forResult();
+				},
+				ai: { order: 3, result: { player: 1 } },
+			},
+					"疾飞": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return true;
+				},
+				async content(event, trigger, player) {
+					
+					player.draw(1);
+				},
+				ai: { order: 2, result: { player: 1 } },
+			},
+					"掠空": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					
+					return (
+						player.countCards("h") > 0 &&
+						game.hasPlayer((current) => current !== player && player.distanceTo(current) <= 3)
+					);
+				},
+				async content(event, trigger, player) {
+					const discard = await player.chooseToDiscard("h", "弃置一张手牌", 1).forResult();
+					if (!discard.bool) return;
+					const result = await player
+						.chooseTarget("视为对一名距离3以内的角色使用【杀】", (card, player, target) => {
+							return target !== player && player.distanceTo(target) <= 3;
+						})
+						.forResult();
+					if (result.bool && result.targets && result.targets.length) {
+						await player.useCard({ name: "sha" }, result.targets[0], false);
+					}
+				},
+				ai: { order: 3, result: { player: 1 } },
+			},
 					"傀": {
 						mark: true,
 						marktext: "傀",
@@ -6428,6 +7234,82 @@ export default function () {
 					"反噬_info": "锁定技，你发动〖葬生〗的回合结束时，你失去1点体力，然后此技能不再生效。",
 					"葬生·力": "葬生·力",
 					"葬生·力_info": "锁定技，本回合你的【杀】伤害+3。",
+					"赴死": "赴死",
+					"赴死_info": "出牌阶段限一次，你可以失去1点体力，然后直到回合结束，你使用【杀】造成的伤害+3。",
+					"一击": "一击",
+					"一击_info": "锁定技，你使用【杀】造成的伤害+1。",
+					"嗜血": "嗜血",
+					"嗜血_info": "锁定技，你造成伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
+					"余勇": "余勇",
+					"余勇_info": "锁定技，回合结束时，若你本回合未造成过伤害，你摸一张牌。",
+					"赴死·力": "赴死·力",
+					"赴死·力_info": "锁定技，你使用【杀】造成的伤害+3。",
+					"苦力": "苦力",
+					"苦力_info": "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸两张牌。",
+					"绵长": "绵长",
+					"绵长_info": "锁定技，你的手牌上限+2。",
+					"耐战": "耐战",
+					"耐战_info": "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
+					"死磕": "死磕",
+					"死磕_info": "锁定技，当你受到非属性伤害时，此伤害-1；若你有牌，你须弃置一张牌。",
+					"洗练": "洗练",
+					"洗练_info": "锁定技，你使用【杀】造成的伤害+1；你每用【杀】造成一次伤害，此加成+1，至多+5。每回合你至多以此法获得一次加成。",
+					"血颅": "血颅",
+					"血颅_info": "出牌阶段限一次，你可以弃置一名队友至多三张牌（手牌区、装备区、判定区各至多一张），然后你摸等量的牌。",
+					"血亲": "血亲",
+					"血亲_info": "锁定技，当你的队友死亡后，你摸三张牌。",
+					"颅骨": "颅骨",
+					"颅骨_info": "锁定技，每回合你首次受到伤害时，此伤害-1。",
+					"血河": "血河",
+					"血河_info": "锁定技，你造成伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
+					"蟒缠": "蟒缠",
+					"蟒缠_info": "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
+					"逆血": "逆血",
+					"逆血_info": "锁定技，当你受到伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
+					"血鳞": "血鳞",
+					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
+					"自力": "自力",
+					"自力_info": "锁定技，游戏开始时，你的体力上限-1；你使用【杀】造成的伤害+2。",
+					"更生": "更生",
+					"更生_info": "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
+					"自足": "自足",
+					"自足_info": "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸一张牌。",
+					"不借": "不借",
+					"不借_info": "锁定技，你的手牌上限+1。",
+					"敛息": "敛息",
+					"敛息_info": "锁定技，其他角色计算与你的距离+2；你使用【杀】后，直到回合结束此效果失效。",
+					"扮常": "扮常",
+					"扮常_info": "出牌阶段限一次，你可以弃置一张基本牌或锦囊牌，然后直到你的下个回合开始，你不能成为与此牌类别相同的牌的目标。",
+					"藏锋": "藏锋",
+					"藏锋_info": "锁定技，出牌阶段开始时，你进入蓄力；你本回合使用的第一张【杀】造成伤害时，此伤害+2。",
+					"观息": "观息",
+					"观息_info": "准备阶段，你可以观看一名其他角色的一张随机手牌。",
+					"扮常·隐": "扮常·隐",
+					"扮常·隐_info": "锁定技，你不能成为与「扮常」弃置牌类别相同的牌的目标。",
+					"金舍": "金舍",
+					"金舍_info": "限定技，出牌阶段，你可以加3点体力上限并回复3点体力。",
+					"底蕴": "底蕴",
+					"底蕴_info": "锁定技，你的手牌上限+3。",
+					"金光": "金光",
+					"金光_info": "锁定技，当你受到属性伤害时，此伤害-1。",
+					"舍利子": "舍利子",
+					"舍利子_info": "限定技，出牌阶段，你可以加1点体力上限并回复1点体力。",
+					"东窗": "东窗",
+					"东窗_info": "回合结束时，你可以将至多三张手牌置于武将牌上，每以此法置一张牌，你的手牌上限+1。",
+					"传讯": "传讯",
+					"传讯_info": "出牌阶段限一次，你可以交给一名其他角色一张手牌，然后你摸一张牌。",
+					"窃听": "窃听",
+					"窃听_info": "出牌阶段限一次，你可以观看一名其他角色的手牌。",
+					"密报": "密报",
+					"密报_info": "准备阶段，你可以观看牌堆顶两张牌并调整顺序。",
+					"鹰扬": "鹰扬",
+					"鹰扬_info": "锁定技，你计算与其他角色的距离-2。",
+					"六翼": "六翼",
+					"六翼_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用。",
+					"疾飞": "疾飞",
+					"疾飞_info": "出牌阶段限一次，你可以摸一张牌。",
+					"掠空": "掠空",
+					"掠空_info": "出牌阶段限一次，你可以弃置一张手牌，视为对一名距离3以内的角色使用【杀】（不计入本回合出杀次数）。",
 					"傀": "傀",
 					"傀_info": "",
 					"毒": "毒",
@@ -6564,6 +7446,15 @@ export default function () {
 				"草.png",
 				"影.png",
 				"力.png",
+				"力.png",
+				"力.png",
+				"骨.png",
+				"兽.png",
+				"力.png",
+				"影.png",
+				"丹.png",
+				"虫.png",
+				"兽.png",
 			],
 			card: [],
 			skill: [],
