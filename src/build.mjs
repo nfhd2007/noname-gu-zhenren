@@ -402,6 +402,12 @@ const pack = {
 
 // 召唤物不进 character 子包（否则会进选将池），改在扩展加载时直接写 lib.character，
 // 这样 addPlayerOL("狼") 能 init 出角色，玩家在选将界面却看不到它。
+//
+// 但只写 lib.character 还不够：game.initCharacterList() 的实现是
+//   Object.keys(lib.character).filter(i => !characterDisabled2(i) && !characterDisabled(i))
+// 也就是 lib.character 里的每一个键都会进选将池。所以再补一道 lib.characterFilter：
+// 该过滤器返回 false 即视为"本模式不可选"，characterDisabled 与 characterDisabled2 都会读它，
+// 选将界面、联机列表、图鉴一并排除，且不影响角色数据本身的初始化与技能挂载。
 const hiddenInject = all
 	.filter((e) => e.hidden)
 	.map(
@@ -415,7 +421,9 @@ const hiddenInject = all
 				skills: e.skills.map((s) => s.name),
 				img: `extension/蛊真人/${e.id}.jpg`,
 				trashBin: [`des:${e.desc}`],
-			})};`
+			})};\n` +
+			`\tif (!lib.characterFilter) lib.characterFilter = {};\n` +
+			`\tlib.characterFilter[${JSON.stringify(e.id)}] = () => false; // 召唤物永不出现在选将池`
 	)
 	.join("\n");
 

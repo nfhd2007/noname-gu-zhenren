@@ -7924,5 +7924,7 @@ export default function () {
 		},
 	};
 	lib.character["狼"] = {"sex":"none","group":"qun","hp":3,"maxHp":3,"hujia":0,"skills":["扑咬"],"img":"extension/蛊真人/狼.jpg","trashBin":["des:驭狼蛊召来的狼兽，只会扑咬"]};
+	if (!lib.characterFilter) lib.characterFilter = {};
+	lib.characterFilter["狼"] = () => false; // 召唤物永不出现在选将池
 	return pack;
 }
