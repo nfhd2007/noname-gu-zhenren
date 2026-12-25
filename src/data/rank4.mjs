@@ -25,10 +25,13 @@ export const entries = [
 	// ===== 爆发斩杀 =====
 	{
 		id: "全力以赴蛊",
-		rank: 4,
+		rank: 3,
 		family: "力",
 		tier: "rank4",
-		desc: "四转蛊虫，以命换力的搏杀蛊，方源北原恶战里的破局手段",
+		// 原著两处明写三转：「没有错，这就是三转的全力以赴蛊」「它现在只是三转蛊，
+		// 将来要发展，就要合炼晋升到四转、五转的全力以赴蛊」。2.66 从四转降回三转，
+		// 按「一条蛊一件事」砍掉兜底条款「余勇」，只留【以命换力】这条主线的三条。
+		desc: "三转蛊虫，以命换力的搏杀蛊，方源北原恶战里的破局手段",
 		art: LI,
 		skills: [
 			{
@@ -62,13 +65,6 @@ export const entries = [
 				template: "lifesteal",
 				params: { value: 1 },
 				info: "锁定技，你造成伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-			},
-			{
-				name: "余勇",
-				kind: "template",
-				template: "idleReward",
-				params: { kind: "draw", count: 1 },
-				info: "锁定技，回合结束时，若你本回合未造成过伤害，你摸一张牌。",
 			},
 		],
 		extraSkills: [

@@ -1385,12 +1385,12 @@ export default function () {
 					"全力以赴蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 4,
-						maxHp: 4,
+						hp: 3,
+						maxHp: 3,
 						hujia: 0,
-						skills: ["赴死", "一击", "嗜血", "余勇"],
+						skills: ["赴死", "一击", "嗜血"],
 						img: "extension/蛊真人/全力以赴蛊.jpg",
-						trashBin: ["des:四转蛊虫，以命换力的搏杀蛊，方源北原恶战里的破局手段"],
+						trashBin: ["des:三转蛊虫，以命换力的搏杀蛊，方源北原恶战里的破局手段"],
 					},
 					"苦力蛊": {
 						sex: "none",
@@ -6141,17 +6141,6 @@ export default function () {
 					player.recover(1);
 				},
 			},
-					"余勇": {
-				trigger: { player: "phaseEnd" },
-				forced: true,
-				filter(event, player, name) {
-					if (name && name !== "phaseEnd") return false;
-					return player.getHistory("sourceDamage", (evt) => evt.num > 0).length === 0;
-				},
-				content(event, trigger, player) {
-					player.draw(1);
-				},
-			},
 					"赴死·力": {
 				trigger: { source: "damageBegin3" },
 				filter(event, player, name) {
@@ -7459,8 +7448,6 @@ export default function () {
 					"一击_info": "锁定技，你使用【杀】造成的伤害+1。",
 					"嗜血": "嗜血",
 					"嗜血_info": "锁定技，你造成伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-					"余勇": "余勇",
-					"余勇_info": "锁定技，回合结束时，若你本回合未造成过伤害，你摸一张牌。",
 					"赴死·力": "赴死·力",
 					"赴死·力_info": "锁定技，你使用【杀】造成的伤害+3。",
 					"苦力": "苦力",
