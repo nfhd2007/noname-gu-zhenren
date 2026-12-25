@@ -111,10 +111,10 @@ export const entries = [
 	},
 	{
 		id: "蜥屋蛊",
-		rank: 1,
+		rank: 2,
 		family: "甲",
 		tier: "mass",
-		desc: "屋蛊的一种，催动后周身浮现蜥蜴皮般的厚重屋壁",
+		desc: "二转屋蛊，催动后周身浮现蜥蜴皮般的厚重屋壁，大蜥屋蛊即由其晋升而成",
 		art: JIA,
 		skills: [
 			{
@@ -124,14 +124,21 @@ export const entries = [
 				params: { fromOthers: 2, toOthers: 2 },
 				info: "锁定技，其他角色计算与你的距离+2，你计算与其他角色的距离+2。",
 			},
+			{
+				name: "屋脊",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 2 },
+				info: "锁定技，你的手牌上限+2。",
+			},
 		],
 	},
 	{
 		id: "铁骨蛊",
-		rank: 1,
+		rank: 3,
 		family: "骨",
 		tier: "mass",
-		desc: "催动后全身骨骼转成铁骨，硬抗刀兵",
+		desc: "三转骨蛊，与飞骨盾、玉骨蛊同级，催动后全身骨骼转成铁骨，硬抗刀兵",
 		art: GU,
 		skills: [
 			{
@@ -140,6 +147,20 @@ export const entries = [
 				template: "armorThick",
 				params: { value: 1, bonus: 1, gap: 2 },
 				info: "锁定技，你受到的伤害-1；若你的手牌数比体力值多出至少2张，此伤害改为-2。",
+			},
+			{
+				name: "淬骨",
+				kind: "template",
+				template: "armorOnce",
+				params: { value: 1 },
+				info: "锁定技，每回合你首次受到伤害时，此伤害-1。",
+			},
+			{
+				name: "铁壁",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
 			},
 		],
 	},
@@ -181,10 +202,10 @@ export const entries = [
 	},
 	{
 		id: "棕熊本力蛊",
-		rank: 1,
+		rank: 2,
 		family: "力",
 		tier: "mass",
-		desc: "号称一熊之力，比蛮力天牛蛊更猛，也更吃真元",
+		desc: "二转本力蛊，号称一熊之力，比蛮力天牛蛊更猛，也更吃真元",
 		art: SHOU,
 		skills: [
 			{
@@ -193,6 +214,13 @@ export const entries = [
 				template: "paySha",
 				params: { value: 2 },
 				info: "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
+			},
+			{
+				name: "熊皮",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1 },
+				info: "锁定技，你受到的伤害-1。",
 			},
 		],
 	},
@@ -249,10 +277,10 @@ export const entries = [
 	},
 	{
 		id: "鳄力蛊",
-		rank: 1,
+		rank: 2,
 		family: "力",
 		tier: "mass",
-		desc: "永久性增加一鳄之力，用得越久，力气越沉",
+		desc: "二转本力蛊，与背甲蛊同为二转，永久性增加一鳄之力，用得越久力气越沉",
 		art: LI,
 		skills: [
 			{
@@ -261,6 +289,13 @@ export const entries = [
 				template: "growSha",
 				params: { base: 1, step: 1, max: 3 },
 				info: "锁定技，你使用【杀】造成的伤害+1；你每以【杀】造成一次伤害，此加成+1，至多+4。",
+			},
+			{
+				name: "咬合",
+				kind: "template",
+				template: "pickOnHit",
+				params: {},
+				info: "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 			},
 		],
 	},
@@ -491,10 +526,10 @@ export const entries = [
 	},
 	{
 		id: "皓珠蛊",
-		rank: 1,
+		rank: 4,
 		family: "酒食",
 		tier: "mass",
-		desc: "后勤类蛊虫，专门用来封印蛊虫，使其陷入沉眠、易于保存",
+		desc: "四转存储蛊，用来封印蛊虫使其陷入沉眠、易于保存，珠光一照便能收蛊入珠",
 		art: SHI,
 		skills: [
 			{
@@ -504,14 +539,35 @@ export const entries = [
 				params: { count: 2 },
 				info: "锁定技，回合结束时，若你没有手牌，你摸两张牌。",
 			},
+			{
+				name: "珠藏",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 1 },
+				info: "回合结束时，你可以将至多一张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+			},
+			{
+				name: "聚珠",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 1 },
+				info: "锁定技，你的手牌上限+1。",
+			},
+			{
+				name: "珠光",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1 },
+				info: "锁定技，你受到的伤害-1。",
+			},
 		],
 	},
 	{
 		id: "狼吞蛊",
-		rank: 1,
+		rank: 4,
 		family: "酒食",
 		tier: "mass",
-		desc: "狼头鱼肚，用于储存，是常山阴遗留下来的蛊虫",
+		desc: "狼头鱼肚，四转存储蛊，肚里能塞下一座小山，代价是撑得吃不下别的",
 		art: SHI,
 		skills: [
 			{
@@ -521,14 +577,35 @@ export const entries = [
 				params: { maxHandcard: 3, ban: "tao" },
 				info: "锁定技，你的手牌上限+3；你不能使用【桃】。",
 			},
+			{
+				name: "藏粮",
+				kind: "template",
+				template: "storeHandcard",
+				params: { limit: 2 },
+				info: "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+			},
+			{
+				name: "饱食",
+				kind: "template",
+				template: "maxHandcardMod",
+				params: { value: 2 },
+				info: "锁定技，你的手牌上限+2。",
+			},
+			{
+				name: "反刍",
+				kind: "template",
+				template: "drawPhaseUse",
+				params: { count: 2, cost: 1 },
+				info: "出牌阶段限一次，你可以弃置一张牌，然后摸两张牌。",
+			},
 		],
 	},
 	{
 		id: "地听肉耳草",
-		rank: 1,
+		rank: 2,
 		family: "草",
 		tier: "mass",
-		desc: "需切掉一只耳朵，把肉耳草黏在伤口上长成新耳，侦察距离堪比三转蛊虫",
+		desc: "二转草蛊，需切掉一只耳朵、把肉耳草黏在伤口上长成新耳，侦察距离堪比三转蛊虫",
 		art: CAO,
 		skills: [
 			{
@@ -537,6 +614,13 @@ export const entries = [
 				template: "scout",
 				params: {},
 				info: "准备阶段，你可以观看一名其他角色的手牌。",
+			},
+			{
+				name: "听风",
+				kind: "template",
+				template: "distanceMod",
+				params: { fromOthers: 1, toOthers: 0 },
+				info: "锁定技，其他角色计算与你的距离+1。",
 			},
 		],
 	},
@@ -686,10 +770,10 @@ export const entries = [
 	},
 	{
 		id: "跳僵蛊",
-		rank: 1,
+		rank: 4,
 		family: "丹",
 		tier: "mass",
-		desc: "僵尸类蛊虫中最基础的一种，靠蹦跳行走，是游僵蛊的前身",
+		desc: "僵尸类蛊虫的第四阶——二转游僵、三转毛僵、四转跳僵、五转飞僵，跳僵已能一跳丈余、尸身不腐",
 		art: DAN,
 		skills: [
 			{
@@ -698,6 +782,27 @@ export const entries = [
 				template: "zombieSave",
 				params: {},
 				info: "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
+			},
+			{
+				name: "尸行",
+				kind: "template",
+				template: "distanceMod",
+				params: { fromOthers: 0, toOthers: 1 },
+				info: "锁定技，你计算与其他角色的距离-1。",
+			},
+			{
+				name: "僵壳",
+				kind: "template",
+				template: "armorThick",
+				params: { value: 1, bonus: 1, gap: 1 },
+				info: "锁定技，你受到的伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
+			},
+			{
+				name: "尸毒",
+				kind: "template",
+				template: "stingDiscard",
+				params: {},
+				info: "锁定技，你造成伤害后，令受伤角色弃置一张牌。",
 			},
 		],
 	},

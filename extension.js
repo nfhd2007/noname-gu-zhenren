@@ -415,22 +415,22 @@ export default function () {
 					"蜥屋蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 2,
+						maxHp: 2,
 						hujia: 0,
-						skills: ["蜥屋"],
+						skills: ["蜥屋", "屋脊"],
 						img: "extension/蛊真人/蜥屋蛊.jpg",
-						trashBin: ["des:屋蛊的一种，催动后周身浮现蜥蜴皮般的厚重屋壁"],
+						trashBin: ["des:二转屋蛊，催动后周身浮现蜥蜴皮般的厚重屋壁，大蜥屋蛊即由其晋升而成"],
 					},
 					"铁骨蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 3,
+						maxHp: 3,
 						hujia: 0,
-						skills: ["铁骨"],
+						skills: ["铁骨", "淬骨", "铁壁"],
 						img: "extension/蛊真人/铁骨蛊.jpg",
-						trashBin: ["des:催动后全身骨骼转成铁骨，硬抗刀兵"],
+						trashBin: ["des:三转骨蛊，与飞骨盾、玉骨蛊同级，催动后全身骨骼转成铁骨，硬抗刀兵"],
 					},
 					"蛮力天牛蛊": {
 						sex: "none",
@@ -455,12 +455,12 @@ export default function () {
 					"棕熊本力蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 2,
+						maxHp: 2,
 						hujia: 0,
-						skills: ["熊本力"],
+						skills: ["熊本力", "熊皮"],
 						img: "extension/蛊真人/棕熊本力蛊.jpg",
-						trashBin: ["des:号称一熊之力，比蛮力天牛蛊更猛，也更吃真元"],
+						trashBin: ["des:二转本力蛊，号称一熊之力，比蛮力天牛蛊更猛，也更吃真元"],
 					},
 					"花豕蛊": {
 						sex: "none",
@@ -495,12 +495,12 @@ export default function () {
 					"鳄力蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 2,
+						maxHp: 2,
 						hujia: 0,
-						skills: ["鳄力"],
+						skills: ["鳄力", "咬合"],
 						img: "extension/蛊真人/鳄力蛊.jpg",
-						trashBin: ["des:永久性增加一鳄之力，用得越久，力气越沉"],
+						trashBin: ["des:二转本力蛊，与背甲蛊同为二转，永久性增加一鳄之力，用得越久力气越沉"],
 					},
 					"骨枪蛊": {
 						sex: "none",
@@ -635,32 +635,32 @@ export default function () {
 					"皓珠蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 4,
+						maxHp: 4,
 						hujia: 0,
-						skills: ["封蛊"],
+						skills: ["封蛊", "珠藏", "聚珠", "珠光"],
 						img: "extension/蛊真人/皓珠蛊.jpg",
-						trashBin: ["des:后勤类蛊虫，专门用来封印蛊虫，使其陷入沉眠、易于保存"],
+						trashBin: ["des:四转存储蛊，用来封印蛊虫使其陷入沉眠、易于保存，珠光一照便能收蛊入珠"],
 					},
 					"狼吞蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 4,
+						maxHp: 4,
 						hujia: 0,
-						skills: ["鱼肚"],
+						skills: ["鱼肚", "藏粮", "饱食", "反刍"],
 						img: "extension/蛊真人/狼吞蛊.jpg",
-						trashBin: ["des:狼头鱼肚，用于储存，是常山阴遗留下来的蛊虫"],
+						trashBin: ["des:狼头鱼肚，四转存储蛊，肚里能塞下一座小山，代价是撑得吃不下别的"],
 					},
 					"地听肉耳草": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 2,
+						maxHp: 2,
 						hujia: 0,
-						skills: ["地听"],
+						skills: ["地听", "听风"],
 						img: "extension/蛊真人/地听肉耳草.jpg",
-						trashBin: ["des:需切掉一只耳朵，把肉耳草黏在伤口上长成新耳，侦察距离堪比三转蛊虫"],
+						trashBin: ["des:二转草蛊，需切掉一只耳朵、把肉耳草黏在伤口上长成新耳，侦察距离堪比三转蛊虫"],
 					},
 					"书虫": {
 						sex: "none",
@@ -735,12 +735,12 @@ export default function () {
 					"跳僵蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 1,
-						maxHp: 1,
+						hp: 4,
+						maxHp: 4,
 						hujia: 0,
-						skills: ["跳僵"],
+						skills: ["跳僵", "尸行", "僵壳", "尸毒"],
 						img: "extension/蛊真人/跳僵蛊.jpg",
-						trashBin: ["des:僵尸类蛊虫中最基础的一种，靠蹦跳行走，是游僵蛊的前身"],
+						trashBin: ["des:僵尸类蛊虫的第四阶——二转游僵、三转毛僵、四转跳僵、五转飞僵，跳僵已能一跳丈余、尸身不腐"],
 					},
 					"黑鬃蛊": {
 						sex: "none",
@@ -2058,6 +2058,14 @@ export default function () {
 					},
 				},
 			},
+					"屋脊": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 2;
+					},
+				},
+			},
 					"铁骨": {
 				trigger: { player: "damageBegin3" },
 				forced: true,
@@ -2068,6 +2076,44 @@ export default function () {
 					trigger.num = Math.max(0, trigger.num - cut);
 				},
 				ai: { neg: true },
+			},
+					"淬骨": {
+				trigger: { player: ["damageBegin3", "damageEnd", "phaseBegin"] },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") {
+						return player.countMark("gu_armor") > 0;
+					}
+					if (name === "damageEnd") {
+						return false;
+					}
+					if (name && name !== "damageBegin3") return false;
+					return player.countMark("gu_armor") < 1;
+				},
+				content(event, trigger, player) {
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_armor", 0, false);
+						
+						return;
+					}
+					if (event.triggername === "damageEnd") {
+						
+						return;
+					}
+					if (event.triggername !== "damageBegin3") return;
+					player.addMark("gu_armor", 1, false);
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				ai: { neg: true },
+			},
+					"铁壁": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 1;
+					},
+				},
 			},
 					"蛮力": {
 				trigger: { player: ["phaseUseBegin", "useCard"], source: "damageBegin3" },
@@ -2135,6 +2181,21 @@ export default function () {
 				trigger: { source: "damageBegin3" },
 				forced: true,
 				ai: { order: 3, result: { player: 1 } },
+			},
+					"熊皮": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return true;
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
 			},
 					"猪力": {
 				enable: "phaseUse",
@@ -2229,6 +2290,18 @@ export default function () {
 					}
 					if (event.triggername !== "damageBegin3") return;
 					trigger.num += 1 + player.countMark("gu_grow");
+				},
+			},
+					"咬合": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player) {
+					return !!event.card && get.name(event.card) === "sha" && event.num > 0 && event.player.countCards("h") > player.countCards("h");
+				},
+				async content(event, trigger, player) {
+					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
+					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
+					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
 				},
 			},
 					"骨枪": {
@@ -2446,6 +2519,49 @@ export default function () {
 					player.draw(2);
 				},
 			},
+					"珠藏": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") > 0 && player.countMark("gu_store") < 1;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 1], false)
+						.forResult();
+					if (result.bool && result.cards && result.cards.length) {
+						await player.discard(result.cards);
+						player.addMark("gu_store", result.cards.length, true);
+					}
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("gu_store");
+					},
+				},
+			},
+					"聚珠": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 1;
+					},
+				},
+			},
+					"珠光": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return true;
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
 					"鱼肚": {
 				mod: {
 					maxHandcard(player, num) {
@@ -2456,6 +2572,46 @@ export default function () {
 					}
 				},
 				ai: { neg: true },
+			},
+					"藏粮": {
+				trigger: { player: "phaseEnd" },
+				filter(event, player) {
+					return player.countCards("h") > 0 && player.countMark("gu_store") < 2;
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseCard("h", "可将手牌置于武将牌上，每张令手牌上限+1", [1, 2], false)
+						.forResult();
+					if (result.bool && result.cards && result.cards.length) {
+						await player.discard(result.cards);
+						player.addMark("gu_store", result.cards.length, true);
+					}
+				},
+				mod: {
+					maxHandcard(player, num) {
+						return num + player.countMark("gu_store");
+					},
+				},
+			},
+					"饱食": {
+				mod: {
+					maxHandcard(player, num) {
+						
+						return num + 2;
+					},
+				},
+			},
+					"反刍": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player) {
+					return player.countCards("h") >= 1;
+				},
+				async content(event, trigger, player) {
+					await player.chooseToDiscard("h", 1, true).forResult();
+					player.draw(2);
+				},
+				ai: { order: 2, result: { player: 1 } },
 			},
 					"地听": {
 				trigger: { player: "phaseZhunbeiBegin" },
@@ -2468,6 +2624,18 @@ export default function () {
 					if (result.bool && result.targets && result.targets.length) {
 						await player.viewHandcards(result.targets[0]);
 					}
+				},
+			},
+					"听风": {
+				mod: {
+					globalFrom(from, to, distance) {
+						
+						return distance + 0;
+					},
+					globalTo(from, to, distance) {
+						
+						return distance + 1;
+					},
 				},
 			},
 					"记诵": {
@@ -2624,6 +2792,39 @@ export default function () {
 					if (player.countCards("h") > 0) await player.discard(player.getCards("h"));
 					player.recover(1 - player.hp);
 					player.draw(1);
+				},
+			},
+					"尸行": {
+				mod: {
+					globalFrom(from, to, distance) {
+						
+						return distance + 1;
+					},
+					globalTo(from, to, distance) {
+						
+						return distance + 0;
+					},
+				},
+			},
+					"僵壳": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					let cut = 1;
+					if (player.countCards("h") >= player.hp + 1) cut += 1;
+					trigger.num = Math.max(0, trigger.num - cut);
+				},
+				ai: { neg: true },
+			},
+					"尸毒": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event) {
+					return event.num > 0 && event.player.countCards("he") > 0;
+				},
+				async content(event, trigger, player) {
+					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
 					"黑鬃": {
@@ -6903,14 +7104,22 @@ export default function () {
 					"玉肤_info": "每当你受到伤害时，你可以弃置一张牌，令此伤害-1。",
 					"蜥屋": "蜥屋",
 					"蜥屋_info": "锁定技，其他角色计算与你的距离+2，你计算与其他角色的距离+2。",
+					"屋脊": "屋脊",
+					"屋脊_info": "锁定技，你的手牌上限+2。",
 					"铁骨": "铁骨",
 					"铁骨_info": "锁定技，你受到的伤害-1；若你的手牌数比体力值多出至少2张，此伤害改为-2。",
+					"淬骨": "淬骨",
+					"淬骨_info": "锁定技，每回合你首次受到伤害时，此伤害-1。",
+					"铁壁": "铁壁",
+					"铁壁_info": "锁定技，你的手牌上限+1。",
 					"蛮力": "蛮力",
 					"蛮力_info": "锁定技，出牌阶段开始时，你获得「蛮力」；本阶段你使用的第一张【杀】伤害+2，然后失去「蛮力」。",
 					"熊力": "熊力",
 					"熊力_info": "锁定技，你使用【杀】造成的伤害+1；每回合你只能使用一张【杀】。",
 					"熊本力": "熊本力",
 					"熊本力_info": "出牌阶段限一次，你可以弃置一张手牌，令本回合你的【杀】伤害+2。",
+					"熊皮": "熊皮",
+					"熊皮_info": "锁定技，你受到的伤害-1。",
 					"猪力": "猪力",
 					"猪力_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用；你使用的【杀】造成伤害后，你摸一张牌。",
 					"豕力": "豕力",
@@ -6919,6 +7128,8 @@ export default function () {
 					"白豕_info": "锁定技，你的【杀】伤害+1；你不能使用或打出【闪】。",
 					"鳄力": "鳄力",
 					"鳄力_info": "锁定技，你使用【杀】造成的伤害+1；你每以【杀】造成一次伤害，此加成+1，至多+4。",
+					"咬合": "咬合",
+					"咬合_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
 					"骨枪": "骨枪",
 					"骨枪_info": "锁定技，你的攻击范围+2。",
 					"骨竹": "骨竹",
@@ -6947,10 +7158,24 @@ export default function () {
 					"耐久_info": "锁定技，回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
 					"封蛊": "封蛊",
 					"封蛊_info": "锁定技，回合结束时，若你没有手牌，你摸两张牌。",
+					"珠藏": "珠藏",
+					"珠藏_info": "回合结束时，你可以将至多一张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+					"聚珠": "聚珠",
+					"聚珠_info": "锁定技，你的手牌上限+1。",
+					"珠光": "珠光",
+					"珠光_info": "锁定技，你受到的伤害-1。",
 					"鱼肚": "鱼肚",
 					"鱼肚_info": "锁定技，你的手牌上限+3；你不能使用【桃】。",
+					"藏粮": "藏粮",
+					"藏粮_info": "回合结束时，你可以将至多两张手牌置于武将牌上；每有一张，你的手牌上限+1。",
+					"饱食": "饱食",
+					"饱食_info": "锁定技，你的手牌上限+2。",
+					"反刍": "反刍",
+					"反刍_info": "出牌阶段限一次，你可以弃置一张牌，然后摸两张牌。",
 					"地听": "地听",
 					"地听_info": "准备阶段，你可以观看一名其他角色的手牌。",
+					"听风": "听风",
+					"听风_info": "锁定技，其他角色计算与你的距离+1。",
 					"记诵": "记诵",
 					"记诵_info": "出牌阶段限一次，你可以观看牌堆顶的三张牌，并以任意顺序放回。",
 					"蛐蛐": "蛐蛐",
@@ -6969,6 +7194,12 @@ export default function () {
 					"寿元_mod_info": "",
 					"跳僵": "跳僵",
 					"跳僵_info": "限定技，当你进入濒死状态时，你可以弃置所有手牌，将体力回复至1点，然后摸一张牌。",
+					"尸行": "尸行",
+					"尸行_info": "锁定技，你计算与其他角色的距离-1。",
+					"僵壳": "僵壳",
+					"僵壳_info": "锁定技，你受到的伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
+					"尸毒": "尸毒",
+					"尸毒_info": "锁定技，你造成伤害后，令受伤角色弃置一张牌。",
 					"黑鬃": "黑鬃",
 					"黑鬃_info": "锁定技，你的【杀】伤害+2；你不能使用或打出【闪】。",
 					"鬃撞": "鬃撞",
