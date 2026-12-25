@@ -438,34 +438,70 @@ export const entries = [
 	// ===== 禁忌 / 续命 =====
 	{
 		id: "石窍蛊",
-		rank: 2,
+		rank: 3,
 		family: "丹",
 		tier: "rank2",
-		desc: "用一次就消失，把蛊师窍壁转成石壁，榨干空窍底蕴换取瞬间巅峰",
+		// 原著第 144 节：「石窍蛊形如骰子，正正方方，通体灰白，坚硬无比。这蛊是消耗蛊，用一次就消失，
+		// 它的作用是将蛊师的窍壁转变成坚硬的石壁。此举是将空窍的底蕴和潜力完全榨干，令蛊师能在瞬间达到
+		// 巅峰修为……代价是终生将没有晋升的可能性，同时丧失自我回复真元的能力，今后只能利用元石进行补充。
+		// 石窍蛊是给一些走投无路的蛊师们使用……必须在短时间之内提升修为，才能活命。」
+		// 第 187 节：「灰烟把空窍四壁加厚成石，强到能承受春秋蝉的压力」，修为当场从三转初阶跃到三转巅峰。
+		// 另「血颅蛊高达四转，石窍蛊却只有三转」定为本层。
+		// 2.68 重做：三转 3 血 3 技能，把「未来」换成「现在」，代价写死且不可逆。
+		desc: "形如骰子、通体灰白的消耗蛊，用一次就消失。把窍壁转成石壁，榨干空窍底蕴换瞬间巅峰，代价是断了晋升之路、再不能自生真元",
 		art: DAN,
 		skills: [
 			{
+				name: "绝境",
+				kind: "custom",
+				// 纯门槛技能：真正的判定写在「石窍」的 filter 里（hp === 1），
+				// 这条只负责把门槛写成玩家看得见的规则。
+				info: "锁定技，你只能在自己体力值为1时发动〖石窍〗。",
+				code: { forced: true },
+			},
+			{
 				name: "石窍",
-				kind: "template",
-				template: "desperateHp",
-				params: { up: 2 },
-				info: "限定技，出牌阶段，你可以加2点体力上限并回复2点体力；然后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
+				kind: "custom",
+				info: "限定技，出牌阶段，若你的体力值为1，你可以加2点体力上限并回复2点体力，然后你获得「石窍」状态：此后你受到的非属性伤害-1，摸牌阶段少摸一张牌。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					limited: true,
+					skillAnimation: true,
+					animationColor: "orange",
+					filter(event, player) {
+						return player.hp === 1 && !player.awakenedSkills.includes("石窍");
+					},
+					async content(event, trigger, player) {
+						player.awakenSkill("石窍");
+						player.gainMaxHp(2);
+						player.recover(2);
+						player.storage.gu_shiqiao = true;
+						game.log(player, "发动了", "#g石窍");
+					},
+					ai: { order: 6, result: { player: 2 } },
+				},
 			},
 			{
-				name: "窍壁",
-				kind: "template",
-				template: "maxHandcardMod",
-				params: { value: 1 },
-				info: "锁定技，你的手牌上限+1。",
-			},
-		],
-		// 「用掉之后每回合弃牌」是持续触发，搬进影子技能才能让本体真变灰
-		extraSkills: [
-			{
-				name: "石窍_awaken",
-				kind: "template",
-				template: "desperateAwaken",
-				params: {},
+				name: "石壁",
+				kind: "custom",
+				info: "锁定技，你有「石窍」状态时，你受到的非属性伤害-1，且你的摸牌阶段少摸一张牌。",
+				code: {
+					forced: true,
+					trigger: { player: ["damageBegin3", "phaseDrawBegin2"] },
+					filter(event, player, name) {
+						if (!player.storage.gu_shiqiao) return false;
+						if (name === "damageBegin3") {
+							return !(typeof event.hasNature === "function" && event.hasNature());
+						}
+						return true;
+					},
+					async content(event, trigger, player) {
+						if (trigger.num > 0) {
+							trigger.num--;
+						}
+					},
+				},
 			},
 		],
 	},

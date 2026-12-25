@@ -885,12 +885,12 @@ export default function () {
 					"石窍蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 2,
-						maxHp: 2,
+						hp: 3,
+						maxHp: 3,
 						hujia: 0,
-						skills: ["石窍", "窍壁"],
+						skills: ["绝境", "石窍", "石壁"],
 						img: "extension/蛊真人/石窍蛊.jpg",
-						trashBin: ["des:用一次就消失，把蛊师窍壁转成石壁，榨干空窍底蕴换取瞬间巅峰"],
+						trashBin: ["des:形如骰子、通体灰白的消耗蛊，用一次就消失。把窍壁转成石壁，榨干空窍底蕴换瞬间巅峰，代价是断了晋升之路、再不能自生真元"],
 					},
 					"赤铁舍利蛊": {
 						sex: "none",
@@ -3379,44 +3379,50 @@ export default function () {
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
-					"石窍": {
-				enable: "phaseUse",
-				usable: 1,
-				limited: true,
-				skillAnimation: true,
-				animationColor: "orange",
-				filter(event, player) {
-					return !player.awakenedSkills.includes("石窍");
-				},
-				content(event, trigger, player) {
-					player.awakenSkill("石窍");
-					player.addMark("gu_desperate", 1, false);
-					player.gainMaxHp(2);
-					player.recover(2);
-					player.addSkill("石窍" + "_awaken");
-				},
-				ai: { order: 5, result: { player: 2 } },
-			},
-					"窍壁": {
-				mod: {
-					maxHandcard(player, num) {
-						
-						return num + 1;
+					"绝境": {
+						forced: true,
 					},
-				},
-			},
-					"石窍_awaken": {
-				charlotte: true,
-				trigger: { player: "phaseEnd" },
-				forced: true,
-				filter(event, player) {
-					return player.hasMark("gu_desperate");
-				},
-				content(event, trigger, player) {
-					if (player.countCards("he") > 0) player.chooseToDiscard("he", true);
-					else player.loseHp(1);
-				},
-			},
+					"石窍": {
+						enable: "phaseUse",
+						usable: 1,
+						limited: true,
+						skillAnimation: true,
+						animationColor: "orange",
+						filter: function filter(event, player) {
+						return player.hp === 1 && !player.awakenedSkills.includes("石窍");
+					},
+						content: async function content(event, trigger, player) {
+						player.awakenSkill("石窍");
+						player.gainMaxHp(2);
+						player.recover(2);
+						player.storage.gu_shiqiao = true;
+						game.log(player, "发动了", "#g石窍");
+					},
+						ai: {
+							order: 6,
+							result: {
+								player: 2,
+							},
+						},
+					},
+					"石壁": {
+						forced: true,
+						trigger: {
+							player: ["damageBegin3", "phaseDrawBegin2"],
+						},
+						filter: function filter(event, player, name) {
+						if (!player.storage.gu_shiqiao) return false;
+						if (name === "damageBegin3") {
+							return !(typeof event.hasNature === "function" && event.hasNature());
+						}
+						return true;
+					},
+						content: async function content(event, trigger, player) {
+						if (trigger.num > 0) {
+							trigger.num--;
+						}
+					},
+					},
 					"赤铁": {
 				enable: "phaseUse",
 				usable: 1,
@@ -7098,12 +7104,12 @@ export default function () {
 					"蛙腹_info": "回合结束时，你可以将至多三张手牌置于武将牌上；每有一张，你的手牌上限+1。",
 					"蛙鸣": "蛙鸣",
 					"蛙鸣_info": "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色弃置一张牌。",
+					"绝境": "绝境",
+					"绝境_info": "锁定技，你只能在自己体力值为1时发动〖石窍〗。",
 					"石窍": "石窍",
-					"石窍_info": "限定技，出牌阶段，你可以加2点体力上限并回复2点体力；然后你每个回合结束时须弃置一张牌，若无牌可弃则失去1点体力。",
-					"窍壁": "窍壁",
-					"窍壁_info": "锁定技，你的手牌上限+1。",
-					"石窍_awaken": "石窍_awaken",
-					"石窍_awaken_info": "",
+					"石窍_info": "限定技，出牌阶段，若你的体力值为1，你可以加2点体力上限并回复2点体力，然后你获得「石窍」状态：此后你受到的非属性伤害-1，摸牌阶段少摸一张牌。",
+					"石壁": "石壁",
+					"石壁_info": "锁定技，你有「石窍」状态时，你受到的非属性伤害-1，且你的摸牌阶段少摸一张牌。",
 					"赤铁": "赤铁",
 					"赤铁_info": "限定技，出牌阶段，你可以加2点体力上限并回复2点体力。",
 					"铁壳": "铁壳",

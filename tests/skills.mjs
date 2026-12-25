@@ -1266,20 +1266,32 @@ const sk = (id, name) => {
 	const xsMod = load(byId("千年寿蛊").extraSkills.find((x) => x.name === "续寿_mod").template, { handicap: 2, owner: "续寿" });
 	ok("续寿 之后手牌上限 6→4（影子技能）", xsMod.mod.maxHandcard(q, 6) === 4, xsMod.mod.maxHandcard(q, 6));
 
-	// 石窍：用掉之后"每回合结束弃一张牌"是持续触发，同样搬进影子技能
-	const { obj: shiqiao } = sk("石窍蛊", "石窍");
-	const t = mkP({ name: "石", hp: 3, maxHp: 3, cards: 2 });
-	await shiqiao.content(skEvt("石窍", "phaseUse"), { name: "phaseUse" }, t);
-	ok("石窍 用后真被禁用", !!(t.disabledSkills["石窍"] || []).length, t.disabledSkills);
-	ok("石窍 用后挂上影子技能", t.hasSkill("石窍_awaken"));
-	const dspAwa = load(byId("石窍蛊").extraSkills.find((x) => x.name === "石窍_awaken").template, {});
-	ok("石窍 影子技能 有印记才触发", dspAwa.filter({}, t) === true);
-	dspAwa.content({}, {}, t);
-	ok("石窍 影子技能 有牌时走弃牌分支", t.__lastArgs === "he", t.__lastArgs);
-	const t0 = mkP({ name: "石空", hp: 3, maxHp: 3, cards: 0 });
-	t0.addMark("gu_desperate", 1);
-	dspAwa.content({}, {}, t0);
-	ok("石窍 影子技能 无牌时失去 1 点体力", t0.hp === 2, t0.hp);
+	// 石窍（2.68 重做）：体力 1 才能发动，爆发后状态不可逆。三个都是 custom，直接取 code
+	const ck = (name) => {
+		const s = byId("石窍蛊").skills.find((x) => x.name === name);
+		if (!s) throw new Error("找不到技能：石窍蛊/" + name);
+		return s.code;
+	};
+	const shiqiao = ck("石窍");
+	const tLow = mkP({ name: "石", hp: 1, maxHp: 3, cards: 2 });
+	ok("石窍 满血/二血不能发动", shiqiao.filter({}, mkP({ name: "石满", hp: 3, maxHp: 3 })) === false);
+	ok("石窍 体力 1 才能发动", shiqiao.filter({}, tLow) === true);
+	await shiqiao.content(skEvt("石窍", "phaseUse"), { name: "phaseUse" }, tLow);
+	ok("石窍 上限 +2、回 2", tLow.maxHp === 5 && tLow.hp === 3, [tLow.maxHp, tLow.hp]);
+	ok("石窍 记入 awakenedSkills", tLow.awakenedSkills.includes("石窍"));
+	ok("石窍 用后真被禁用", !!(tLow.disabledSkills["石窍"] || []).length, tLow.disabledSkills);
+	ok("石窍 获得「石窍」状态", tLow.storage.gu_shiqiao === true);
+	const shibi = ck("石壁");
+	ok("石壁 无状态时不减伤", shibi.filter({ hasNature: () => false }, mkP({ name: "石无", hp: 3 }), "damageBegin3") === false);
+	ok("石壁 有状态时非属性伤害减 1", shibi.filter({ hasNature: () => false }, tLow, "damageBegin3") === true);
+	ok("石壁 属性伤害不减", shibi.filter({ hasNature: () => true }, tLow, "damageBegin3") === false);
+	const dmg = { num: 1 };
+	await shibi.content({ triggername: "damageBegin3" }, dmg, tLow);
+	ok("石壁 非属性伤害真的 -1", dmg.num === 0, dmg.num);
+	const drw = { num: 2 };
+	await shibi.content({ triggername: "phaseDrawBegin2" }, drw, tLow);
+	ok("石壁 摸牌阶段少摸一张", drw.num === 1, drw.num);
+	ok("绝境 是纯文案锁定技", ck("绝境").forced === true);
 
 	// 游僵：同样是 mod，搬到影子技能
 	const { obj: youjiang } = sk("游僵蛊", "游僵");
