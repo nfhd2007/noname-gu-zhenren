@@ -1158,9 +1158,9 @@ export default function () {
 						hp: 3,
 						maxHp: 3,
 						hujia: 0,
-						skills: ["人药", "药引", "采药"],
+						skills: ["炼材", "人药", "后遗"],
 						img: "extension/蛊真人/人药蛊.jpg",
-						trashBin: ["des:三转蛊虫，把活人当药材炼，别人伤得越重，自己养得越足"],
+						trashBin: ["des:三转蛊虫，以活人为材、历时数年慢慢养成。养成之后只用一次：把药人的寿元抽进自己空窍，后遗症极大"],
 					},
 					"丹火蛊": {
 						sex: "none",
@@ -4763,71 +4763,87 @@ export default function () {
 					trigger.num += 2;
 				},
 			},
-					"人药": {
-				trigger: { source: "damageEnd", player: "phaseBegin" },
-				forced: true,
-				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
-					if (name && name !== "damageEnd") return false;
-					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
-				},
-				content(event, trigger, player) {
-					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_stealhp", 0, false);
-						return;
-					}
-					if (event.triggername !== "damageEnd") return;
-					player.addMark("gu_stealhp", 1, false);
-					player.recover(1);
-				},
-			},
-					"药引": {
-				trigger: { source: "damageEnd" },
-				filter(event, player) {
-					return event.player && event.player.isAlive() && event.num > 0;
-				},
-				forced: true,
-				content(event, trigger, player) {
-					trigger.player.loseHp(1);
-				},
-			},
-					"采药": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					return (
-						player.countCards("h") > 0 &&
-						game.hasPlayer((current) => current !== player && current.countCards("h") > 0)
-					);
-				},
-				async content(event, trigger, player) {
-					const pay = await player.chooseToDiscard("h", "弃置一张手牌，夺取一名角色的一张手牌", 1).forResult();
-					if (!pay.bool) return;
-					const result = await player
-						.chooseTarget("夺取一名其他角色的一张随机手牌", (card, player, target) => {
-							return target !== player && target.countCards("h") > 0;
-						})
-						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) {
-						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
-						const __st = player.stat && player.stat[player.stat.length - 1];
-						const __k = event.skill;
-						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
-							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
-							else delete __st.skill[__k];
+					"炼材": {
+						forced: true,
+						trigger: {
+							global: "gameStart",
+						},
+						content: async function content(event, trigger, player) {
+						// 重开一局时 gameStart 会再触发一次，先清掉上局残留
+						if (player.storage.gu_yaoren) {
+							player.storage.gu_yaoren.removeSkill("人药·药人");
+							delete player.storage.gu_yaoren;
 						}
-						return;
-					}
-					const target = result.targets[0];
-					const cards = target.getCards("h");
-					if (!cards.length) return;
-					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.gain(card, target, "give");
-				},
-				ai: { order: 3, result: { player: 2 } },
-			},
+						const result = await player
+							.chooseTarget(
+								"炼材：选择一名其他角色，其成为「药人」",
+								(card, player, target) => target !== player
+							)
+							.set("ai", (target) => -get.attitude(player, target))
+							.forResult();
+						if (!result.bool) return;
+						const target = result.targets[0];
+						player.storage.gu_yaoren = target;
+						target.addSkill("人药·药人");
+						game.log(player, "将", target, "炼成了", "#g药人");
+					},
+					},
+					"人药": {
+						enable: "phaseUse",
+						usable: 1,
+						limited: true,
+						skillAnimation: true,
+						animationColor: "purple",
+						filter: function filter(event, player) {
+						const target = player.storage.gu_yaoren;
+						return (
+							!!target &&
+							target.isAlive() &&
+							target.maxHp > 1 &&
+							!player.awakenedSkills.includes("人药")
+						);
+					},
+						content: async function content(event, trigger, player) {
+						const target = player.storage.gu_yaoren;
+						player.awakenSkill("人药");
+						const x = Math.min(2, target.maxHp - 1);
+						if (x > 0) {
+							await target.loseMaxHp(x);
+							await target.loseHp(x);
+						}
+						player.gainMaxHp(2);
+						player.recover(2);
+						// 后遗症：服用者自伤根本（形式自拟，原文只有「后遗症颇大」五字）
+						player.loseMaxHp(1);
+						game.log(player, "抽干了", target, "的寿元");
+					},
+						ai: {
+							order: 6,
+							result: {
+								player: 2,
+							},
+						},
+					},
+					"后遗": {
+						forced: true,
+					},
+					"人药·药人": {
+						forced: true,
+						mark: true,
+						trigger: {
+							player: "gainAfter",
+						},
+						content: async function content(event, trigger, player) {
+						const owner = game.players.find((p) => p.storage && p.storage.gu_yaoren === player);
+						// 只有本地玩家（人药蛊持有者）需要看牌；AI 观看会白白阻塞事件
+						if (owner && owner === game.me) await owner.viewHandcards(player);
+					},
+						mod: {
+							phaseDraw: function phaseDraw(player, num) {
+							return num + 1;
+						},
+						},
+					},
 					"丹火": {
 				enable: "chooseToUse",
 				usable: 1,
@@ -7280,12 +7296,14 @@ export default function () {
 					"绽放_info": "出牌阶段限一次，你可以移去一枚「苞」，令一名角色回复1点体力。",
 					"花期": "花期",
 					"花期_info": "锁定技，出牌阶段开始时，你蓄力；本阶段你使用的第一张【杀】伤害+2。",
+					"炼材": "炼材",
+					"炼材_info": "锁定技，游戏开始时，你选择一名其他角色，其成为「药人」。锁定技，「药人」的摸牌阶段多摸一张牌；其获得牌后，你可以查看其所有手牌。",
 					"人药": "人药",
-					"人药_info": "锁定技，每回合你第一次造成伤害后，回复1点体力。",
-					"药引": "药引",
-					"药引_info": "锁定技，你造成伤害后，受伤角色失去1点体力。",
-					"采药": "采药",
-					"采药_info": "出牌阶段限一次，你可以弃置一张手牌，获得一名其他角色的一张随机手牌。",
+					"人药_info": "限定技，出牌阶段，你可以令「药人」减 2 点体力上限（至多减至 1）并失去 2 点体力，然后你加 2 点体力上限并回复 2 点体力。",
+					"后遗": "后遗",
+					"后遗_info": "锁定技，你发动〖人药〗后，你失去 1 点体力上限。",
+					"人药·药人": "人药·药人",
+					"人药·药人_info": "锁定技，你的摸牌阶段多摸一张牌；你获得牌后，人药蛊可以查看你的所有手牌。",
 					"丹火": "丹火",
 					"丹火_info": "出牌阶段限一次，你可以将一张手牌当火属性【杀】使用。",
 					"炼丹": "炼丹",

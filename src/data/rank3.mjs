@@ -938,35 +938,115 @@ export const entries = [
 		],
 	},
 
-	// 人道邪法：以人为药
+	// 人道邪法：以人为药（2.70 按原著重做）
 	{
 		id: "人药蛊",
 		rank: 3,
 		family: "毒",
 		tier: "rank3",
-		desc: "三转蛊虫，把活人当药材炼，别人伤得越重，自己养得越足",
+		// 原著卷四·第二十七节（节名即「人药蛊」）：
+		// 「这人药蛊，是一种三转蛊。用人类孩童当做炼蛊的主要材料，历时数年，慢慢炼成。
+		//   人药蛊一旦炼成，就只能使用一次，能给人增添寿命，但后遗症颇大。」
+		// 同节还有两处机制落点：
+		// ①「依照人药蛊炼制步骤，会令人的身体机能大大提高」——药人先被养壮；
+		// ②「韩立身上的蛊虫可以时刻监视他的动态」「韩立出事之后，墨大夫就飞一般的赶来」——蛊虫盯人。
+		// 2.70 重做：旧版是吸养型（lifesteal + poisonStrike + stealCard），与「一次性续命蛊」定位相反。
+		// 改为绑定式：开局锁一名「药人」，其被养壮并全程被监视，最后一次性抽干换寿。
+		desc: "三转蛊虫，以活人为材、历时数年慢慢养成。养成之后只用一次：把药人的寿元抽进自己空窍，后遗症极大",
 		art: DU,
 		skills: [
 			{
+				name: "炼材",
+				kind: "custom",
+				info: "锁定技，游戏开始时，你选择一名其他角色，其成为「药人」。锁定技，「药人」的摸牌阶段多摸一张牌；其获得牌后，你可以查看其所有手牌。",
+				code: {
+					forced: true,
+					trigger: { global: "gameStart" },
+					async content(event, trigger, player) {
+						// 重开一局时 gameStart 会再触发一次，先清掉上局残留
+						if (player.storage.gu_yaoren) {
+							player.storage.gu_yaoren.removeSkill("人药·药人");
+							delete player.storage.gu_yaoren;
+						}
+						const result = await player
+							.chooseTarget(
+								"炼材：选择一名其他角色，其成为「药人」",
+								(card, player, target) => target !== player
+							)
+							.set("ai", (target) => -get.attitude(player, target))
+							.forResult();
+						if (!result.bool) return;
+						const target = result.targets[0];
+						player.storage.gu_yaoren = target;
+						target.addSkill("人药·药人");
+						game.log(player, "将", target, "炼成了", "#g药人");
+					},
+				},
+			},
+			{
 				name: "人药",
-				kind: "template",
-				template: "lifesteal",
-				params: {},
-				info: "锁定技，每回合你第一次造成伤害后，回复1点体力。",
+				kind: "custom",
+				info: "限定技，出牌阶段，你可以令「药人」减 2 点体力上限（至多减至 1）并失去 2 点体力，然后你加 2 点体力上限并回复 2 点体力。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					limited: true,
+					skillAnimation: true,
+					animationColor: "purple",
+					filter(event, player) {
+						const target = player.storage.gu_yaoren;
+						return (
+							!!target &&
+							target.isAlive() &&
+							target.maxHp > 1 &&
+							!player.awakenedSkills.includes("人药")
+						);
+					},
+					async content(event, trigger, player) {
+						const target = player.storage.gu_yaoren;
+						player.awakenSkill("人药");
+						const x = Math.min(2, target.maxHp - 1);
+						if (x > 0) {
+							await target.loseMaxHp(x);
+							await target.loseHp(x);
+						}
+						player.gainMaxHp(2);
+						player.recover(2);
+						// 后遗症：服用者自伤根本（形式自拟，原文只有「后遗症颇大」五字）
+						player.loseMaxHp(1);
+						game.log(player, "抽干了", target, "的寿元");
+					},
+					ai: { order: 6, result: { player: 2 } },
+				},
 			},
 			{
-				name: "药引",
-				kind: "template",
-				template: "poisonStrike",
-				params: { value: 1 },
-				info: "锁定技，你造成伤害后，受伤角色失去1点体力。",
+				name: "后遗",
+				kind: "custom",
+				info: "锁定技，你发动〖人药〗后，你失去 1 点体力上限。",
+				code: { forced: true },
 			},
+		],
+		// 「药人」状态：不进武将技能表，只注册进 skill 包，由〖炼材〗挂到目标身上
+		extraSkills: [
 			{
-				name: "采药",
-				kind: "template",
-				template: "stealCard",
-				params: {},
-				info: "出牌阶段限一次，你可以弃置一张手牌，获得一名其他角色的一张随机手牌。",
+				name: "人药·药人",
+				kind: "custom",
+				info: "锁定技，你的摸牌阶段多摸一张牌；你获得牌后，人药蛊可以查看你的所有手牌。",
+				code: {
+					forced: true,
+					mark: true,
+					trigger: { player: "gainAfter" },
+					async content(event, trigger, player) {
+						const owner = game.players.find((p) => p.storage && p.storage.gu_yaoren === player);
+						// 只有本地玩家（人药蛊持有者）需要看牌；AI 观看会白白阻塞事件
+						if (owner && owner === game.me) await owner.viewHandcards(player);
+					},
+					mod: {
+						phaseDraw(player, num) {
+							return num + 1;
+						},
+					},
+				},
 			},
 		],
 	},

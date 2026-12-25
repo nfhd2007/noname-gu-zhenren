@@ -1373,6 +1373,66 @@ const sk = (id, name) => {
 	ok("石窍蛊 tier 与 rank 一致", sq.tier === "rank3" && sq.rank === 3, [sq.tier, sq.rank]);
 	ok("石窍蛊 已在三转文件", rank3.some((e) => e.id === "石窍蛊") && !rank2.some((e) => e.id === "石窍蛊"));
 
+	// ===== 人药蛊（2.70 重做）：绑定一名「药人」，养—监视—抽干换寿 =====
+	// 依据：卷四·第二十七节「三转蛊…用人类孩童当主要材料，历时数年慢慢炼成…只能用一次，能给人增添寿命，
+	// 但后遗症颇大」；同节「炼制步骤会令人的身体机能大大提高」「蛊虫可以时刻监视他的动态」。
+	const ryk = (name) => {
+		const s = byId("人药蛊").skills.find((x) => x.name === name);
+		if (!s) throw new Error("找不到技能：人药蛊/" + name);
+		if (s.kind !== "custom") throw new Error("人药蛊/" + name + " 应是 custom");
+		return s.code;
+	};
+	const rykExtra = (() => {
+		const s = byId("人药蛊").extraSkills.find((x) => x.name === "人药·药人");
+		if (!s) throw new Error("找不到 extraSkill：人药·药人");
+		return s.code;
+	})();
+	ok("人药蛊 三转三技能", byId("人药蛊").rank === 3 && byId("人药蛊").skills.length === 3);
+	ok("人药蛊 desc 不再写吸养", !/伤得越重|养得越足/.test(byId("人药蛊").desc), byId("人药蛊").desc);
+
+	const liancai = ryk("炼材");
+	ok("炼材 是开局触发的锁定技", liancai.forced === true && liancai.trigger.global === "gameStart");
+
+	const pDoc = mkP({ name: "人药蛊主", hp: 3, maxHp: 3 });
+	const pNeed = mkP({ name: "药人", hp: 3, maxHp: 3 });
+	pNeed.addSkill = (n) => {
+		pNeed.__added = (pNeed.__added || []).concat(n);
+	};
+	pNeed.removeSkill = (n) => {
+		pNeed.__removed = n;
+	};
+	pDoc.chooseTarget = () => ({
+		set() {
+			return this;
+		},
+		forResult: async () => ({ bool: true, targets: [pNeed] }),
+	});
+	await liancai.content({ name: "gameStart" }, { name: "gameStart" }, pDoc);
+	ok("炼材 记住药人", pDoc.storage.gu_yaoren === pNeed);
+	ok("炼材 给药人挂上「人药·药人」", (pNeed.__added || []).includes("人药·药人"), pNeed.__added);
+	ok("药人 摸牌阶段 +1", rykExtra.mod.phaseDraw(pNeed, 2) === 3, rykExtra.mod.phaseDraw(pNeed, 2));
+	ok("人药·药人 是带标记的锁定技", rykExtra.forced === true && rykExtra.mark === true);
+
+	const renyao = ryk("人药");
+	ok("人药 是限定技且出牌阶段限一次", renyao.limited === true && renyao.usable === 1);
+	ok("人药 有存活药人才可用", renyao.filter({}, pDoc) === true);
+	const pNoDrug = mkP({ name: "无药人", hp: 3, maxHp: 3 });
+	ok("人药 没有药人不可用", renyao.filter({}, pNoDrug) === false);
+
+	await renyao.content({ name: "人药" }, { name: "人药" }, pDoc);
+	ok("人药 药人被抽上限到 1", pNeed.maxHp === 1, pNeed.maxHp);
+	ok("人药 药人失 2 点体力（上限夹取后再失血）", pNeed.hp === -1, pNeed.hp);
+	ok("人药 自己 +2 上限再受后遗 -1，净 +1", pDoc.maxHp === 4, pDoc.maxHp);
+	ok("人药 自己回复 2 点体力", pDoc.hp === 4, pDoc.hp);
+	ok("人药 用后进入 awakenedSkills", pDoc.awakenedSkills.includes("人药"));
+	ok("人药 用后不可再发", renyao.filter({}, pDoc) === false);
+
+	const pWeak = mkP({ name: "残药人", hp: 1, maxHp: 1 });
+	const pDoc2 = mkP({ name: "人药蛊主2", hp: 3, maxHp: 3 });
+	pDoc2.storage.gu_yaoren = pWeak;
+	ok("人药 药人上限已到 1 则不可再抽", renyao.filter({}, pDoc2) === false);
+	ok("后遗 是纯文案锁定技", ryk("后遗").forced === true);
+
 	// 游僵：同样是 mod，搬到影子技能
 	const { obj: youjiang } = sk("游僵蛊", "游僵");
 	const u = mkP({ name: "游", hp: 1, maxHp: 3, cards: 0 });
