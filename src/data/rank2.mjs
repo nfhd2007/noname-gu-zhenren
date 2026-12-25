@@ -113,6 +113,32 @@ export const entries = [
 		],
 	},
 
+	// 2.59 补漏：水箭蛊的二转进阶（原文仅提及名称，机制按「螺旋贯穿 + 无距离连射」自拟）
+	{
+		id: "螺旋水箭蛊",
+		rank: 2,
+		family: "水",
+		tier: "rank2",
+		desc: "水箭蛊的进阶，水线拧成螺旋，射出时自行旋转、去势不绝",
+		art: SHUI,
+		skills: [
+			{
+				name: "旋水",
+				kind: "template",
+				template: "rangePierce",
+				params: { range: 9, value: 1 },
+				info: "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+			},
+			{
+				name: "贯流",
+				kind: "template",
+				template: "shaHitDraw",
+				params: { count: 1 },
+				info: "锁定技，你的【杀】造成伤害后，你摸一张牌。",
+			},
+		],
+	},
+
 	// ===== 护身系 =====
 	{
 		id: "白玉蛊",

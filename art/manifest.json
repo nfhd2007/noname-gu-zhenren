@@ -8,7 +8,7 @@
 	{
 		"id": "铁皮蛊",
 		"file": "甲.png",
-		"palette": "#b07557",
+		"palette": "#b07457",
 		"seed": 72189
 	},
 	{
@@ -26,13 +26,13 @@
 	{
 		"id": "玉皮蛊",
 		"file": "甲.png",
-		"palette": "#9b6e49",
+		"palette": "#9b6d49",
 		"seed": 99845
 	},
 	{
 		"id": "蜥屋蛊",
 		"file": "甲.png",
-		"palette": "#b08557",
+		"palette": "#b08357",
 		"seed": 14660
 	},
 	{
@@ -200,7 +200,7 @@
 	{
 		"id": "溪流蛊",
 		"file": "水.png",
-		"palette": "#4fc0c7",
+		"palette": "#4fc2c7",
 		"seed": 26675
 	},
 	{
@@ -228,6 +228,18 @@
 		"seed": 98760
 	},
 	{
+		"id": "火衣蛊",
+		"file": "甲.png",
+		"palette": "#bb996f",
+		"seed": 73490
+	},
+	{
+		"id": "灵涎蛊",
+		"file": "水.png",
+		"palette": "#6ac4d0",
+		"seed": 70161
+	},
+	{
 		"id": "黑鬃蛊",
 		"file": "力.png",
 		"palette": "#cb6953",
@@ -246,9 +258,15 @@
 		"seed": 89431
 	},
 	{
+		"id": "螺旋水箭蛊",
+		"file": "水.png",
+		"palette": "#3aa0b8",
+		"seed": 20032
+	},
+	{
 		"id": "白玉蛊",
 		"file": "甲.png",
-		"palette": "#bb9b6f",
+		"palette": "#9b7a49",
 		"seed": 1406
 	},
 	{
@@ -260,7 +278,7 @@
 	{
 		"id": "水罩蛊",
 		"file": "水.png",
-		"palette": "#6ac0d0",
+		"palette": "#4fa7c7",
 		"seed": 65333
 	},
 	{
@@ -350,7 +368,7 @@
 	{
 		"id": "雪球蛊",
 		"file": "水.png",
-		"palette": "#3a98b8",
+		"palette": "#6aadd0",
 		"seed": 82449
 	},
 	{
@@ -368,7 +386,7 @@
 	{
 		"id": "天蓬蛊",
 		"file": "水.png",
-		"palette": "#4f9dc7",
+		"palette": "#3a84b8",
 		"seed": 24199
 	},
 	{
@@ -386,13 +404,13 @@
 	{
 		"id": "三星洞",
 		"file": "甲.png",
-		"palette": "#9b7d49",
+		"palette": "#b09257",
 		"seed": 36264
 	},
 	{
 		"id": "大蜥屋蛊",
 		"file": "甲.png",
-		"palette": "#b09557",
+		"palette": "#bba66f",
 		"seed": 34653
 	},
 	{
@@ -422,7 +440,7 @@
 	{
 		"id": "金罡蛊",
 		"file": "甲.png",
-		"palette": "#bba96f",
+		"palette": "#9b8849",
 		"seed": 18554
 	},
 	{
@@ -446,13 +464,13 @@
 	{
 		"id": "冰肌蛊",
 		"file": "水.png",
-		"palette": "#6aa3d0",
+		"palette": "#4f8dc7",
 		"seed": 51086
 	},
 	{
 		"id": "冰晶蛊",
 		"file": "水.png",
-		"palette": "#3a74b8",
+		"palette": "#6a97d0",
 		"seed": 44068
 	},
 	{
@@ -470,14 +488,14 @@
 	{
 		"id": "白银舍利蛊",
 		"file": "甲.png",
-		"palette": "#9b8c49",
+		"palette": "#b0a157",
 		"seed": 93589
 	},
 	{
-		"id": "兜率花蛊",
+		"id": "兜率花",
 		"file": "草.png",
 		"palette": "#52994b",
-		"seed": 80196
+		"seed": 65990
 	},
 	{
 		"id": "花苞蛊",
@@ -572,7 +590,7 @@
 	{
 		"id": "元老蛊",
 		"file": "甲.png",
-		"palette": "#b0a557",
+		"palette": "#bbb36f",
 		"seed": 42028
 	},
 	{
@@ -584,13 +602,13 @@
 	{
 		"id": "蓝鸟冰棺蛊",
 		"file": "水.png",
-		"palette": "#4f7bc7",
+		"palette": "#3a68b8",
 		"seed": 93694
 	},
 	{
 		"id": "胆识蛊",
 		"file": "甲.png",
-		"palette": "#bbb76f",
+		"palette": "#9b9649",
 		"seed": 24074
 	},
 	{

@@ -1696,6 +1696,58 @@ const sk = (id, name) => {
 	ok("血噬 伤害 +1（1→2）", xsT.num === 2, xsT.num);
 }
 
+// ================= 2.59 补漏三只 + 兜率花改名 =================
+{
+	// 兜率花：原文写作「兜率花」，仓库不再带「蛊」字
+	ok("兜率花 已改名（无「蛊」字）", all.every((e) => e.id !== "兜率花蛊"));
+	const dh = byId("兜率花");
+	ok("兜率花 三转 3 血", dh.rank === 3, dh.rank);
+	ok(
+		"兜率花 三技能齐",
+		dh.skills.map((x) => x.name).join("/") === "花藏/花甲/花开",
+		dh.skills.map((x) => x.name)
+	);
+
+	// 火衣蛊：一转，只挡火属性
+	const hy = byId("火衣蛊");
+	ok("火衣蛊 一转 1 血 1 技能", hy.rank === 1 && hy.skills.length === 1, hy.rank);
+	const { obj: fireCoat } = sk("火衣蛊", "火衣");
+	const hf = mkP();
+	ok("火衣 火伤害触发", fireCoat.filter(dmg(hf, 1, "fire"), hf, "damageBegin3") === true);
+	ok("火衣 普通伤害不挡", fireCoat.filter(dmg(hf, 1, null), hf, "damageBegin3") === false);
+	const fcT = dmg(hf, 2, "fire");
+	await fireCoat.content(skEvt("火衣", "damageBegin3"), fcT, hf);
+	ok("火衣 火伤 2→1", fcT.num === 1, fcT.num);
+
+	// 灵涎蛊：一转，空手才补
+	const ly = byId("灵涎蛊");
+	ok("灵涎蛊 一转 1 血 1 技能", ly.rank === 1 && ly.skills.length === 1, ly.rank);
+	const { obj: lingxian } = sk("灵涎蛊", "灵涎");
+	ok("灵涎 空手触发", lingxian.filter({}, mkP({ cards: 0 })) === true);
+	ok("灵涎 有牌不触发", lingxian.filter({}, mkP({ cards: 1 })) === false);
+	const drawP = mkP({ cards: 0, draw: true });
+	await lingxian.content(skEvt("灵涎", "phaseEnd"), {}, drawP);
+	ok("灵涎 摸 1 张", drawP.__drawn === 1, drawP.__drawn);
+
+	// 螺旋水箭蛊：二转，水箭蛊进阶
+	const lx = byId("螺旋水箭蛊");
+	ok("螺旋水箭蛊 二转 2 血 2 技能", lx.rank === 2 && lx.skills.length === 2, lx.rank);
+	const { obj: xuanShui } = sk("螺旋水箭蛊", "旋水");
+	ok("旋水 攻击范围 +9", xuanShui.mod.attackRange(mkP(), 1) === 10, xuanShui.mod.attackRange(mkP(), 1));
+	const equipped = mkP({ equip: 1 });
+	ok(
+		"旋水 对有装备角色伤害 +1",
+		xuanShui.filter({ card: { name: "sha" }, player: equipped }, mkP(), "damageBegin3") === true
+	);
+	const xT = { num: 1, card: { name: "sha" }, player: equipped };
+	xuanShui.content({ triggername: "damageBegin3" }, xT, mkP());
+	ok("旋水 伤害 1→2", xT.num === 2, xT.num);
+	const { obj: guanLiu } = sk("螺旋水箭蛊", "贯流");
+	const glP = mkP({ draw: true });
+	await guanLiu.content(skEvt("贯流", "damageEnd"), { num: 1, card: { name: "sha" } }, glP);
+	ok("贯流 杀命中后摸 1 张", glP.__drawn === 1, glP.__drawn);
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {

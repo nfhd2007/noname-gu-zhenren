@@ -806,4 +806,42 @@ export const entries = [
 			},
 		],
 	},
+
+	// 2.59 补漏：原文卷一·206 与 水箭蛊、灵涎蛊 同批三选一，只提名称、未写效果，机制为自拟
+	{
+		id: "火衣蛊",
+		rank: 1,
+		family: "甲",
+		tier: "mass",
+		desc: "外形像一件薄如蝉翼的红纱衣，贴上皮肤即成，火中取栗也不至于立毙（原文仅提及名称，效果为自拟）",
+		art: JIA,
+		skills: [
+			{
+				name: "火衣",
+				kind: "template",
+				template: "reduceDamage",
+				params: { value: 1, nature: "fire" },
+				info: "锁定技，当你受到火属性伤害时，此伤害-1。",
+			},
+		],
+	},
+
+	// 2.59 补漏：原文卷一·206 与 水箭蛊、火衣蛊 同批三选一，只提名称、未写效果，机制为自拟
+	{
+		id: "灵涎蛊",
+		rank: 1,
+		family: "水",
+		tier: "mass",
+		desc: "一团活的水涎，含在口中能缓缓生津养神，越是手头空落越有精神（原文仅提及名称，效果为自拟）",
+		art: SHUI,
+		skills: [
+			{
+				name: "灵涎",
+				kind: "template",
+				template: "emptyDraw",
+				params: { count: 1 },
+				info: "锁定技，回合结束时，若你没有手牌，你摸一张牌。",
+			},
+		],
+	},
 ];

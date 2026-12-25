@@ -742,6 +742,26 @@ export default function () {
 						img: "extension/蛊真人/跳僵蛊.jpg",
 						trashBin: ["des:僵尸类蛊虫的第四阶——二转游僵、三转毛僵、四转跳僵、五转飞僵，跳僵已能一跳丈余、尸身不腐"],
 					},
+					"火衣蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["火衣"],
+						img: "extension/蛊真人/火衣蛊.jpg",
+						trashBin: ["des:外形像一件薄如蝉翼的红纱衣，贴上皮肤即成，火中取栗也不至于立毙（原文仅提及名称，效果为自拟）"],
+					},
+					"灵涎蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 1,
+						maxHp: 1,
+						hujia: 0,
+						skills: ["灵涎"],
+						img: "extension/蛊真人/灵涎蛊.jpg",
+						trashBin: ["des:一团活的水涎，含在口中能缓缓生津养神，越是手头空落越有精神（原文仅提及名称，效果为自拟）"],
+					},
 					"黑鬃蛊": {
 						sex: "none",
 						group: "qun",
@@ -771,6 +791,16 @@ export default function () {
 						skills: ["旋枪", "穿骨"],
 						img: "extension/蛊真人/螺旋骨枪蛊.jpg",
 						trashBin: ["des:骨枪蛊的进阶，枪尖旋转成螺旋，专破甲胄"],
+					},
+					"螺旋水箭蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 2,
+						maxHp: 2,
+						hujia: 0,
+						skills: ["旋水", "贯流"],
+						img: "extension/蛊真人/螺旋水箭蛊.jpg",
+						trashBin: ["des:水箭蛊的进阶，水线拧成螺旋，射出时自行旋转、去势不绝"],
 					},
 					"白玉蛊": {
 						sex: "none",
@@ -1162,15 +1192,15 @@ export default function () {
 						img: "extension/蛊真人/白银舍利蛊.jpg",
 						trashBin: ["des:三转蛊虫，舍利子外裹一层白银，光一照邪祟自散。原著里是一次性蛊，一枚五万元石，烧掉只为拔高空窍底蕴"],
 					},
-					"兜率花蛊": {
+					"兜率花": {
 						sex: "none",
 						group: "qun",
 						hp: 3,
 						maxHp: 3,
 						hujia: 0,
 						skills: ["花藏", "花甲", "花开"],
-						img: "extension/蛊真人/兜率花蛊.jpg",
-						trashBin: ["des:三转蛊虫，花瓣一开一合能藏下一堆物件，合拢时又硬得像块铁"],
+						img: "extension/蛊真人/兜率花.jpg",
+						trashBin: ["des:三转蛊虫，原文作「兜率花」，与兜笼草齐名，花瓣一开一合能藏下一堆物件，合拢时又硬得像块铁"],
 					},
 					"花苞蛊": {
 						sex: "none",
@@ -1544,9 +1574,12 @@ export default function () {
 					"青铜舍利蛊": "青铜舍利蛊",
 					"十年寿蛊": "十年寿蛊",
 					"跳僵蛊": "跳僵蛊",
+					"火衣蛊": "火衣蛊",
+					"灵涎蛊": "灵涎蛊",
 					"黑鬃蛊": "黑鬃蛊",
 					"月芒蛊": "月芒蛊",
 					"螺旋骨枪蛊": "螺旋骨枪蛊",
+					"螺旋水箭蛊": "螺旋水箭蛊",
 					"白玉蛊": "白玉蛊",
 					"月霓裳": "月霓裳",
 					"水罩蛊": "水罩蛊",
@@ -1586,7 +1619,7 @@ export default function () {
 					"气囊蛊": "气囊蛊",
 					"千年寿蛊": "千年寿蛊",
 					"白银舍利蛊": "白银舍利蛊",
-					"兜率花蛊": "兜率花蛊",
+					"兜率花": "兜率花",
 					"花苞蛊": "花苞蛊",
 					"人药蛊": "人药蛊",
 					"丹火蛊": "丹火蛊",
@@ -2827,6 +2860,31 @@ export default function () {
 					await player.discardPlayerCard({ target: trigger.player, position: "he", forced: true, filterOk: () => true });
 				},
 			},
+					"火衣": {
+				trigger: { player: "damageBegin3" },
+				filter(event, player, name) {
+					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
+					if (name && name !== "damageBegin3") return false;
+					return typeof event.hasNature === 'function' && event.hasNature("fire");
+				},
+				content(event, trigger, player) {
+					// 伤害数值挂在 trigger（damage 事件）上
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num = Math.max(0, trigger.num - 1);
+				},
+				forced: true,
+				ai: { neg: true },
+			},
+					"灵涎": {
+				trigger: { player: "phaseEnd" },
+				forced: true,
+				filter(event, player) {
+					return player.countCards("h") === 0;
+				},
+				content(event, trigger, player) {
+					player.draw(1);
+				},
+			},
 					"黑鬃": {
 				mod: {
 					cardEnabled2(card) {
@@ -2925,6 +2983,34 @@ export default function () {
 					// 必须带 filterOk：否则命中 content.js 的 directFilter 捷径，directh 为真时直接 randomGets(1)
 					// 随机抽走一张，玩家看不到选择框（强制 but 可选，靠 filterOk 恒真保证不可取消）
 					await player.discardPlayerCard({ target: trigger.player, position: "h", forced: true, filterOk: () => true });
+				},
+			},
+					"旋水": {
+				mod: {
+					attackRange(player, num) {
+						return num + 9;
+					},
+				},
+				trigger: { source: "damageBegin3" },
+				forced: true,
+				filter(event) {
+					return !!event.card && get.name(event.card) === "sha" && event.player.countCards("e") > 0;
+				},
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					trigger.num += 1;
+				},
+			},
+					"贯流": {
+				trigger: { source: "damageEnd" },
+				forced: true,
+				filter(event, player, name) {
+					if (name && name !== "damageEnd") return false;
+					if (!event.num || event.num <= 0) return false;
+					return !!event.card && get.name(event.card) === "sha";
+				},
+				content(event, trigger, player) {
+					player.draw(1);
 				},
 			},
 					"玉身": {
@@ -7200,6 +7286,10 @@ export default function () {
 					"僵壳_info": "锁定技，你受到的伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
 					"尸毒": "尸毒",
 					"尸毒_info": "锁定技，你造成伤害后，令受伤角色弃置一张牌。",
+					"火衣": "火衣",
+					"火衣_info": "锁定技，当你受到火属性伤害时，此伤害-1。",
+					"灵涎": "灵涎",
+					"灵涎_info": "锁定技，回合结束时，若你没有手牌，你摸一张牌。",
 					"黑鬃": "黑鬃",
 					"黑鬃_info": "锁定技，你的【杀】伤害+2；你不能使用或打出【闪】。",
 					"鬃撞": "鬃撞",
@@ -7212,6 +7302,10 @@ export default function () {
 					"旋枪_info": "锁定技，你的攻击范围+4；你使用【杀】对有装备牌的角色伤害+1。",
 					"穿骨": "穿骨",
 					"穿骨_info": "锁定技，你的【杀】造成伤害后，若目标手牌数大于你，你弃置其一张手牌。",
+					"旋水": "旋水",
+					"旋水_info": "锁定技，你使用【杀】无距离限制；你使用【杀】对有装备牌的角色伤害+1。",
+					"贯流": "贯流",
+					"贯流_info": "锁定技，你的【杀】造成伤害后，你摸一张牌。",
 					"玉身": "玉身",
 					"玉身_info": "锁定技，当你受到非属性伤害时，此伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 					"玉力": "玉力",
@@ -7732,9 +7826,12 @@ export default function () {
 				"丹.png",
 				"丹.png",
 				"丹.png",
+				"甲.png",
+				"水.png",
 				"力.png",
 				"虫.png",
 				"骨.png",
+				"水.png",
 				"甲.png",
 				"影.png",
 				"水.png",
