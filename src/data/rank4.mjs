@@ -210,10 +210,13 @@ export const entries = [
 	// ===== 隐匿 =====
 	{
 		id: "敛息蛊",
-		rank: 4,
+		rank: 3,
 		family: "影",
 		tier: "rank4",
-		desc: "四转蛊虫，藏气敛息、匿于暗处，一动手便暴露的刺客蛊",
+		// 原著三处明写三转：「应该是有一只三转的敛息蛊」「敛息蛊又是三转蛊」
+		// 「此时出手战斗，再不能掩盖一身三转气息」。2.67 从四转降回三转，
+		// 数值不动（敛息 +2 / 藏锋 +2 保留），砍掉唯一与「藏」无关的侦察项「观息」。
+		desc: "三转蛊虫，藏气敛息、匿于暗处，一动手便暴露的刺客蛊",
 		art: YING,
 		skills: [
 			{
@@ -261,13 +264,6 @@ export const entries = [
 				template: "burstSha",
 				params: { value: 2 },
 				info: "锁定技，出牌阶段开始时，你进入蓄力；你本回合使用的第一张【杀】造成伤害时，此伤害+2。",
-			},
-			{
-				name: "观息",
-				kind: "template",
-				template: "randView",
-				params: { label: "观息" },
-				info: "准备阶段，你可以观看一名其他角色的一张随机手牌。",
 			},
 		],
 		extraSkills: [

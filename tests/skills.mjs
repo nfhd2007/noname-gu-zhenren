@@ -1478,8 +1478,8 @@ const sk = (id, name) => {
 	const rank4Real = rank4.filter((e) => !e.hidden);
 	ok("四转 8 只蛊 + 1 只召唤物", rank4Real.length === 8 && rank4.length === 9, `${rank4Real.length}/${rank4.length}`);
 	ok("四转名单齐全", need.every((n) => rank4.some((e) => e.id === n)));
-	// 全力以赴蛊原著明写三转（「这就是三转的全力以赴蛊」），2.66 降回三转，不占四转档位
-	const backTo3 = ["全力以赴蛊"];
+	// 全力以赴蛊、敛息蛊原著均明写三转（2.66 / 2.67 降回），不占四转档位
+	const backTo3 = ["全力以赴蛊", "敛息蛊"];
 	const rank4Only = rank4Real.filter((e) => !backTo3.includes(e.id));
 	ok(
 		"四转每只 4 血 4 技能",
@@ -1488,6 +1488,8 @@ const sk = (id, name) => {
 	);
 	const ql = rank4.find((e) => e.id === "全力以赴蛊");
 	ok("全力以赴蛊 三转 3 技能（砍掉兜底「余勇」）", ql.rank === 3 && ql.skills.length === 3 && !ql.skills.some((s) => s.name === "余勇"));
+	const lx = rank4.find((e) => e.id === "敛息蛊");
+	ok("敛息蛊 三转 3 技能（砍掉侦察「观息」）", lx.rank === 3 && lx.skills.length === 3 && !lx.skills.some((s) => s.name === "观息"));
 	const dup = [];
 	const seenSkill = {};
 	for (const e of rank4)

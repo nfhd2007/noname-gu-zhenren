@@ -1415,12 +1415,12 @@ export default function () {
 					"敛息蛊": {
 						sex: "none",
 						group: "qun",
-						hp: 4,
-						maxHp: 4,
+						hp: 3,
+						maxHp: 3,
 						hujia: 0,
-						skills: ["敛息", "扮常", "藏锋", "观息"],
+						skills: ["敛息", "扮常", "藏锋"],
 						img: "extension/蛊真人/敛息蛊.jpg",
-						trashBin: ["des:四转蛊虫，藏气敛息、匿于暗处，一动手便暴露的刺客蛊"],
+						trashBin: ["des:三转蛊虫，藏气敛息、匿于暗处，一动手便暴露的刺客蛊"],
 					},
 					"黄金舍利蛊": {
 						sex: "none",
@@ -6415,34 +6415,6 @@ export default function () {
 					trigger.num += 2;
 				},
 			},
-					"观息": {
-				trigger: { player: "phaseZhunbeiBegin" },
-				filter(event, player) {
-					return game.hasPlayer((current) => current !== player && current.countCards("h") > 0);
-				},
-				async content(event, trigger, player) {
-					const result = await player
-						.chooseTarget("观看一名其他角色的一张随机手牌", (card, player, target) => {
-							return target !== player && target.countCards("h") > 0;
-						})
-						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) {
-						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
-						const __st = player.stat && player.stat[player.stat.length - 1];
-						const __k = event.skill;
-						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
-							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
-							else delete __st.skill[__k];
-						}
-						return;
-					}
-					const target = result.targets[0];
-					const cards = target.getCards("h");
-					if (!cards.length) return;
-					const card = cards[Math.floor(Math.random() * cards.length)];
-					await player.viewCards("观息：" + get.translation(target) + " 的一张随机手牌", [card]);
-				},
-			},
 					"扮常·隐": {
 						mod: {
 							targetEnabled: function targetEnabled(card, player) {
@@ -7472,8 +7444,6 @@ export default function () {
 					"扮常_info": "出牌阶段限一次，你可以弃置一张基本牌或锦囊牌，然后直到你的下个回合开始，你不能成为与此牌类别相同的牌的目标。",
 					"藏锋": "藏锋",
 					"藏锋_info": "锁定技，出牌阶段开始时，你进入蓄力；你本回合使用的第一张【杀】造成伤害时，此伤害+2。",
-					"观息": "观息",
-					"观息_info": "准备阶段，你可以观看一名其他角色的一张随机手牌。",
 					"扮常·隐": "扮常·隐",
 					"扮常·隐_info": "锁定技，你不能成为与「扮常」弃置牌类别相同的牌的目标。",
 					"金舍": "金舍",
