@@ -1422,8 +1422,9 @@ const sk = (id, name) => {
 	await renyao.content({ name: "人药" }, { name: "人药" }, pDoc);
 	ok("人药 药人被抽上限到 1", pNeed.maxHp === 1, pNeed.maxHp);
 	ok("人药 只削上限，不再额外失血（体力随上限夹到 1）", pNeed.hp === 1, pNeed.hp);
-	ok("人药 自己 +2 上限再受后遗 -1，净 +1", pDoc.maxHp === 4, pDoc.maxHp);
-	ok("人药 自己回复 2 点体力", pDoc.hp === 4, pDoc.hp);
+	ok("人药 自己 +2 上限（后遗改成少摸牌，不再扣上限）", pDoc.maxHp === 5, pDoc.maxHp);
+	ok("人药 自己回复 2 点体力", pDoc.hp === 5, pDoc.hp);
+	ok("人药 用后记下后遗症", pDoc.storage.gu_ryy_after === true);
 	ok("人药 用后进入 awakenedSkills", pDoc.awakenedSkills.includes("人药"));
 	ok("人药 用后不可再发", renyao.filter({}, pDoc) === false);
 	ok("人药 文案已改成先加自己再抽药人", /加 2 点体力上限并回复 2 点体力，然后令「药人」减 2 点体力上限/.test(
@@ -1434,7 +1435,12 @@ const sk = (id, name) => {
 	const pDoc2 = mkP({ name: "人药蛊主2", hp: 3, maxHp: 3 });
 	pDoc2.storage.gu_yaoren = pWeak;
 	ok("人药 药人上限已到 1 则不可再抽", renyao.filter({}, pDoc2) === false);
-	ok("后遗 是纯文案锁定技", ryk("后遗").forced === true);
+	ok("后遗 是锁定技，发动前不影响摸牌", (() => {
+		const code = ryk("后遗");
+		return code.forced === true && code.mod.phaseDraw(mkP({ hp: 3, maxHp: 3 }), 2) === undefined;
+	})());
+	ok("后遗 发动后摸牌阶段 -1", ryk("后遗").mod.phaseDraw(pDoc, 2) === 1, ryk("后遗").mod.phaseDraw(pDoc, 2));
+	ok("后遗 摸牌数不会被减到负数", ryk("后遗").mod.phaseDraw(pDoc, 1) === 0);
 
 	// 游僵：同样是 mod，搬到影子技能
 	const { obj: youjiang } = sk("游僵蛊", "游僵");

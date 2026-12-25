@@ -4809,8 +4809,8 @@ export default function () {
 						// 先把寿元接到自己身上：加 2 点上限、回 2 点体力
 						player.gainMaxHp(2);
 						player.recover(2);
-						// 后遗症：服用者自伤根本（形式自拟，原文只有「后遗症颇大」五字）
-						player.loseMaxHp(1);
+						// 后遗症：服用者此后每回合少摸一张牌（形式自拟，原文只有「后遗症颇大」五字）
+						player.storage.gu_ryy_after = true;
 						// 再抽药人的寿元：只削体力上限，体力随上限自动夹取，不再额外失血
 						const x = Math.min(2, target.maxHp - 1);
 						if (x > 0) await target.loseMaxHp(x);
@@ -4825,6 +4825,11 @@ export default function () {
 					},
 					"后遗": {
 						forced: true,
+						mod: {
+							phaseDraw: function phaseDraw(player, num) {
+							if (player.storage && player.storage.gu_ryy_after) return Math.max(0, num - 1);
+						},
+						},
 					},
 					"人药·药人": {
 						forced: true,
@@ -7300,7 +7305,7 @@ export default function () {
 					"人药": "人药",
 					"人药_info": "限定技，出牌阶段，你可以加 2 点体力上限并回复 2 点体力，然后令「药人」减 2 点体力上限（至多减至 1）。",
 					"后遗": "后遗",
-					"后遗_info": "锁定技，你发动〖人药〗后，你失去 1 点体力上限。",
+					"后遗_info": "锁定技，你发动〖人药〗后，你的摸牌阶段少摸一张牌。",
 					"人药·药人": "人药·药人",
 					"人药·药人_info": "锁定技，你的摸牌阶段多摸一张牌；你获得牌后，人药蛊可以查看你的所有手牌。",
 					"丹火": "丹火",
