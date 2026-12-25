@@ -5213,19 +5213,14 @@ export default function () {
 			},
 					"雷翼": {
 				mod: {
-					globalFrom(from, to, distance) {
-						
-						return distance + -1;
-					},
-					globalTo(from, to, distance) {
-						
-						return distance + 0;
+					attackRange(player, range) {
+						return range + 9;
 					},
 				},
 			},
 					"雷鸣": {
 				enable: "chooseToUse",
-				usable: 1,
+				usable: 2,
 				position: "h",
 				filterCard() {
 					return true;
@@ -5244,20 +5239,27 @@ export default function () {
 				},
 			},
 					"翼脆": {
-				trigger: { player: "damageBegin3" },
-				filter(event, player, name) {
-					// 触发阶段名在第三个参数里；event 是 damage 事件本身（name 为 "damage"）
-					if (name && name !== "damageBegin3") return false;
-					return typeof event.hasNature === 'function' && event.hasNature("thunder");
-				},
-				content(event, trigger, player) {
-					// 伤害数值挂在 trigger（damage 事件）上
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num = Math.max(0, trigger.num - -1);
-				},
-				forced: true,
-				ai: { neg: true },
-			},
+						trigger: {
+							player: ["damageBegin3", "damageEnd"],
+						},
+						forced: true,
+						filter: function filter(event, player, name) {
+						if (name === "damageBegin3") {
+							return typeof event.hasNature === "function" && event.hasNature("thunder");
+						}
+						if (name === "damageEnd") {
+							return event.num > 0 && typeof event.hasNature === "function" && event.hasNature("thunder");
+						}
+						return false;
+					},
+						content: function content(event, trigger, player) {
+						if (event.triggername === "damageBegin3") {
+							trigger.num += 1;
+							return;
+						}
+						player.draw(2);
+					},
+					},
 					"火爪": {
 				enable: "chooseToUse",
 				usable: 1,
@@ -7565,11 +7567,11 @@ export default function () {
 					"毒抗": "毒抗",
 					"毒抗_info": "锁定技，你因「毒」失去体力时，防止之。",
 					"雷翼": "雷翼",
-					"雷翼_info": "锁定技，你计算与其他角色的距离-1。",
+					"雷翼_info": "锁定技，你的攻击范围+9。",
 					"雷鸣": "雷鸣",
-					"雷鸣_info": "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+					"雷鸣_info": "出牌阶段限两次，你可以将一张手牌当雷属性【杀】使用。",
 					"翼脆": "翼脆",
-					"翼脆_info": "锁定技，当你受到雷属性伤害时，此伤害+1。",
+					"翼脆_info": "锁定技，当你受到雷属性伤害时，此伤害+1；当你受到雷属性伤害后，你摸两张牌。",
 					"火爪": "火爪",
 					"火爪_info": "出牌阶段限一次，你可以将一张手牌当火属性【杀】使用。",
 					"灼烧": "灼烧",

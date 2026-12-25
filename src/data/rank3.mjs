@@ -1059,23 +1059,43 @@ export const entries = [
 			{
 				name: "雷翼",
 				kind: "template",
-				template: "distanceMod",
-				params: { toOthers: -1 },
-				info: "锁定技，你计算与其他角色的距离-1。",
+				template: "attackRangeMod",
+				params: { value: 9 },
+				info: "锁定技，你的攻击范围+9。",
 			},
 			{
 				name: "雷鸣",
 				kind: "template",
 				template: "natureSha",
-				params: { nature: "thunder", limit: 1 },
-				info: "出牌阶段限一次，你可以将一张手牌当雷属性【杀】使用。",
+				params: { nature: "thunder", limit: 2 },
+				info: "出牌阶段限两次，你可以将一张手牌当雷属性【杀】使用。",
 			},
 			{
+				// 2.63 补强：原来纯负面（只 +1 受雷伤），三转里唯一一条没有任何收益的技能，
+				// 与同侪（电眼、炸雷、雪球）差一截。保留"翅膜薄"的代价，另给受雷伤后摸两张作补偿。
 				name: "翼脆",
-				kind: "template",
-				template: "reduceDamage",
-				params: { value: -1, nature: "thunder" },
-				info: "锁定技，当你受到雷属性伤害时，此伤害+1。",
+				kind: "custom",
+				info: "锁定技，当你受到雷属性伤害时，此伤害+1；当你受到雷属性伤害后，你摸两张牌。",
+				code: {
+					trigger: { player: ["damageBegin3", "damageEnd"] },
+					forced: true,
+					filter(event, player, name) {
+						if (name === "damageBegin3") {
+							return typeof event.hasNature === "function" && event.hasNature("thunder");
+						}
+						if (name === "damageEnd") {
+							return event.num > 0 && typeof event.hasNature === "function" && event.hasNature("thunder");
+						}
+						return false;
+					},
+					content(event, trigger, player) {
+						if (event.triggername === "damageBegin3") {
+							trigger.num += 1;
+							return;
+						}
+						player.draw(2);
+					},
+				},
 			},
 		],
 	},

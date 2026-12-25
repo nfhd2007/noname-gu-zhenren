@@ -654,19 +654,35 @@ const sk = (id, name) => {
 	ok("蝎钩 目标带毒抗标签时毒照旧清空", immune.countMark("gu_poison") === 0, immune.countMark("gu_poison"));
 }
 
-// 雷翼：距离 -1 / 雷杀 / 受雷伤 +1
+// 雷翼：攻击范围 +9 / 雷杀限两次 / 受雷伤 +1 但受伤后摸两张（2.63 补强）
 {
 	const { obj: wing } = sk("雷翼蛊", "雷翼");
-	const { obj: brittle } = sk("雷翼蛊", "翼脆");
+	const brittleS = byId("雷翼蛊").skills.find((s) => s.name === "翼脆");
+	const brittle = brittleS.code;
 	const p = mkP({});
-	const other = mkP({ name: "敌人" });
-	ok("雷翼 到别人距离 -1", wing.mod.globalFrom(p, other, 2) === 1, wing.mod.globalFrom(p, other, 2));
+	ok("雷翼 攻击范围 +9", wing.mod.attackRange(p, 1) === 10, wing.mod.attackRange(p, 1));
 
 	const thunder = dmg(p, 1, "thunder");
 	await brittle.content(skEvt("翼脆", "damageBegin3"), thunder, p);
 	ok("翼脆 雷伤 1+1", thunder.num === 2, thunder.num);
 	const fireHit = dmg(p, 1, "fire");
 	ok("翼脆 只认雷属性", brittle.filter(fireHit, p, "damageBegin3") === false);
+	ok("翼脆 是 custom（不只减伤，还带补偿）", brittleS.kind === "custom" && !brittleS.template);
+	const bp = mkP({});
+	bp.draw = (n) => {
+		bp.__drawn = (bp.__drawn || 0) + n;
+	};
+	await brittle.content(skEvt("翼脆", "damageEnd"), { num: 2, hasNature: (n) => n === "thunder" }, bp);
+	ok("翼脆 受雷伤后摸两张", bp.__drawn === 2, bp.__drawn);
+	bp.__drawn = 0;
+	// 非雷伤害由 filter 挡在 content 之外（触发类技能的条件判在 filter，content 不再重复判）
+	ok(
+		"翼脆 非雷伤不摸牌",
+		brittle.filter({ num: 1, hasNature: () => false }, bp, "damageEnd") === false,
+		brittle.filter({ num: 1, hasNature: () => false }, bp, "damageEnd")
+	);
+	ok("翼脆 雷伤 damageEnd 才放行", brittle.filter({ num: 1, hasNature: (n) => n === "thunder" }, bp, "damageEnd") === true);
+	ok("雷鸣 改成限两次", byId("雷翼蛊").skills.find((s) => s.name === "雷鸣").params.limit === 2);
 }
 
 // 火爪：无手牌时【杀】伤害 -1
