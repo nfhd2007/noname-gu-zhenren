@@ -1730,15 +1730,23 @@ const sk = (id, name) => {
 	await fireCoat.content(skEvt("火衣", "damageBegin3"), fcT, hf);
 	ok("火衣 火伤 2→1", fcT.num === 1, fcT.num);
 
-	// 灵涎蛊：一转，空手才补
+	// 灵涎蛊：一转，暗中疗伤——濒死时回 1，每回合限一次
 	const ly = byId("灵涎蛊");
 	ok("灵涎蛊 一转 1 血 1 技能", ly.rank === 1 && ly.skills.length === 1, ly.rank);
-	const { obj: lingxian } = sk("灵涎蛊", "灵涎");
-	ok("灵涎 空手触发", lingxian.filter({}, mkP({ cards: 0 })) === true);
-	ok("灵涎 有牌不触发", lingxian.filter({}, mkP({ cards: 1 })) === false);
-	const drawP = mkP({ cards: 0, draw: true });
-	await lingxian.content(skEvt("灵涎", "phaseEnd"), {}, drawP);
-	ok("灵涎 摸 1 张", drawP.__drawn === 1, drawP.__drawn);
+	const lingS = byId("灵涎蛊").skills[0];
+	const lingxian = lingS.code;
+	ok("灵涎 是 custom（不再是 emptyDraw）", lingS.kind === "custom" && !lingS.template);
+	ok("灵涎 走 dying 触发", lingxian.trigger.player === "dying", lingxian.trigger);
+	ok("灵涎 每回合限一次", lingxian.usable === 1, lingxian.usable);
+	ok("灵涎 是锁定技", lingxian.forced === true);
+	ok("灵涎 满血不触发", lingxian.filter({}, mkP({ hp: 1, maxHp: 1 })) === false);
+	ok("灵涎 0 血触发", lingxian.filter({}, mkP({ hp: 0, maxHp: 1 })) === true);
+	const lxP = mkP({ hp: 0, maxHp: 1 });
+	lxP.recover = (n) => {
+		lxP.__recovered = (lxP.__recovered || 0) + n;
+	};
+	await lingxian.content(skEvt("灵涎", "dying"), {}, lxP);
+	ok("灵涎 濒死回 1 点", lxP.__recovered === 1, lxP.__recovered);
 
 	// 螺旋水箭蛊：二转，水箭蛊进阶
 	const lx = byId("螺旋水箭蛊");

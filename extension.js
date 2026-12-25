@@ -760,7 +760,7 @@ export default function () {
 						hujia: 0,
 						skills: ["灵涎"],
 						img: "extension/蛊真人/灵涎蛊.jpg",
-						trashBin: ["des:一团活的水涎，含在口中能缓缓生津养神，越是手头空落越有精神（原文仅提及名称，效果为自拟）"],
+						trashBin: ["des:外形像一只石头蛤蟆，灰不溜秋、石头一样的质地，看着完全不像活物；能给蛊师疗伤，且暗中运用，一点外在的表现都没有"],
 					},
 					"黑鬃蛊": {
 						sex: "none",
@@ -2876,15 +2876,18 @@ export default function () {
 				ai: { neg: true },
 			},
 					"灵涎": {
-				trigger: { player: "phaseEnd" },
-				forced: true,
-				filter(event, player) {
-					return player.countCards("h") === 0;
-				},
-				content(event, trigger, player) {
-					player.draw(1);
-				},
-			},
+						trigger: {
+							player: "dying",
+						},
+						forced: true,
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.hp < 1;
+					},
+						content: async function content(event, trigger, player) {
+						await player.recover(1);
+					},
+					},
 					"黑鬃": {
 				mod: {
 					cardEnabled2(card) {
@@ -7296,7 +7299,7 @@ export default function () {
 					"火衣": "火衣",
 					"火衣_info": "锁定技，当你受到火属性伤害时，此伤害-1。",
 					"灵涎": "灵涎",
-					"灵涎_info": "锁定技，回合结束时，若你没有手牌，你摸一张牌。",
+					"灵涎_info": "锁定技，当你进入濒死状态时，你回复1点体力（每回合限一次）。",
 					"黑鬃": "黑鬃",
 					"黑鬃_info": "锁定技，你的【杀】伤害+2；你不能使用或打出【闪】。",
 					"鬃撞": "鬃撞",
