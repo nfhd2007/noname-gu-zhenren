@@ -16,6 +16,7 @@ import { entries as core } from "../src/data/core.mjs";
 import { entries as rank2 } from "../src/data/rank2.mjs";
 import { entries as rank3 } from "../src/data/rank3.mjs";
 import { entries as rank4 } from "../src/data/rank4.mjs";
+import { entries as rank5 } from "../src/data/rank5.mjs";
 
 // ---------- mock ----------
 // 技能代码里会读 _status（如驭狼的联机禁用判定），测试环境给个最小替身
@@ -1475,22 +1476,12 @@ const sk = (id, name) => {
 	ok("鳄力 未开 oncePerTurn 时同回合可连涨", old.filter(hurt(), q, "damageEnd") === true);
 }
 
-// ---------- 四转（2.51）：首批 9 只 ----------
+// ---------- 四转（2.51）：首批 8 只 ----------
 {
-	const need = [
-		"全力以赴蛊",
-		"苦力蛊",
-		"血颅蛊",
-		"血河蟒",
-		"敛息蛊",
-		"黄金舍利蛊",
-		"东窗蛊",
-		"鹰扬蛊",
-		"驭狼蛊",
-	];
+	const need = ["全力以赴蛊", "苦力蛊", "血颅蛊", "敛息蛊", "黄金舍利蛊", "东窗蛊", "鹰扬蛊", "驭狼蛊"];
 	// 狼是召唤物（hidden），不进选将池、也不占「转数=技能数」
 	const rank4Real = rank4.filter((e) => !e.hidden);
-	ok("四转 9 只蛊 + 1 只召唤物", rank4Real.length === 9 && rank4.length === 10, `${rank4Real.length}/${rank4.length}`);
+	ok("四转 8 只蛊 + 1 只召唤物", rank4Real.length === 8 && rank4.length === 9, `${rank4Real.length}/${rank4.length}`);
 	ok("四转名单齐全", need.every((n) => rank4.some((e) => e.id === n)));
 	ok(
 		"四转每只 4 血 4 技能",
@@ -1523,33 +1514,7 @@ const sk = (id, name) => {
 	fslObj.content({ triggername: "damageBegin3" }, fslT, mkP());
 	ok("赴死·力 杀伤害 +3（1→4）", fslT.num === 4, fslT.num);
 
-	// 血河：lifesteal 传 2，回 2 而不是固定的 1
-	const xuehe = rank4.find((e) => e.id === "血河蟒").skills.find((s) => s.name === "血河");
-	ok("血河 参数 value=2", xuehe.params.value === 2);
-	const xueheObj = load("lifesteal", xuehe.params);
-	const hb = mkP({ hp: 2, maxHp: 4 });
-	hb.recover = (n) => {
-		hb.__recovered = (hb.__recovered || 0) + n;
-	};
-	xueheObj.content({ triggername: "damageEnd" }, { num: 1 }, hb);
-	ok("血河 造成伤害后回 2 点", hb.__recovered === 2, hb.__recovered);
-	ok("血河 同回合只回一次", xueheObj.filter({ num: 1 }, hb, "damageEnd") === false);
-
-	// 血债：回复体力后摸牌，单回合封顶 2 张（血河回 2 就摸 2，吸血→过牌成体系）
-	const xuezhai = rank4.find((e) => e.id === "血河蟒").skills.find((s) => s.name === "血债");
-	ok("血债 是 custom 不挂模板", xuezhai.kind === "custom" && !xuezhai.template);
-	const xzP = mkP({});
-	xzP.draw = (n) => {
-		xzP.__drawn = (xzP.__drawn || 0) + n;
-	};
-	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 1 }, xzP);
-	ok("血债 回复1点摸1张", xzP.__drawn === 1, xzP.__drawn);
-	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 2 }, xzP);
-	ok("血债 单回合封顶摸2张", xzP.__drawn === 2, xzP.__drawn);
-	ok("血债 到顶后 filter 关闭", xuezhai.code.filter({ num: 1 }, xzP, "recoverEnd") === false);
-	xuezhai.code.content({ triggername: "phaseBegin" }, {}, xzP);
-	ok("血债 回合开始清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
-	ok("血河蟒 不再有逆血", !rank4.find((e) => e.id === "血河蟒").skills.some((s) => s.name === "逆血"));
+	// 血河蟒 2.58 挪去五转，相关断言见下方「五转」块
 
 	// extraSha：额外一刀，走手动 useCard + addCount:false（chooseToUse 版会因出杀次数被卡住）
 	const es = load("extraSha", { limit: 1 });
@@ -1677,6 +1642,58 @@ const sk = (id, name) => {
 	ok("金舍 是限定技", load("relicHp", js.params).limited === true);
 	ok("舍利子 加 1 上限", sz.params.value === 1);
 	ok("舍利子 是限定技", load("gainMaxHp", sz.params).limited === true);
+}
+
+// ---------- 五转（2.58）：血河蟒从四转挪回五转 ----------
+{
+	ok("五转目前只有血河蟒", rank5.length === 1 && rank5[0].id === "血河蟒");
+	const mang = rank5[0];
+	ok("血河蟒 是 5 转 5 血 5 技能", mang.rank === 5 && mang.skills.length === 5, `${mang.rank}/${mang.skills.length}`);
+	const names5 = mang.skills.map((s) => s.name);
+	ok("血河蟒 五技能名", ["血河", "蟒缠", "血债", "血鳞", "血噬"].every((n) => names5.indexOf(n) >= 0), names5.join("、"));
+
+	// 血河：lifesteal 传 2，回 2 而不是固定的 1
+	const xuehe = mang.skills.find((s) => s.name === "血河");
+	ok("血河 参数 value=2", xuehe.params.value === 2);
+	const xueheObj = load("lifesteal", xuehe.params);
+	const hb = mkP({ hp: 2, maxHp: 5 });
+	hb.recover = (n) => {
+		hb.__recovered = (hb.__recovered || 0) + n;
+	};
+	xueheObj.content({ triggername: "damageEnd" }, { num: 1 }, hb);
+	ok("血河 造成伤害后回 2 点", hb.__recovered === 2, hb.__recovered);
+	ok("血河 同回合只回一次", xueheObj.filter({ num: 1 }, hb, "damageEnd") === false);
+
+	// 血债：回复体力后摸牌，单回合封顶 2 张
+	const xuezhai = mang.skills.find((s) => s.name === "血债");
+	ok("血债 是 custom 不挂模板", xuezhai.kind === "custom" && !xuezhai.template);
+	const xzP = mkP({});
+	xzP.draw = (n) => {
+		xzP.__drawn = (xzP.__drawn || 0) + n;
+	};
+	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 1 }, xzP);
+	ok("血债 回复1点摸1张", xzP.__drawn === 1, xzP.__drawn);
+	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 2 }, xzP);
+	ok("血债 单回合封顶摸2张", xzP.__drawn === 2, xzP.__drawn);
+	ok("血债 到顶后 filter 关闭", xuezhai.code.filter({ num: 1 }, xzP, "recoverEnd") === false);
+	xuezhai.code.content({ triggername: "phaseBegin" }, {}, xzP);
+	ok("血债 回合开始清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
+	ok("血河蟒 不再有逆血", !mang.skills.some((s) => s.name === "逆血"));
+
+	// 血噬：杀打已受伤角色 +1
+	const xueshi = mang.skills.find((s) => s.name === "血噬");
+	ok("血噬 是锁定技", xueshi.code.forced === true);
+	const wounded = mkP({ hp: 1, maxHp: 4 });
+	const healthy = mkP({ hp: 4, maxHp: 4 });
+	ok(
+		"血噬 目标已受伤才触发",
+		xueshi.code.filter({ card: { name: "sha" }, player: wounded }, mkP()) === true &&
+			xueshi.code.filter({ card: { name: "sha" }, player: healthy }, mkP()) === false
+	);
+	ok("血噬 非杀不触发", xueshi.code.filter({ card: { name: "tao" }, player: wounded }, mkP()) === false);
+	const xsT = { num: 1 };
+	xueshi.code.content({ triggername: "damageBegin3" }, xsT, mkP());
+	ok("血噬 伤害 +1（1→2）", xsT.num === 2, xsT.num);
 }
 
 // ---------- 结果 ----------

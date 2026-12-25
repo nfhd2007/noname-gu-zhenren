@@ -9,6 +9,7 @@ import { entries as massEntries } from "./data/mass.mjs";
 import { entries as rank2Entries } from "./data/rank2.mjs";
 import { entries as rank3Entries } from "./data/rank3.mjs";
 import { entries as rank4Entries } from "./data/rank4.mjs";
+import { entries as rank5Entries } from "./data/rank5.mjs";
 import { entries as codexEntries } from "./data/codex.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -23,7 +24,7 @@ function assert(cond, msg) {
 	if (!cond) errors.push(msg);
 }
 
-const all = [...coreEntries, ...massEntries, ...rank2Entries, ...rank3Entries, ...rank4Entries];
+const all = [...coreEntries, ...massEntries, ...rank2Entries, ...rank3Entries, ...rank4Entries, ...rank5Entries];
 
 // ---------- 校验 ----------
 const seenId = new Set();

@@ -1,14 +1,14 @@
 // 四转层：4 血 4 技能。
-// 首批 8 只（驭狼蛊留到最后攻坚，见 docs/四转批次计划.md R1）：
-// 全力以赴、苦力、血颅、血河蟒、敛息、黄金舍利、东窗、鹰扬。
+// 首批 8 只：全力以赴、苦力、血颅、敛息、黄金舍利、东窗、鹰扬、驭狼蛊。
+// 血河蟒原在本层，2.58 考据出原著是五转（卷一·117），已挪到 rank5.mjs。
 //
 // 「自力更生蛊」不在本层：原著是七转（力道蛊兼治疗），2.51 曾错放进四转，
 // 2.52 已挪回七转批次，等七转开工时再做。
 //
 // 四转口径：
 // 1. 转数 = 体力 = 技能数，4 血 4 技能，是"一方霸主"档，允许攻防节奏都在一只身上。
-// 2. 数值档位上抬：【杀】加伤可到 +3（全力以赴·赴死），减伤可到 -2（血河蟒·血鳞），
-//    体力上限可直接 +3（黄金舍利·金舍），但都要付代价或是限定技。
+// 2. 数值档位上抬：【杀】加伤可到 +3（全力以赴·赴死），体力上限可直接 +3（黄金舍利·金舍），
+//    但都要付代价或是限定技。
 // 3. 四转第一次出现"跨角色资源"——血颅靠队友的尸体和装备吃饭。单挑时这条线哑火，
 //    按用户要求不做兜底。
 // 4. 减伤模板的破绽统一留在"可被拆解"上：血鳞怕手牌被打空，死磕要弃牌，
@@ -20,8 +20,6 @@ const SHOU = { kind: "family", file: "兽.png", palette: "#6f5a3a" };
 const YING = { kind: "family", file: "影.png", palette: "#5a5f8a" };
 const DAN = { kind: "family", file: "丹.png", palette: "#e0a83c" };
 const CHONG = { kind: "family", file: "虫.png", palette: "#7fa8c9" };
-// 血河蟒单独开一张蟒蛇主体图：兽族底图是四足兽，套在蟒身上形象对不上
-const MANG = { kind: "family", file: "蟒.png", palette: "#8a2020" };
 
 export const entries = [
 	// ===== 爆发斩杀 =====
@@ -209,65 +207,6 @@ export const entries = [
 				template: "armorOnce",
 				params: { value: 1 },
 				info: "锁定技，每回合你首次受到伤害时，此伤害-1。",
-			},
-		],
-	},
-
-	// ===== 吸血坦克 =====
-	{
-		id: "血河蟒",
-		rank: 4,
-		family: "兽",
-		tier: "rank4",
-		desc: "四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶",
-		art: MANG,
-		skills: [
-			{
-				name: "血河",
-				kind: "template",
-				template: "lifesteal",
-				params: { value: 2 },
-				info: "锁定技，你造成伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
-			},
-			{
-				name: "蟒缠",
-				kind: "template",
-				template: "tangleSha",
-				params: { label: "蟒缠" },
-				info: "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
-			},
-			{
-				name: "血债",
-				kind: "custom",
-				info: "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
-				code: {
-					trigger: { player: ["recoverEnd", "phaseBegin"] },
-					forced: true,
-					filter(event, player, name) {
-						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
-						if (name && name !== "recoverEnd") return false;
-						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
-					},
-					content(event, trigger, player) {
-						if (!trigger) return;
-						if (event.triggername === "phaseBegin") {
-							player.setMark("gu_blooddebt", 0, false);
-							return;
-						}
-						const rest = 2 - player.countMark("gu_blooddebt");
-						const num = Math.min(trigger.num, rest);
-						if (num <= 0) return;
-						player.addMark("gu_blooddebt", num, false);
-						player.draw(num);
-					},
-				},
-			},
-			{
-				name: "血鳞",
-				kind: "template",
-				template: "armorThick",
-				params: { value: 1, bonus: 1, gap: 1 },
-				info: "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
 			},
 		],
 	},

@@ -1432,16 +1432,6 @@ export default function () {
 						img: "extension/蛊真人/血颅蛊.jpg",
 						trashBin: ["des:四转蛊虫，以血亲之身养己身的邪蛊，方源影宗时期用来清洗族人的杀器"],
 					},
-					"血河蟒": {
-						sex: "none",
-						group: "qun",
-						hp: 4,
-						maxHp: 4,
-						hujia: 0,
-						skills: ["血河", "蟒缠", "血债", "血鳞"],
-						img: "extension/蛊真人/血河蟒.jpg",
-						trashBin: ["des:四转蛊虫，化血成河的巨蟒，伤得越重咬得越凶"],
-					},
 					"敛息蛊": {
 						sex: "none",
 						group: "qun",
@@ -1491,6 +1481,16 @@ export default function () {
 						skills: ["驭狼", "蓄印", "狼殒", "号令"],
 						img: "extension/蛊真人/驭狼蛊.jpg",
 						trashBin: ["des:四转蛊虫，以狼印驭使狼兽，印在手则狼在侧"],
+					},
+					"血河蟒": {
+						sex: "none",
+						group: "qun",
+						hp: 5,
+						maxHp: 5,
+						hujia: 0,
+						skills: ["血河", "蟒缠", "血债", "血鳞", "血噬"],
+						img: "extension/蛊真人/血河蟒.jpg",
+						trashBin: ["des:五转蛊虫，血湖底下看守的巨蟒，血水不绝则近乎不死"],
 					},
 				},
 				translate: {
@@ -1613,12 +1613,12 @@ export default function () {
 					"全力以赴蛊": "全力以赴蛊",
 					"苦力蛊": "苦力蛊",
 					"血颅蛊": "血颅蛊",
-					"血河蟒": "血河蟒",
 					"敛息蛊": "敛息蛊",
 					"黄金舍利蛊": "黄金舍利蛊",
 					"东窗蛊": "东窗蛊",
 					"鹰扬蛊": "鹰扬蛊",
 					"驭狼蛊": "驭狼蛊",
+					"血河蟒": "血河蟒",
 				},
 			},
 			skill: {
@@ -6273,89 +6273,6 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
-					"血河": {
-				trigger: { source: "damageEnd", player: "phaseBegin" },
-				forced: true,
-				filter(event, player, name) {
-					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
-					if (name && name !== "damageEnd") return false;
-					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
-				},
-				content(event, trigger, player) {
-					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setMark("gu_stealhp", 0, false);
-						return;
-					}
-					if (event.triggername !== "damageEnd") return;
-					player.addMark("gu_stealhp", 1, false);
-					player.recover(2);
-				},
-			},
-					"蟒缠": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player, name) {
-					if (name) return false;
-					return game.hasPlayer((current) => current !== player);
-				},
-				async content(event, trigger, player) {
-					const result = await player
-						.chooseTarget("蟒缠：令一名角色本回合不能使用【杀】", (card, player, target) => {
-							return target !== player;
-						})
-						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) {
-						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
-						const __st = player.stat && player.stat[player.stat.length - 1];
-						const __k = event.skill;
-						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
-							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
-							else delete __st.skill[__k];
-						}
-						return;
-					}
-					const target = result.targets[0];
-					target.addTempSkill("缠缚", { player: "phaseAfter" });
-					
-				},
-				ai: { order: 2, result: { player: 0.5 } },
-			},
-					"血债": {
-						trigger: {
-							player: ["recoverEnd", "phaseBegin"],
-						},
-						forced: true,
-						filter: function filter(event, player, name) {
-						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
-						if (name && name !== "recoverEnd") return false;
-						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
-					},
-						content: function content(event, trigger, player) {
-						if (!trigger) return;
-						if (event.triggername === "phaseBegin") {
-							player.setMark("gu_blooddebt", 0, false);
-							return;
-						}
-						const rest = 2 - player.countMark("gu_blooddebt");
-						const num = Math.min(trigger.num, rest);
-						if (num <= 0) return;
-						player.addMark("gu_blooddebt", num, false);
-						player.draw(num);
-					},
-					},
-					"血鳞": {
-				trigger: { player: "damageBegin3" },
-				forced: true,
-				content(event, trigger, player) {
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					let cut = 1;
-					if (player.countCards("h") >= player.hp + 1) cut += 1;
-					trigger.num = Math.max(0, trigger.num - cut);
-				},
-				ai: { neg: true },
-			},
 					"敛息": {
 				mod: {
 					globalTo(from, to, distance) {
@@ -6821,6 +6738,102 @@ export default function () {
 								player: 1,
 							},
 						},
+					},
+					"血河": {
+				trigger: { source: "damageEnd", player: "phaseBegin" },
+				forced: true,
+				filter(event, player, name) {
+					if (name === "phaseBegin") return player.countMark("gu_stealhp") > 0;
+					if (name && name !== "damageEnd") return false;
+					return event.num > 0 && player.countMark("gu_stealhp") < 1 && player.hp < player.maxHp;
+				},
+				content(event, trigger, player) {
+					// 阶段名在 event.triggername；trigger 是 damage / phaseBegin 事件
+					if (!trigger) return;
+					if (event.triggername === "phaseBegin") {
+						player.setMark("gu_stealhp", 0, false);
+						return;
+					}
+					if (event.triggername !== "damageEnd") return;
+					player.addMark("gu_stealhp", 1, false);
+					player.recover(2);
+				},
+			},
+					"蟒缠": {
+				enable: "phaseUse",
+				usable: 1,
+				filter(event, player, name) {
+					if (name) return false;
+					return game.hasPlayer((current) => current !== player);
+				},
+				async content(event, trigger, player) {
+					const result = await player
+						.chooseTarget("蟒缠：令一名角色本回合不能使用【杀】", (card, player, target) => {
+							return target !== player;
+						})
+						.forResult();
+					if (!result.bool || !result.targets || !result.targets.length) {
+						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
+						const __st = player.stat && player.stat[player.stat.length - 1];
+						const __k = event.skill;
+						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
+							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
+							else delete __st.skill[__k];
+						}
+						return;
+					}
+					const target = result.targets[0];
+					target.addTempSkill("缠缚", { player: "phaseAfter" });
+					
+				},
+				ai: { order: 2, result: { player: 0.5 } },
+			},
+					"血债": {
+						trigger: {
+							player: ["recoverEnd", "phaseBegin"],
+						},
+						forced: true,
+						filter: function filter(event, player, name) {
+						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
+						if (name && name !== "recoverEnd") return false;
+						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
+					},
+						content: function content(event, trigger, player) {
+						if (!trigger) return;
+						if (event.triggername === "phaseBegin") {
+							player.setMark("gu_blooddebt", 0, false);
+							return;
+						}
+						const rest = 2 - player.countMark("gu_blooddebt");
+						const num = Math.min(trigger.num, rest);
+						if (num <= 0) return;
+						player.addMark("gu_blooddebt", num, false);
+						player.draw(num);
+					},
+					},
+					"血鳞": {
+				trigger: { player: "damageBegin3" },
+				forced: true,
+				content(event, trigger, player) {
+					if (!trigger || event.triggername !== "damageBegin3") return;
+					let cut = 1;
+					if (player.countCards("h") >= player.hp + 1) cut += 1;
+					trigger.num = Math.max(0, trigger.num - cut);
+				},
+				ai: { neg: true },
+			},
+					"血噬": {
+						trigger: {
+							source: "damageBegin3",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+						return !!event.card && get.name(event.card) === "sha" && !!event.player && event.player.isDamaged();
+					},
+						content: function content(event, trigger, player) {
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num += 1;
+					},
 					},
 					"傀": {
 						mark: true,
@@ -7364,14 +7377,6 @@ export default function () {
 					"血亲_info": "锁定技，当你的队友死亡后，你的体力上限增加其体力上限的点数。",
 					"颅骨": "颅骨",
 					"颅骨_info": "锁定技，每回合你首次受到伤害时，此伤害-1。",
-					"血河": "血河",
-					"血河_info": "锁定技，你造成伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
-					"蟒缠": "蟒缠",
-					"蟒缠_info": "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
-					"血债": "血债",
-					"血债_info": "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
-					"血鳞": "血鳞",
-					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
 					"敛息": "敛息",
 					"敛息_info": "锁定技，其他角色计算与你的距离+2；你使用【杀】后，直到回合结束此效果失效。",
 					"扮常": "扮常",
@@ -7416,6 +7421,16 @@ export default function () {
 					"号令_info": "锁定技，当「狼」在场时，你每回合可以多使用一张【杀】。",
 					"扑咬": "扑咬",
 					"扑咬_info": "出牌阶段限一次，你可以视为对攻击范围内一名其他角色使用一张【杀】（不计入出杀次数）。",
+					"血河": "血河",
+					"血河_info": "锁定技，你造成伤害后，若你已受伤，你回复2点体力（每回合限一次）。",
+					"蟒缠": "蟒缠",
+					"蟒缠_info": "出牌阶段限一次，你可以令一名其他角色本回合不能使用【杀】。",
+					"血债": "血债",
+					"血债_info": "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
+					"血鳞": "血鳞",
+					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
+					"血噬": "血噬",
+					"血噬_info": "锁定技，你对已受伤的角色使用【杀】造成的伤害+1。",
 					"傀": "傀",
 					"傀_info": "",
 					"毒": "毒",
@@ -7555,13 +7570,13 @@ export default function () {
 				"力.png",
 				"力.png",
 				"骨.png",
-				"蟒.png",
 				"影.png",
 				"丹.png",
 				"虫.png",
 				"兽.png",
 				"兽.png",
 				"兽.png",
+				"蟒.png",
 			],
 			card: [],
 			skill: [],
