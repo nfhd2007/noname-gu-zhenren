@@ -7077,20 +7077,21 @@ export default function () {
 			},
 					"血债": {
 						trigger: {
-							player: ["recoverEnd", "phaseBegin"],
+							player: "recoverEnd",
+							global: "phaseEnd",
 						},
 						forced: true,
 						filter: function filter(event, player, name) {
-						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
+						if (name === "phaseEnd") return player.countMark("gu_blooddebt") > 0;
 						if (name && name !== "recoverEnd") return false;
 						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
 					},
 						content: function content(event, trigger, player) {
-						if (!trigger) return;
-						if (event.triggername === "phaseBegin") {
+						if (event.triggername === "phaseEnd") {
 							player.setMark("gu_blooddebt", 0, false);
 							return;
 						}
+						if (!trigger) return;
 						const rest = 2 - player.countMark("gu_blooddebt");
 						const num = Math.min(trigger.num, rest);
 						if (num <= 0) return;
@@ -7111,15 +7112,21 @@ export default function () {
 			},
 					"血噬": {
 						trigger: {
-							source: "damageBegin3",
+							source: "damageEnd",
 						},
 						forced: true,
 						filter: function filter(event, player) {
-						return !!event.card && get.name(event.card) === "sha" && !!event.player && event.player.isDamaged();
+						return (
+							event.num > 0 &&
+							!!event.card &&
+							get.name(event.card) === "sha" &&
+							!!event.player &&
+							event.player !== player
+						);
 					},
 						content: function content(event, trigger, player) {
-						if (!trigger || event.triggername !== "damageBegin3") return;
-						trigger.num += 1;
+						if (!trigger || event.triggername !== "damageEnd") return;
+						player.draw(trigger.player.isDamaged() ? 2 : 1);
 					},
 					},
 					"傀": {
@@ -7755,7 +7762,7 @@ export default function () {
 					"血鳞": "血鳞",
 					"血鳞_info": "锁定技，当你受到伤害时，此伤害-1；若你的手牌数大于你的体力值，此伤害改为-2。",
 					"血噬": "血噬",
-					"血噬_info": "锁定技，你对已受伤的角色使用【杀】造成的伤害+1。",
+					"血噬_info": "锁定技，你的【杀】造成伤害后，你摸一张牌；若受伤角色已受伤，改为摸两张牌。",
 					"傀": "傀",
 					"傀_info": "",
 					"毒": "毒",

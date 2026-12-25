@@ -32,19 +32,22 @@ export const entries = [
 				kind: "custom",
 				info: "锁定技，你每回复1点体力，摸一张牌（每回合限两张）。",
 				code: {
-					trigger: { player: ["recoverEnd", "phaseBegin"] },
+					// 清零必须挂 global phaseEnd：任一角色回合结束都清，
+					// 用 player phaseBegin 只在血河蟒自己的回合开始清，别人回合里会一直卡在 2，
+					// 实际变成"每轮限两张"，与文案"每回合"不符。
+					trigger: { player: "recoverEnd", global: "phaseEnd" },
 					forced: true,
 					filter(event, player, name) {
-						if (name === "phaseBegin") return player.countMark("gu_blooddebt") > 0;
+						if (name === "phaseEnd") return player.countMark("gu_blooddebt") > 0;
 						if (name && name !== "recoverEnd") return false;
 						return event.num > 0 && player.countMark("gu_blooddebt") < 2;
 					},
 					content(event, trigger, player) {
-						if (!trigger) return;
-						if (event.triggername === "phaseBegin") {
+						if (event.triggername === "phaseEnd") {
 							player.setMark("gu_blooddebt", 0, false);
 							return;
 						}
+						if (!trigger) return;
 						const rest = 2 - player.countMark("gu_blooddebt");
 						const num = Math.min(trigger.num, rest);
 						if (num <= 0) return;
@@ -63,16 +66,25 @@ export const entries = [
 			{
 				name: "血噬",
 				kind: "custom",
-				info: "锁定技，你对已受伤的角色使用【杀】造成的伤害+1。",
+				// 原著对血河蟒只给了「以血为食」「接触大量血水便能迅速复原」两条属性，
+				// 没有"受伤越重越凶"之类的设定（那是野牛野猪与苦力蛊的写法）。
+				// 所以这里走"吞血得养"：咬中就补牌，咬在伤口上补两张。
+				info: "锁定技，你的【杀】造成伤害后，你摸一张牌；若受伤角色已受伤，改为摸两张牌。",
 				code: {
-					trigger: { source: "damageBegin3" },
+					trigger: { source: "damageEnd" },
 					forced: true,
 					filter(event, player) {
-						return !!event.card && get.name(event.card) === "sha" && !!event.player && event.player.isDamaged();
+						return (
+							event.num > 0 &&
+							!!event.card &&
+							get.name(event.card) === "sha" &&
+							!!event.player &&
+							event.player !== player
+						);
 					},
 					content(event, trigger, player) {
-						if (!trigger || event.triggername !== "damageBegin3") return;
-						trigger.num += 1;
+						if (!trigger || event.triggername !== "damageEnd") return;
+						player.draw(trigger.player.isDamaged() ? 2 : 1);
 					},
 				},
 			},

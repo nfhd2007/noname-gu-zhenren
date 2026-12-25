@@ -1664,9 +1664,10 @@ const sk = (id, name) => {
 	ok("血河 造成伤害后回 2 点", hb.__recovered === 2, hb.__recovered);
 	ok("血河 同回合只回一次", xueheObj.filter({ num: 1 }, hb, "damageEnd") === false);
 
-	// 血债：回复体力后摸牌，单回合封顶 2 张
+	// 血债：回复体力后摸牌，每回合封顶 2 张（清零挂 global phaseEnd，不是自己回合的 phaseBegin）
 	const xuezhai = mang.skills.find((s) => s.name === "血债");
 	ok("血债 是 custom 不挂模板", xuezhai.kind === "custom" && !xuezhai.template);
+	ok("血债 触发时机含 global phaseEnd", xuezhai.code.trigger.player === "recoverEnd" && xuezhai.code.trigger.global === "phaseEnd", xuezhai.code.trigger);
 	const xzP = mkP({});
 	xzP.draw = (n) => {
 		xzP.__drawn = (xzP.__drawn || 0) + n;
@@ -1676,24 +1677,34 @@ const sk = (id, name) => {
 	xuezhai.code.content({ triggername: "recoverEnd" }, { num: 2 }, xzP);
 	ok("血债 单回合封顶摸2张", xzP.__drawn === 2, xzP.__drawn);
 	ok("血债 到顶后 filter 关闭", xuezhai.code.filter({ num: 1 }, xzP, "recoverEnd") === false);
-	xuezhai.code.content({ triggername: "phaseBegin" }, {}, xzP);
-	ok("血债 回合开始清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
+	// 关键回归点：别人回合结束也要清零，否则实际是"每轮限两张"
+	xuezhai.code.content({ triggername: "phaseEnd" }, {}, xzP);
+	ok("血债 任一角色回合结束清零计数", xzP.countMark("gu_blooddebt") === 0, xzP.countMark("gu_blooddebt"));
+	ok("血债 只在有计数时才响应 phaseEnd", xuezhai.code.filter({}, mkP({}), "phaseEnd") === false);
 	ok("血河蟒 不再有逆血", !mang.skills.some((s) => s.name === "逆血"));
 
-	// 血噬：杀打已受伤角色 +1
+	// 血噬：以血为食——咬中补一张，咬在已受伤的人身上补两张
 	const xueshi = mang.skills.find((s) => s.name === "血噬");
 	ok("血噬 是锁定技", xueshi.code.forced === true);
+	ok("血噬 走 damageEnd 而不是改伤害数值", xueshi.code.trigger.source === "damageEnd");
 	const wounded = mkP({ hp: 1, maxHp: 4 });
 	const healthy = mkP({ hp: 4, maxHp: 4 });
+	const mang5 = mkP({});
 	ok(
-		"血噬 目标已受伤才触发",
-		xueshi.code.filter({ card: { name: "sha" }, player: wounded }, mkP()) === true &&
-			xueshi.code.filter({ card: { name: "sha" }, player: healthy }, mkP()) === false
+		"血噬 杀命中受伤角色才触发",
+		xueshi.code.filter({ num: 1, card: { name: "sha" }, player: wounded }, mang5) === true &&
+			xueshi.code.filter({ num: 1, card: { name: "tao" }, player: wounded }, mang5) === false
 	);
-	ok("血噬 非杀不触发", xueshi.code.filter({ card: { name: "tao" }, player: wounded }, mkP()) === false);
-	const xsT = { num: 1 };
-	xueshi.code.content({ triggername: "damageBegin3" }, xsT, mkP());
-	ok("血噬 伤害 +1（1→2）", xsT.num === 2, xsT.num);
+	ok("血噬 不能以自己为受益对象", xueshi.code.filter({ num: 1, card: { name: "sha" }, player: mang5 }, mang5) === false);
+	const xsP = mkP({});
+	xsP.draw = (n) => {
+		xsP.__drawn = (xsP.__drawn || 0) + n;
+	};
+	xueshi.code.content({ triggername: "damageEnd" }, { num: 1, card: { name: "sha" }, player: wounded }, xsP);
+	ok("血噬 伤害角色已受伤摸2张", xsP.__drawn === 2, xsP.__drawn);
+	xsP.__drawn = 0;
+	xueshi.code.content({ triggername: "damageEnd" }, { num: 1, card: { name: "sha" }, player: healthy }, xsP);
+	ok("血噬 伤害角色未受伤摸1张", xsP.__drawn === 1, xsP.__drawn);
 }
 
 // ================= 2.59 补漏三只 + 兜率花改名 =================
