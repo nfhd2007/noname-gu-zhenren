@@ -95,38 +95,6 @@ export const entries = [
 		],
 	},
 
-	// ===== 控制 =====
-	{
-		id: "光牢蛊",
-		rank: 3,
-		family: "丹",
-		tier: "rank3",
-		desc: "三转蛊虫，聚光成牢，锁住的不只是身体，连退路一并封死",
-		art: DAN,
-		skills: [
-			{
-				name: "光牢",
-				kind: "template",
-				template: "turnOverDraw",
-				params: { count: 2 },
-				info: "出牌阶段限一次，你可以令一名角色翻面，然后其摸两张牌。",
-			},
-			{
-				name: "折射",
-				kind: "template",
-				template: "deflectSha",
-				params: {},
-				info: "当你成为【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色。",
-			},
-			{
-				name: "聚光",
-				kind: "template",
-				template: "lightFocus",
-				params: { value: 1 },
-				info: "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
-			},
-		],
-	},
 
 	// ===== 记录（从 parked 归位） =====
 	{

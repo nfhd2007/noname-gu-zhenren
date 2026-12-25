@@ -1327,27 +1327,6 @@ const sk = (id, name) => {
 	ok("添光 弃一张牌后此杀伤害+1", trig.baseDamage === 2, trig.baseDamage);
 	ok("添光 确实弃了一张", me.__discarded === 1, me.__discarded);
 
-	const ys = anySk(core, "猫眼蛊", "夜视");
-	ok("夜视 挂 useCardToTargeted", (ys.trigger.player || []).includes("useCardToTargeted"));
-	const me2 = mkP({ name: "猫" });
-	me2.viewCards = async (title, cards) => {
-		me2.__seen = cards && cards.length;
-	};
-	const atk = mkP({ name: "刺客" });
-	atk.getCards = (pos) => (pos === "h" ? [{ name: "sha" }, { name: "shan" }] : []);
-	atk.countCards = () => 2;
-	const evUse = { card: { name: "sha" }, player: atk };
-	ok("夜视 成为【杀】目标时可发动", ys.filter(evUse, me2, "useCardToTargeted") === true);
-	ok("夜视 非【杀】不发动", ys.filter({ card: { name: "tao" }, player: atk }, me2, "useCardToTargeted") === false);
-	ok("夜视 自己用【杀】不发动", ys.filter({ card: { name: "sha" }, player: me2 }, me2, "useCardToTargeted") === false);
-	await ys.content(skEvt("夜视", "useCardToTargeted"), evUse, me2);
-	ok("夜视 看对方 1 张手牌", me2.__seen === 1, me2.__seen);
-	ok("夜视 本回合计数=1", me2.getStorage("gu_yeshi", 0) === 1, me2.getStorage("gu_yeshi", 0));
-	ok("夜视 同回合第二次不再发动", ys.filter(evUse, me2, "useCardToTargeted") === false);
-	await ys.content(skEvt("夜视", "phaseBegin"), {}, me2);
-	ok("夜视 新回合重置计数", me2.getStorage("gu_yeshi", 0) === 0);
-	ok("夜视 不再观星", !ys.mod && !ys.trigger.player.includes("phaseZhunbeiBegin"));
-
 	const js = anySk(mass, "书虫", "记诵");
 	ok("记诵 改为出牌阶段限一次", js.enable === "phaseUse" && js.usable === 1);
 	const me3 = mkP({ name: "虫" });

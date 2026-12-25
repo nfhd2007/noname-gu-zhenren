@@ -272,16 +272,6 @@ export default function () {
 						img: "extension/蛊真人/石皮蛊.jpg",
 						trashBin: ["des:形如灰褐色的圆润鹅卵石，背甲由层层石片叠压而成。催动后体表浮现石质护甲，刀剑难伤"],
 					},
-					"木衣蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["木愈"],
-						img: "extension/蛊真人/木衣蛊.jpg",
-						trashBin: ["des:外形是碧绿的薄叶包裹成的小虫，叶脉里藏着生命灵纹。既是轻型木甲，也能缓缓自愈伤口"],
-					},
 					"酒虫": {
 						sex: "none",
 						group: "qun",
@@ -301,36 +291,6 @@ export default function () {
 						skills: ["添光"],
 						img: "extension/蛊真人/小光蛊.jpg",
 						trashBin: ["des:米粒大小的暖白色光团，内藏一对极小的透明薄翅。原著里它专给月刃添光，一点白光落在别人的刀锋上，杀伤便翻倍"],
-					},
-					"祛毒蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["净毒"],
-						img: "extension/蛊真人/祛毒蛊.jpg",
-						trashBin: ["des:土黄色的小型虫蛊，背甲上残留的暗紫毒纹正被一点点净化。可解草木之毒、虫蛇之毒与属性侵蚀"],
-					},
-					"猫眼蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["夜视"],
-						img: "extension/蛊真人/猫眼蛊.jpg",
-						trashBin: ["des:暗黄小虫，头部生着一对幽绿猫眼。黑暗中视物如白昼，能看穿潜藏的杀机"],
-					},
-					"轻身蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 1,
-						maxHp: 1,
-						hujia: 0,
-						skills: ["轻身"],
-						img: "extension/蛊真人/轻身蛊.jpg",
-						trashBin: ["des:半透明的薄翼小飞虫，四翅流转淡青风纹。催动后身轻如羽，行动迅捷难测"],
 					},
 					"月痕蛊": {
 						sex: "none",
@@ -992,16 +952,6 @@ export default function () {
 						img: "extension/蛊真人/木魅蛊.jpg",
 						trashBin: ["des:三转蛊虫，木道化魅，缠人而不伤人，越拖越难杀"],
 					},
-					"光牢蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 3,
-						maxHp: 3,
-						hujia: 0,
-						skills: ["光牢", "折射", "聚光"],
-						img: "extension/蛊真人/光牢蛊.jpg",
-						trashBin: ["des:三转蛊虫，聚光成牢，锁住的不只是身体，连退路一并封死"],
-					},
 					"留影存声蛊": {
 						sex: "none",
 						group: "qun",
@@ -1527,12 +1477,8 @@ export default function () {
 					"月光蛊": "月光蛊",
 					"水箭蛊": "水箭蛊",
 					"石皮蛊": "石皮蛊",
-					"木衣蛊": "木衣蛊",
 					"酒虫": "酒虫",
 					"小光蛊": "小光蛊",
-					"祛毒蛊": "祛毒蛊",
-					"猫眼蛊": "猫眼蛊",
-					"轻身蛊": "轻身蛊",
 					"月痕蛊": "月痕蛊",
 					"月旋蛊": "月旋蛊",
 					"地藏花蛊": "地藏花蛊",
@@ -1599,7 +1545,6 @@ export default function () {
 					"影殇蛊": "影殇蛊",
 					"雪球蛊": "雪球蛊",
 					"木魅蛊": "木魅蛊",
-					"光牢蛊": "光牢蛊",
 					"留影存声蛊": "留影存声蛊",
 					"天蓬蛊": "天蓬蛊",
 					"七香酒虫": "七香酒虫",
@@ -1716,21 +1661,6 @@ export default function () {
 							}
 						},
 					},
-					"木愈": {
-						trigger: {
-							player: "damageEnd",
-						},
-						forced: true,
-						filter: function filter(event) {
-							return event.num > 0;
-						},
-						content: async function content(event, trigger, player) {
-							const result = await player.judge((card) => (get.color(card) == "red" ? 1 : -1)).forResult();
-							if (result.judge > 0) {
-								await player.recover();
-							}
-						},
-					},
 					"醇养": {
 						mod: {
 							maxHandcard: function maxHandcard(player, num) {
@@ -1762,55 +1692,6 @@ export default function () {
 						content: async function content(event, trigger, player) {
 							await player.chooseToDiscard("h", "添光：弃置一张手牌，令此【杀】伤害+1", 1, true).forResult();
 							trigger.baseDamage = (trigger.baseDamage || 1) + 1;
-						},
-					},
-					"净毒": {
-						trigger: {
-							player: "damageBegin3",
-						},
-						forced: true,
-						filter: function filter(event) {
-							return typeof event.hasNature === "function" && event.hasNature();
-						},
-						content: async function content(event, trigger) {
-							if (trigger.num > 0) {
-								trigger.num--;
-							}
-						},
-					},
-					"夜视": {
-						trigger: {
-							player: ["useCardToTargeted", "phaseBegin"],
-						},
-						frequent: true,
-						filter: function filter(event, player, name) {
-							if (name === "phaseBegin") return true;
-							if (name && name !== "useCardToTargeted") return false;
-							if (player.getStorage("gu_yeshi", 0) >= 1) return false;
-							if (!event.card || get.name(event.card) !== "sha") return false;
-							return event.player !== player && event.player && event.player.countCards("h") > 0;
-						},
-						content: async function content(event, trigger, player) {
-							if (event.triggername === "phaseBegin") {
-								player.setStorage("gu_yeshi", 0);
-								return;
-							}
-							const from = trigger.player;
-							const cards = from.getCards("h");
-							if (!cards.length) return;
-							player.setStorage("gu_yeshi", 1);
-							const card = cards[Math.floor(Math.random() * cards.length)];
-							await player.viewCards("夜视：" + get.translation(from) + " 的一张手牌", [card]);
-						},
-					},
-					"轻身": {
-						mod: {
-							globalFrom: function globalFrom(from, to, distance) {
-								return distance - 1;
-							},
-							globalTo: function globalTo(from, to, distance) {
-								return distance + 1;
-							},
 						},
 					},
 					"月痕": {
@@ -3831,108 +3712,6 @@ export default function () {
 						if (get.name(card) === "sha") return 0;
 					},
 				},
-			},
-					"光牢": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player, name) {
-					if (name) return false;
-					return game.hasPlayer((current) => current !== player);
-				},
-				async content(event, trigger, player) {
-					const result = await player
-						.chooseTarget("光牢：令一名角色翻面，然后其摸2张牌", (card, player, target) => {
-							return target !== player;
-						})
-						.forResult();
-					if (!result.bool || !result.targets || !result.targets.length) {
-						// 取消就把 useSkill 已经记上的次数退回，否则 usable:1 直接封死
-						const __st = player.stat && player.stat[player.stat.length - 1];
-						const __k = event.skill;
-						if (__st && __st.skill && typeof __st.skill[__k] === "number") {
-							if (__st.skill[__k] > 1) __st.skill[__k] -= 1;
-							else delete __st.skill[__k];
-						}
-						return;
-					}
-					const target = result.targets[0];
-					await target.turnOver();
-					target.draw(2);
-				},
-				ai: { order: 4, result: { player: 1 } },
-			},
-					"折射": {
-				trigger: { target: "useCardToTarget" },
-				filter(event, player, name) {
-					if (name && name !== "useCardToTarget") return false;
-					if (!event.card || get.name(event.card) !== "sha") return false;
-					if (player.countCards("he") === 0) return false;
-					return game.hasPlayer((current) => {
-						return (
-							current !== player &&
-							current !== event.player &&
-							player.inRange(current) &&
-							!!lib.filter.targetEnabled(event.card, event.player, current)
-						);
-					});
-				},
-				async cost(event, trigger, player) {
-					event.result = await player
-						.chooseCardTarget({
-							filterCard: lib.filter.cardDiscardable,
-							position: "he",
-							prompt: "折射：弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色",
-							source: trigger.player,
-							card: trigger.card,
-							filterTarget(card, player2, target) {
-								const trigger2 = typeof _status !== "undefined" ? _status.event : null;
-								if (!trigger2) return player2.inRange(target);
-								if (target === player2) return false;
-								if (trigger2.source && target === trigger2.source) return false;
-								if (!player2.inRange(target)) return false;
-								return !!lib.filter.targetEnabled(trigger2.card, trigger2.source, target);
-							},
-							ai1(card) {
-								return get.value(card) + 6;
-							},
-							ai2(target) {
-								return -get.attitude(get.player(), target) - 1;
-							},
-						})
-						.forResult();
-				},
-				async content(event, trigger, player) {
-					const target = event.targets && event.targets[0];
-					const evt = trigger && typeof trigger.getParent === "function" ? trigger.getParent() : null;
-					if (!target || !evt) return;
-					if (evt.triggeredTargets2 && typeof evt.triggeredTargets2.remove === "function") {
-						evt.triggeredTargets2.remove(player);
-					}
-					if (evt.targets) {
-						evt.targets.remove(player);
-						evt.targets.push(target);
-					}
-					if (event.cards && event.cards.length) await player.discard({ cards: event.cards });
-				},
-				ai: { neg: true },
-			},
-					"聚光": {
-				trigger: { source: "damageBegin3" },
-				forced: true,
-				filter(event, player, name) {
-					if (name && name !== "damageBegin3") return false;
-					return !!event.card && get.name(event.card) === "sha";
-				},
-				content(event, trigger, player) {
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					trigger.num += 1;
-				},
-				mod: {
-					targetInRange(card, player) {
-						if (card && get.name(card) === "sha") return true;
-					},
-				},
-				ai: { neg: true },
 			},
 					"留影": {
 						enable: "phaseUse",
@@ -7166,18 +6945,10 @@ export default function () {
 					"水箭速射_info": "出牌阶段限两次，你可以将一张手牌当无距离限制的【杀】使用。",
 					"石肤": "石肤",
 					"石肤_info": "锁定技，当你受到普通【杀】造成的伤害时，此伤害-1（最低为0）。",
-					"木愈": "木愈",
-					"木愈_info": "锁定技，当你受到伤害后，你进行判定，若结果为红色，你回复1点体力。",
 					"醇养": "醇养",
 					"醇养_info": "锁定技，你的手牌上限+2；回合结束时，若你的手牌数小于手牌上限，你摸一张牌。",
 					"添光": "添光",
 					"添光_info": "每回合限一次，其他角色使用【杀】时，你可以弃置一张手牌，令此【杀】伤害+1。",
-					"净毒": "净毒",
-					"净毒_info": "锁定技，当你受到属性伤害时，此伤害-1（最低为0）。",
-					"夜视": "夜视",
-					"夜视_info": "每回合限一次，当你成为【杀】的目标后，你可以观看使用者的一张手牌。",
-					"轻身": "轻身",
-					"轻身_info": "锁定技，其他角色计算与你的距离+1，你计算与其他角色的距离-1。",
 					"月痕": "月痕",
 					"月痕_info": "锁定技，你使用【杀】无距离限制；你对距离2或更远的角色使用【杀】，此【杀】伤害+1。",
 					"蚀月": "蚀月",
@@ -7406,12 +7177,6 @@ export default function () {
 					"缠绕_info": "出牌阶段限一次，你可以令一名角色本回合不能使用【杀】。",
 					"缠缚": "缠缚",
 					"缠缚_info": "锁定技，本回合你不能使用【杀】。",
-					"光牢": "光牢",
-					"光牢_info": "出牌阶段限一次，你可以令一名角色翻面，然后其摸两张牌。",
-					"折射": "折射",
-					"折射_info": "当你成为【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的一名其他角色。",
-					"聚光": "聚光",
-					"聚光_info": "锁定技，你使用【杀】无距离限制，且你的【杀】伤害+1。",
 					"留影": "留影",
 					"留影_info": "出牌阶段限一次，你可以观看弃牌堆，获得其中一张本回合进入弃牌堆的牌。",
 					"存声": "存声",
@@ -7791,12 +7556,8 @@ export default function () {
 				"月光蛊.jpg",
 				"水箭蛊.jpg",
 				"石皮蛊.jpg",
-				"木衣蛊.jpg",
 				"酒虫.jpg",
 				"小光蛊.jpg",
-				"祛毒蛊.jpg",
-				"猫眼蛊.jpg",
-				"轻身蛊.jpg",
 				"月痕蛊.jpg",
 				"月旋蛊.jpg",
 				"地藏花蛊.jpg",
@@ -7863,7 +7624,6 @@ export default function () {
 				"影.png",
 				"水.png",
 				"草.png",
-				"丹.png",
 				"留影存声蛊.jpg",
 				"水.png",
 				"酒食.png",
