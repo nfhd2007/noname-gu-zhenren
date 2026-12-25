@@ -336,27 +336,21 @@
 		"seed": 88006
 	},
 	{
-		"id": "石窍蛊",
-		"file": "丹.png",
-		"palette": "#d67b22",
-		"seed": 16496
-	},
-	{
 		"id": "赤铁舍利蛊",
 		"file": "丹.png",
-		"palette": "#e0963c",
+		"palette": "#d67b22",
 		"seed": 18289
 	},
 	{
 		"id": "百年寿蛊",
 		"file": "丹.png",
-		"palette": "#e5ae5b",
+		"palette": "#e0963c",
 		"seed": 81761
 	},
 	{
 		"id": "游僵蛊",
 		"file": "丹.png",
-		"palette": "#d69922",
+		"palette": "#e5ae5b",
 		"seed": 92557
 	},
 	{
@@ -416,7 +410,7 @@
 	{
 		"id": "飞剑传书蛊",
 		"file": "丹.png",
-		"palette": "#e0b13c",
+		"palette": "#d69922",
 		"seed": 79249
 	},
 	{
@@ -476,7 +470,7 @@
 	{
 		"id": "千年寿蛊",
 		"file": "丹.png",
-		"palette": "#e5c55b",
+		"palette": "#e0b13c",
 		"seed": 96732
 	},
 	{
@@ -506,7 +500,7 @@
 	{
 		"id": "丹火蛊",
 		"file": "丹.png",
-		"palette": "#d6b722",
+		"palette": "#e5c55b",
 		"seed": 70680
 	},
 	{
@@ -530,7 +524,7 @@
 	{
 		"id": "火爪蛊",
 		"file": "丹.png",
-		"palette": "#e0cc3c",
+		"palette": "#d6b722",
 		"seed": 97131
 	},
 	{
@@ -578,7 +572,7 @@
 	{
 		"id": "电文纸鹤蛊",
 		"file": "丹.png",
-		"palette": "#e5dc5b",
+		"palette": "#e0cc3c",
 		"seed": 11820
 	},
 	{
@@ -628,6 +622,12 @@
 		"file": "力.png",
 		"palette": "#c0783a",
 		"seed": 54164
+	},
+	{
+		"id": "石窍蛊",
+		"file": "丹.png",
+		"palette": "#e5dc5b",
+		"seed": 16496
 	},
 	{
 		"id": "全力以赴蛊",

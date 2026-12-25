@@ -1293,6 +1293,86 @@ const sk = (id, name) => {
 	ok("石壁 摸牌阶段少摸一张", drw.num === 1, drw.num);
 	ok("绝境 是纯文案锁定技", ck("绝境").forced === true);
 
+	// ===== 骨肉团圆蛊（2.69 重做）：转元/同源/团圆 =====
+	// 方向纠错：原文第 27/46/166/102 节讲的是「真元在两人空窍之间转换、有损耗」，
+	// 不是治疗。旧版做成「受伤回血 + 弃牌救人 + 加上限」，dps 归零但定位全错。
+	const grt = (name) => {
+		const s = byId("骨肉团圆蛊").skills.find((x) => x.name === name);
+		if (!s) throw new Error("找不到技能：骨肉团圆蛊/" + name);
+		if (s.kind !== "custom") throw new Error("骨肉团圆蛊/" + name + " 应是 custom");
+		return s.code;
+	};
+	ok("骨肉团圆蛊 三转三技能", byId("骨肉团圆蛊").rank === 3 && byId("骨肉团圆蛊").skills.length === 3);
+	ok("骨肉团圆蛊 desc 不再写治疗", !/断骨|烂肉|鬼门关/.test(byId("骨肉团圆蛊").desc), byId("骨肉团圆蛊").desc);
+
+	const zhuan = grt("转元");
+	ok("转元 出牌阶段限一次", zhuan.enable === "phaseUse" && zhuan.usable === 1);
+	ok("转元 没手牌不能用", zhuan.filter({}, mkP({ cards: 0 })) === false);
+	ok("转元 有手牌就能用", zhuan.filter({}, mkP({ cards: 1 })) === true);
+
+	const pAlly = mkP({ name: "骨团甲", cards: 2, hp: 2, maxHp: 3 });
+	const pMate = mkP({ name: "骨团血亲", hp: 2, maxHp: 3 });
+	pAlly.group = pMate.group = "甲";
+	pAlly.__pick = pMate;
+	pAlly.give = async (card, target) => {
+		pAlly.__gave = (pAlly.__gave || 0) + 1;
+		target.__got = (target.__got || 0) + 1;
+	};
+	pAlly.chooseCardTarget = () => ({
+		forResult: async () => ({ bool: true, cards: [{ name: "sha" }], targets: [pAlly.__pick] }),
+	});
+	await zhuan.content({ name: "转元" }, { name: "转元" }, pAlly);
+	ok("转元 同势力：给出 1 张", pAlly.__gave === 1 && pMate.__got === 1, [pAlly.__gave, pMate.__got]);
+	ok("转元 同势力：摸 2 张", pAlly.__drawn === 2, pAlly.__drawn);
+	ok("转元 同势力：不额外弃牌", pAlly.__discarded === 0, pAlly.__discarded);
+	ok("转元 记下本回合发动过", pAlly.storage.gu_grt === true);
+
+	const pOut1 = mkP({ name: "骨团外人", cards: 2, hp: 2, maxHp: 3 });
+	const pOutT = mkP({ name: "骨团异族", hp: 2, maxHp: 3 });
+	pOut1.group = "甲";
+	pOutT.group = "乙";
+	pOut1.__pick = pOutT;
+	pOut1.give = async () => {
+		pOut1.__gave = (pOut1.__gave || 0) + 1;
+	};
+	pOut1.chooseCardTarget = () => ({
+		forResult: async () => ({ bool: true, cards: [{ name: "sha" }], targets: [pOut1.__pick] }),
+	});
+	await zhuan.content({ name: "转元" }, { name: "转元" }, pOut1);
+	ok("转元 对非同势力先弃 1 张", pOut1.__discarded === 1, pOut1.__discarded);
+	ok("转元 对非同势力仍能给出牌", pOut1.__gave === 1, pOut1.__gave);
+
+	const pBroke = mkP({ name: "骨团空手", cards: 0, hp: 2, maxHp: 3 });
+	pBroke.group = "甲";
+	pBroke.__pick = pOutT;
+	pBroke.give = async () => {
+		pBroke.__gave = (pBroke.__gave || 0) + 1;
+	};
+	pBroke.chooseCardTarget = () => ({
+		forResult: async () => ({ bool: true, cards: [{ name: "sha" }], targets: [pBroke.__pick] }),
+	});
+	await zhuan.content({ name: "转元" }, { name: "转元" }, pBroke);
+	ok("转元 付不起代价时不给牌", !pBroke.__gave, pBroke.__gave);
+
+	const tuan = grt("团圆");
+	ok("团圆 未发动转元不触发", tuan.filter({}, mkP({ hp: 2, maxHp: 3 })) === false);
+	const pHeal = mkP({ name: "骨团圆", hp: 2, maxHp: 3 });
+	pHeal.storage.gu_grt = true;
+	ok("团圆 发动过转元才触发", tuan.filter({}, pHeal) === true);
+	await tuan.content({ name: "phaseEnd" }, { name: "phaseEnd" }, pHeal);
+	ok("团圆 回合结束回 1 点体力", pHeal.hp === 3, pHeal.hp);
+	ok("团圆 触发后清标记", !pHeal.storage.gu_grt);
+	const pFull = mkP({ name: "骨团圆满", hp: 3, maxHp: 3 });
+	pFull.storage.gu_grt = true;
+	await tuan.content({ name: "phaseEnd" }, { name: "phaseEnd" }, pFull);
+	ok("团圆 满血不回血也不报错", pFull.hp === 3 && !pFull.storage.gu_grt, pFull.hp);
+	ok("同源 是纯文案锁定技", grt("同源").forced === true);
+
+	// 石窍蛊 2.69 归位：三转条目应在 rank3 里，tier 跟着 rank 走
+	const sq = byId("石窍蛊");
+	ok("石窍蛊 tier 与 rank 一致", sq.tier === "rank3" && sq.rank === 3, [sq.tier, sq.rank]);
+	ok("石窍蛊 已在三转文件", rank3.some((e) => e.id === "石窍蛊") && !rank2.some((e) => e.id === "石窍蛊"));
+
 	// 游僵：同样是 mod，搬到影子技能
 	const { obj: youjiang } = sk("游僵蛊", "游僵");
 	const u = mkP({ name: "游", hp: 1, maxHp: 3, cards: 0 });

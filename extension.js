@@ -882,16 +882,6 @@ export default function () {
 						img: "extension/蛊真人/大肚蛙.jpg",
 						trashBin: ["des:肚子里另有宽敞空间，能存下大量杂物，缺点是每次吐东西都要叫一声"],
 					},
-					"石窍蛊": {
-						sex: "none",
-						group: "qun",
-						hp: 3,
-						maxHp: 3,
-						hujia: 0,
-						skills: ["绝境", "石窍", "石壁"],
-						img: "extension/蛊真人/石窍蛊.jpg",
-						trashBin: ["des:形如骰子、通体灰白的消耗蛊，用一次就消失。把窍壁转成石壁，榨干空窍底蕴换瞬间巅峰，代价是断了晋升之路、再不能自生真元"],
-					},
 					"赤铁舍利蛊": {
 						sex: "none",
 						group: "qun",
@@ -1048,9 +1038,9 @@ export default function () {
 						hp: 3,
 						maxHp: 3,
 						hujia: 0,
-						skills: ["血肉", "团圆", "骨肉"],
+						skills: ["转元", "同源", "团圆"],
 						img: "extension/蛊真人/骨肉团圆蛊.jpg",
-						trashBin: ["des:三转蛊虫，断骨能续、烂肉能生，只要还有一口气，就能把人从鬼门关拉回来"],
+						trashBin: ["des:三转蛊虫，靠同根血脉把一方的真元渡进另一方空窍，转化有损耗，但修行起来一日千里。血亲之间是互补，对外人则是异种相冲"],
 					},
 					"金罡蛊": {
 						sex: "none",
@@ -1382,6 +1372,16 @@ export default function () {
 						img: "extension/蛊真人/人兽葬生蛊.jpg",
 						trashBin: ["des:三转蛊虫，人兽合一再葬送肉身，一刀换一条命，早晚要被自己反噬"],
 					},
+					"石窍蛊": {
+						sex: "none",
+						group: "qun",
+						hp: 3,
+						maxHp: 3,
+						hujia: 0,
+						skills: ["绝境", "石窍", "石壁"],
+						img: "extension/蛊真人/石窍蛊.jpg",
+						trashBin: ["des:形如骰子、通体灰白的消耗蛊，用一次就消失。把窍壁转成石壁，榨干空窍底蕴换瞬间巅峰，代价是断了晋升之路、再不能自生真元"],
+					},
 					"全力以赴蛊": {
 						sex: "none",
 						group: "qun",
@@ -1538,7 +1538,6 @@ export default function () {
 					"九叶生机草": "九叶生机草",
 					"四味酒虫": "四味酒虫",
 					"大肚蛙": "大肚蛙",
-					"石窍蛊": "石窍蛊",
 					"赤铁舍利蛊": "赤铁舍利蛊",
 					"百年寿蛊": "百年寿蛊",
 					"游僵蛊": "游僵蛊",
@@ -1588,6 +1587,7 @@ export default function () {
 					"草傀蛊": "草傀蛊",
 					"鬼叫蛊": "鬼叫蛊",
 					"人兽葬生蛊": "人兽葬生蛊",
+					"石窍蛊": "石窍蛊",
 					"全力以赴蛊": "全力以赴蛊",
 					"苦力蛊": "苦力蛊",
 					"血颅蛊": "血颅蛊",
@@ -3379,50 +3379,6 @@ export default function () {
 				},
 				ai: { order: 2, result: { player: 0.5 } },
 			},
-					"绝境": {
-						forced: true,
-					},
-					"石窍": {
-						enable: "phaseUse",
-						usable: 1,
-						limited: true,
-						skillAnimation: true,
-						animationColor: "orange",
-						filter: function filter(event, player) {
-						return player.hp === 1 && !player.awakenedSkills.includes("石窍");
-					},
-						content: async function content(event, trigger, player) {
-						player.awakenSkill("石窍");
-						player.gainMaxHp(2);
-						player.recover(2);
-						player.storage.gu_shiqiao = true;
-						game.log(player, "发动了", "#g石窍");
-					},
-						ai: {
-							order: 6,
-							result: {
-								player: 2,
-							},
-						},
-					},
-					"石壁": {
-						forced: true,
-						trigger: {
-							player: ["damageBegin3", "phaseDrawBegin2"],
-						},
-						filter: function filter(event, player, name) {
-						if (!player.storage.gu_shiqiao) return false;
-						if (name === "damageBegin3") {
-							return !(typeof event.hasNature === "function" && event.hasNature());
-						}
-						return true;
-					},
-						content: async function content(event, trigger, player) {
-						if (trigger.num > 0) {
-							trigger.num--;
-						}
-					},
-					},
 					"赤铁": {
 				enable: "phaseUse",
 				usable: 1,
@@ -4132,58 +4088,70 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
-					"血肉": {
-				trigger: { player: ["damageEnd", "phaseBegin"] },
-				filter(event, player, name) {
-					if (name === "phaseBegin") return true;
-					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
-					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
-				},
-				forced: true,
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setStorage("gu_recover", 0);
-						return;
-					}
-					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
-					player.recover(1);
-				},
-			},
+					"转元": {
+						enable: "phaseUse",
+						usable: 1,
+						filter: function filter(event, player) {
+						return player.countCards("h") > 0 && game.hasPlayer((c) => c !== player);
+					},
+						content: async function content(event, trigger, player) {
+						const result = await player
+							.chooseCardTarget({
+								position: "h",
+								selectCard: 1,
+								filterCard: () => true,
+								filterTarget(card, player, target) {
+									return target !== player;
+								},
+								ai1() {
+									return 1;
+								},
+								ai2(target) {
+									return get.attitude(player, target) > 0 ? 2 : -1;
+								},
+								prompt: "转元：将一张手牌交给一名其他角色，然后摸两张牌",
+							})
+							.forResult();
+						if (!result.bool || !result.cards || !result.cards.length) return;
+						const target = result.targets[0];
+						// 同源：血亲之外要付代价——异种真元相冲，须先以净水洗去（第 99 / 27 节）
+						if (target.group !== player.group) {
+							const pay = await player
+								.chooseToDiscard("h", "同源：对非同势力角色转元，须先弃置一张手牌", 1)
+								.forResult();
+							if (!pay.bool) return;
+						}
+						await player.give(result.cards[0], target);
+						await player.draw(2);
+						player.storage.gu_grt = true;
+						game.log(player, "发动了", "#g转元");
+					},
+						ai: {
+							order: 4,
+							result: {
+								player: 1,
+							},
+						},
+					},
+					"同源": {
+						forced: true,
+					},
 					"团圆": {
-				enable: "phaseUse",
-				usable: 1,
-				filter(event, player) {
-					return player.countCards("h") > 0 && game.hasPlayer((current) => current.isDamaged());
-				},
-				async content(event, trigger, player) {
-					const pay = await player.chooseToDiscard("h", "饭袋：弃一张手牌，令一名已受伤角色回复1点体力", 1).forResult();
-					if (!pay.bool) return;
-					const result = await player
-						.chooseTarget("令一名已受伤角色回复1点体力", (card, player, target) => {
-							return target.isDamaged();
-						})
-						.forResult();
-					if (result.bool && result.targets && result.targets.length) result.targets[0].recover();
-				},
-				ai: { order: 1, result: { player: 1 } },
-			},
-					"骨肉": {
-				enable: "phaseUse",
-				usable: 1,
-				limited: true,
-				skillAnimation: true,
-				animationColor: "orange",
-				filter(event, player) {
-					return true;
-				},
-				content(event, trigger, player) {
-					player.awakenSkill("骨肉");
-					player.gainMaxHp(1);
-					player.recover(1);
-				},
-				ai: { order: 5, result: { player: 2 } },
-			},
+						forced: true,
+						trigger: {
+							player: "phaseEnd",
+						},
+						filter: function filter(event, player) {
+						return !!player.storage.gu_grt;
+					},
+						content: async function content(event, trigger, player) {
+						player.storage.gu_grt = false;
+						if (player.hp < player.maxHp) {
+							await player.recover(1);
+							game.log(player, "发动了", "#g团圆");
+						}
+					},
+					},
 					"金罡": {
 				trigger: { player: "damageBegin3" },
 				forced: true,
@@ -6097,6 +6065,50 @@ export default function () {
 				},
 				ai: { neg: true },
 			},
+					"绝境": {
+						forced: true,
+					},
+					"石窍": {
+						enable: "phaseUse",
+						usable: 1,
+						limited: true,
+						skillAnimation: true,
+						animationColor: "orange",
+						filter: function filter(event, player) {
+						return player.hp === 1 && !player.awakenedSkills.includes("石窍");
+					},
+						content: async function content(event, trigger, player) {
+						player.awakenSkill("石窍");
+						player.gainMaxHp(2);
+						player.recover(2);
+						player.storage.gu_shiqiao = true;
+						game.log(player, "发动了", "#g石窍");
+					},
+						ai: {
+							order: 6,
+							result: {
+								player: 2,
+							},
+						},
+					},
+					"石壁": {
+						forced: true,
+						trigger: {
+							player: ["damageBegin3", "phaseDrawBegin2"],
+						},
+						filter: function filter(event, player, name) {
+						if (!player.storage.gu_shiqiao) return false;
+						if (name === "damageBegin3") {
+							return !(typeof event.hasNature === "function" && event.hasNature());
+						}
+						return true;
+					},
+						content: async function content(event, trigger, player) {
+						if (trigger.num > 0) {
+							trigger.num--;
+						}
+					},
+					},
 					"赴死": {
 						enable: "phaseUse",
 						usable: 1,
@@ -7104,12 +7116,6 @@ export default function () {
 					"蛙腹_info": "回合结束时，你可以将至多三张手牌置于武将牌上；每有一张，你的手牌上限+1。",
 					"蛙鸣": "蛙鸣",
 					"蛙鸣_info": "出牌阶段限一次，你可以弃置一张手牌，令一名其他角色弃置一张牌。",
-					"绝境": "绝境",
-					"绝境_info": "锁定技，你只能在自己体力值为1时发动〖石窍〗。",
-					"石窍": "石窍",
-					"石窍_info": "限定技，出牌阶段，若你的体力值为1，你可以加2点体力上限并回复2点体力，然后你获得「石窍」状态：此后你受到的非属性伤害-1，摸牌阶段少摸一张牌。",
-					"石壁": "石壁",
-					"石壁_info": "锁定技，你有「石窍」状态时，你受到的非属性伤害-1，且你的摸牌阶段少摸一张牌。",
 					"赤铁": "赤铁",
 					"赤铁_info": "限定技，出牌阶段，你可以加2点体力上限并回复2点体力。",
 					"铁壳": "铁壳",
@@ -7198,12 +7204,12 @@ export default function () {
 					"俯冲_info": "出牌阶段限一次，你可以将一张手牌当【杀】使用（不计入出杀次数）。",
 					"乘风": "乘风",
 					"乘风_info": "锁定技，每回合你受到的第一点伤害-1；当你受到伤害后，本回合〖鹰翼〗失效。",
-					"血肉": "血肉",
-					"血肉_info": "锁定技，你每回合第一次受到伤害后，回复1点体力。",
+					"转元": "转元",
+					"转元_info": "出牌阶段限一次，你可以将一张手牌交给一名其他角色，然后摸两张牌。",
+					"同源": "同源",
+					"同源_info": "锁定技，〖转元〗对与你势力相同的角色发动时不受限制；对非同势力角色发动，你须先弃置一张手牌。",
 					"团圆": "团圆",
-					"团圆_info": "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤角色回复1点体力。",
-					"骨肉": "骨肉",
-					"骨肉_info": "限定技，出牌阶段，你可以加1点体力上限并回复1点体力。",
+					"团圆_info": "锁定技，回合结束时，若你本回合发动过〖转元〗且已受伤，你回复1点体力。",
 					"金罡": "金罡",
 					"金罡_info": "锁定技，当你受到非属性伤害时，此伤害-1；然后你须弃置一张牌（无牌则不弃）。",
 					"罡气": "罡气",
@@ -7420,6 +7426,12 @@ export default function () {
 					"反噬_info": "锁定技，你发动〖葬生〗的回合结束时，你失去1点体力，然后此技能不再生效。",
 					"葬生·力": "葬生·力",
 					"葬生·力_info": "锁定技，本回合你的【杀】伤害+3。",
+					"绝境": "绝境",
+					"绝境_info": "锁定技，你只能在自己体力值为1时发动〖石窍〗。",
+					"石窍": "石窍",
+					"石窍_info": "限定技，出牌阶段，若你的体力值为1，你可以加2点体力上限并回复2点体力，然后你获得「石窍」状态：此后你受到的非属性伤害-1，摸牌阶段少摸一张牌。",
+					"石壁": "石壁",
+					"石壁_info": "锁定技，你有「石窍」状态时，你受到的非属性伤害-1，且你的摸牌阶段少摸一张牌。",
 					"赴死": "赴死",
 					"赴死_info": "出牌阶段限一次，你可以失去1点体力，然后直到回合结束，你使用【杀】造成的伤害+3。",
 					"一击": "一击",
@@ -7583,7 +7595,6 @@ export default function () {
 				"丹.png",
 				"丹.png",
 				"丹.png",
-				"丹.png",
 				"影.png",
 				"水.png",
 				"草.png",
@@ -7630,6 +7641,7 @@ export default function () {
 				"草.png",
 				"影.png",
 				"力.png",
+				"丹.png",
 				"力.png",
 				"力.png",
 				"骨.png",

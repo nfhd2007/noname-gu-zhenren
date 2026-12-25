@@ -441,35 +441,92 @@ export const entries = [
 		],
 	},
 
-	// 血肉修补
+	// 真元转换，加速修行（不是治疗蛊）
 	{
 		id: "骨肉团圆蛊",
 		rank: 3,
 		family: "骨",
 		tier: "rank3",
-		desc: "三转蛊虫，断骨能续、烂肉能生，只要还有一口气，就能把人从鬼门关拉回来",
+		// 原文落点：①第 27 节——灰骨才子构想「如果有一种蛊，能够将别人的真元，转化为自己的真元」，
+		// 炼制「必须得两位蛊师同时出手，而这两位蛊师，必须有血亲关系……依靠同根血脉中的联系，才能进行真元的转换」；
+		// ②第 46 节「六分雪银真元进入到方源的空窍中」、第 166 节反向「灌注到白凝冰的空窍当中，帮助她温养窍壁」——双向；
+		// ③第 102 节「真元通过骨肉团圆蛊的转化，消减几分，全数倾注到方源的空窍当中」——有损耗，不是原样搬运；
+		// ④第 99 节「若不动用骨肉团圆蛊这类的蛊虫，蛊师相互灌输真元，会导致异种真元纠克，最终空窍爆炸」——它是安全通道；
+		// ⑤第 146 节「它只是三转」、第 176 节「三转骨肉团圆蛊」——转数铁证，三转不降。
+		// 第 32 节那句「位阶低，即便是一二转的蛊师也能够使用」讲的是谁能用，不是它的位阶。
+		// 2.69 重做：原来做成「受伤回血 + 弃牌救人 + 加上限」的医疗蛊，方向反了，改为资源循环。
+		desc: "三转蛊虫，靠同根血脉把一方的真元渡进另一方空窍，转化有损耗，但修行起来一日千里。血亲之间是互补，对外人则是异种相冲",
 		art: GU,
 		skills: [
 			{
-				name: "血肉",
-				kind: "template",
-				template: "recoverAfterDamaged",
-				params: { times: 1, value: 1 },
-				info: "锁定技，你每回合第一次受到伤害后，回复1点体力。",
+				name: "转元",
+				kind: "custom",
+				info: "出牌阶段限一次，你可以将一张手牌交给一名其他角色，然后摸两张牌。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					filter(event, player) {
+						return player.countCards("h") > 0 && game.hasPlayer((c) => c !== player);
+					},
+					async content(event, trigger, player) {
+						const result = await player
+							.chooseCardTarget({
+								position: "h",
+								selectCard: 1,
+								filterCard: () => true,
+								filterTarget(card, player, target) {
+									return target !== player;
+								},
+								ai1() {
+									return 1;
+								},
+								ai2(target) {
+									return get.attitude(player, target) > 0 ? 2 : -1;
+								},
+								prompt: "转元：将一张手牌交给一名其他角色，然后摸两张牌",
+							})
+							.forResult();
+						if (!result.bool || !result.cards || !result.cards.length) return;
+						const target = result.targets[0];
+						// 同源：血亲之外要付代价——异种真元相冲，须先以净水洗去（第 99 / 27 节）
+						if (target.group !== player.group) {
+							const pay = await player
+								.chooseToDiscard("h", "同源：对非同势力角色转元，须先弃置一张手牌", 1)
+								.forResult();
+							if (!pay.bool) return;
+						}
+						await player.give(result.cards[0], target);
+						await player.draw(2);
+						player.storage.gu_grt = true;
+						game.log(player, "发动了", "#g转元");
+					},
+					ai: { order: 4, result: { player: 1 } },
+				},
+			},
+			{
+				name: "同源",
+				kind: "custom",
+				info: "锁定技，〖转元〗对与你势力相同的角色发动时不受限制；对非同势力角色发动，你须先弃置一张手牌。",
+				code: { forced: true },
 			},
 			{
 				name: "团圆",
-				kind: "template",
-				template: "healOther",
-				params: {},
-				info: "出牌阶段限一次，你可以弃置一张手牌，令一名已受伤角色回复1点体力。",
-			},
-			{
-				name: "骨肉",
-				kind: "template",
-				template: "gainMaxHp",
-				params: { value: 1, __name: "骨肉" },
-				info: "限定技，出牌阶段，你可以加1点体力上限并回复1点体力。",
+				kind: "custom",
+				info: "锁定技，回合结束时，若你本回合发动过〖转元〗且已受伤，你回复1点体力。",
+				code: {
+					forced: true,
+					trigger: { player: "phaseEnd" },
+					filter(event, player) {
+						return !!player.storage.gu_grt;
+					},
+					async content(event, trigger, player) {
+						player.storage.gu_grt = false;
+						if (player.hp < player.maxHp) {
+							await player.recover(1);
+							game.log(player, "发动了", "#g团圆");
+						}
+					},
+				},
 			},
 		],
 	},
@@ -1729,6 +1786,77 @@ export const entries = [
 				template: "zangShaBonus",
 				params: { value: 3 },
 				info: "锁定技，本回合你的【杀】伤害+3。",
+			},
+		],
+	},
+	// ===== 禁忌 / 续命 =====
+
+	{
+		id: "石窍蛊",
+		rank: 3,
+		family: "丹",
+		tier: "rank3",
+		// 原著第 144 节：「石窍蛊形如骰子，正正方方，通体灰白，坚硬无比。这蛊是消耗蛊，用一次就消失，
+		// 它的作用是将蛊师的窍壁转变成坚硬的石壁。此举是将空窍的底蕴和潜力完全榨干，令蛊师能在瞬间达到
+		// 巅峰修为……代价是终生将没有晋升的可能性，同时丧失自我回复真元的能力，今后只能利用元石进行补充。
+		// 石窍蛊是给一些走投无路的蛊师们使用……必须在短时间之内提升修为，才能活命。」
+		// 第 187 节：「灰烟把空窍四壁加厚成石，强到能承受春秋蝉的压力」，修为当场从三转初阶跃到三转巅峰。
+		// 另「血颅蛊高达四转，石窍蛊却只有三转」定为本层。
+		// 2.68 重做：三转 3 血 3 技能，把「未来」换成「现在」，代价写死且不可逆。
+		desc: "形如骰子、通体灰白的消耗蛊，用一次就消失。把窍壁转成石壁，榨干空窍底蕴换瞬间巅峰，代价是断了晋升之路、再不能自生真元",
+		art: DAN,
+		skills: [
+			{
+				name: "绝境",
+				kind: "custom",
+				// 纯门槛技能：真正的判定写在「石窍」的 filter 里（hp === 1），
+				// 这条只负责把门槛写成玩家看得见的规则。
+				info: "锁定技，你只能在自己体力值为1时发动〖石窍〗。",
+				code: { forced: true },
+			},
+			{
+				name: "石窍",
+				kind: "custom",
+				info: "限定技，出牌阶段，若你的体力值为1，你可以加2点体力上限并回复2点体力，然后你获得「石窍」状态：此后你受到的非属性伤害-1，摸牌阶段少摸一张牌。",
+				code: {
+					enable: "phaseUse",
+					usable: 1,
+					limited: true,
+					skillAnimation: true,
+					animationColor: "orange",
+					filter(event, player) {
+						return player.hp === 1 && !player.awakenedSkills.includes("石窍");
+					},
+					async content(event, trigger, player) {
+						player.awakenSkill("石窍");
+						player.gainMaxHp(2);
+						player.recover(2);
+						player.storage.gu_shiqiao = true;
+						game.log(player, "发动了", "#g石窍");
+					},
+					ai: { order: 6, result: { player: 2 } },
+				},
+			},
+			{
+				name: "石壁",
+				kind: "custom",
+				info: "锁定技，你有「石窍」状态时，你受到的非属性伤害-1，且你的摸牌阶段少摸一张牌。",
+				code: {
+					forced: true,
+					trigger: { player: ["damageBegin3", "phaseDrawBegin2"] },
+					filter(event, player, name) {
+						if (!player.storage.gu_shiqiao) return false;
+						if (name === "damageBegin3") {
+							return !(typeof event.hasNature === "function" && event.hasNature());
+						}
+						return true;
+					},
+					async content(event, trigger, player) {
+						if (trigger.num > 0) {
+							trigger.num--;
+						}
+					},
+				},
 			},
 		],
 	},
