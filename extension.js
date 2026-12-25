@@ -4806,15 +4806,14 @@ export default function () {
 						content: async function content(event, trigger, player) {
 						const target = player.storage.gu_yaoren;
 						player.awakenSkill("人药");
-						const x = Math.min(2, target.maxHp - 1);
-						if (x > 0) {
-							await target.loseMaxHp(x);
-							await target.loseHp(x);
-						}
+						// 先把寿元接到自己身上：加 2 点上限、回 2 点体力
 						player.gainMaxHp(2);
 						player.recover(2);
 						// 后遗症：服用者自伤根本（形式自拟，原文只有「后遗症颇大」五字）
 						player.loseMaxHp(1);
+						// 再抽药人的寿元：只削体力上限，体力随上限自动夹取，不再额外失血
+						const x = Math.min(2, target.maxHp - 1);
+						if (x > 0) await target.loseMaxHp(x);
 						game.log(player, "抽干了", target, "的寿元");
 					},
 						ai: {
@@ -7299,7 +7298,7 @@ export default function () {
 					"炼材": "炼材",
 					"炼材_info": "锁定技，游戏开始时，你选择一名其他角色，其成为「药人」。锁定技，「药人」的摸牌阶段多摸一张牌；其获得牌后，你可以查看其所有手牌。",
 					"人药": "人药",
-					"人药_info": "限定技，出牌阶段，你可以令「药人」减 2 点体力上限（至多减至 1）并失去 2 点体力，然后你加 2 点体力上限并回复 2 点体力。",
+					"人药_info": "限定技，出牌阶段，你可以加 2 点体力上限并回复 2 点体力，然后令「药人」减 2 点体力上限（至多减至 1）。",
 					"后遗": "后遗",
 					"后遗_info": "锁定技，你发动〖人药〗后，你失去 1 点体力上限。",
 					"人药·药人": "人药·药人",
