@@ -83,15 +83,61 @@ export const entries = [
 		rank: 4,
 		family: "力",
 		tier: "rank4",
-		desc: "四转蛊虫，扛得住也耗得起的苦役蛊，方源在北原搬山运粮时的依仗",
+		desc: "四转蛊虫，身体越是受伤、力气越大，方源在北原搬山运粮时赖以硬撑的苦役蛊",
 		art: LI,
 		skills: [
 			{
 				name: "苦力",
-				kind: "template",
-				template: "drawIfShort",
-				params: { count: 2 },
-				info: "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸两张牌。",
+				kind: "custom",
+				info: "锁定技，你使用【杀】造成的伤害+X（X为你已损失的体力值，至多+2）。",
+				code: {
+					trigger: { source: "damageBegin3" },
+					forced: true,
+					filter(event, player, name) {
+						if (name && name !== "damageBegin3") return false;
+						if (!event.card || get.name(event.card) !== "sha") return false;
+						return player.maxHp - player.hp > 0;
+					},
+					content(event, trigger, player) {
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num += Math.min(2, player.maxHp - player.hp);
+					},
+				},
+			},
+			{
+				name: "死磕",
+				kind: "custom",
+				info: "锁定技，当你受到伤害后，伤害来源须弃置一张牌，否则你摸一张牌。",
+				code: {
+					trigger: { player: "damageEnd" },
+					forced: true,
+					async content(event, trigger, player) {
+						const source = trigger.source;
+						if (!source || source.countCards("he") === 0) {
+							await player.draw(1);
+							return;
+						}
+						const result = await source
+							.chooseToDiscard("he", "〖死磕〗：弃置一张牌，否则令" + get.translation(player) + "摸一张牌", 1)
+							.forResult();
+						if (!result.bool || !result.cards || !result.cards.length) await player.draw(1);
+					},
+				},
+			},
+			{
+				name: "苦役",
+				kind: "custom",
+				info: "锁定技，回合结束时，若你已受伤，你摸一张牌。",
+				code: {
+					trigger: { player: "phaseEnd" },
+					forced: true,
+					filter(event, player) {
+						return player.isDamaged();
+					},
+					async content(event, trigger, player) {
+						await player.draw(1);
+					},
+				},
 			},
 			{
 				name: "绵长",
@@ -99,20 +145,6 @@ export const entries = [
 				template: "maxHandcardMod",
 				params: { value: 2 },
 				info: "锁定技，你的手牌上限+2。",
-			},
-			{
-				name: "耐战",
-				kind: "template",
-				template: "recoverAfterDamaged",
-				params: { value: 1 },
-				info: "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-			},
-			{
-				name: "死磕",
-				kind: "template",
-				template: "armorCostCard",
-				params: { value: 1, nature: "normal" },
-				info: "锁定技，当你受到非属性伤害时，此伤害-1；若你有牌，你须弃置一张牌。",
 			},
 		],
 	},

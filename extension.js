@@ -1398,9 +1398,9 @@ export default function () {
 						hp: 4,
 						maxHp: 4,
 						hujia: 0,
-						skills: ["苦力", "绵长", "耐战", "死磕"],
+						skills: ["苦力", "死磕", "苦役", "绵长"],
 						img: "extension/蛊真人/苦力蛊.jpg",
-						trashBin: ["des:四转蛊虫，扛得住也耗得起的苦役蛊，方源在北原搬山运粮时的依仗"],
+						trashBin: ["des:四转蛊虫，身体越是受伤、力气越大，方源在北原搬山运粮时赖以硬撑的苦役蛊"],
 					},
 					"血颅蛊": {
 						sex: "none",
@@ -3907,7 +3907,7 @@ export default function () {
 					"屋重": {
 				mod: {
 					globalTo(from, to, distance) {
-						return distance + 1;
+						return distance + -1;
 					},
 				},
 			},
@@ -6192,14 +6192,49 @@ export default function () {
 				forced: true,
 			},
 					"苦力": {
-				trigger: { player: "phaseEnd" },
-				filter(event, player) {
-					return player.countCards("h") < player.getHandcardLimit();
-				},
-				content(event, trigger, player) {
-					player.draw(2);
-				},
-			},
+						trigger: {
+							source: "damageBegin3",
+						},
+						forced: true,
+						filter: function filter(event, player, name) {
+						if (name && name !== "damageBegin3") return false;
+						if (!event.card || get.name(event.card) !== "sha") return false;
+						return player.maxHp - player.hp > 0;
+					},
+						content: function content(event, trigger, player) {
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num += Math.min(2, player.maxHp - player.hp);
+					},
+					},
+					"死磕": {
+						trigger: {
+							player: "damageEnd",
+						},
+						forced: true,
+						content: async function content(event, trigger, player) {
+						const source = trigger.source;
+						if (!source || source.countCards("he") === 0) {
+							await player.draw(1);
+							return;
+						}
+						const result = await source
+							.chooseToDiscard("he", "〖死磕〗：弃置一张牌，否则令" + get.translation(player) + "摸一张牌", 1)
+							.forResult();
+						if (!result.bool || !result.cards || !result.cards.length) await player.draw(1);
+					},
+					},
+					"苦役": {
+						trigger: {
+							player: "phaseEnd",
+						},
+						forced: true,
+						filter: function filter(event, player) {
+						return player.isDamaged();
+					},
+						content: async function content(event, trigger, player) {
+						await player.draw(1);
+					},
+					},
 					"绵长": {
 				mod: {
 					maxHandcard(player, num) {
@@ -6207,53 +6242,6 @@ export default function () {
 						return num + 2;
 					},
 				},
-			},
-					"耐战": {
-				trigger: { player: ["damageEnd", "phaseBegin"] },
-				filter(event, player, name) {
-					if (name === "phaseBegin") return true;
-					// 减伤把 num 打到 0 时 damageEnd 照样触发，必须显式排除，否则等于白回一点
-					return event.num > 0 && player.getStorage("gu_recover", 0) < 1 && player.isDamaged();
-				},
-				forced: true,
-				content(event, trigger, player) {
-					if (!trigger) return;
-					if (event.triggername === "phaseBegin") {
-						player.setStorage("gu_recover", 0);
-						return;
-					}
-					player.setStorage("gu_recover", player.getStorage("gu_recover", 0) + 1);
-					player.recover(1);
-				},
-			},
-					"死磕": {
-				trigger: { player: "damageBegin3" },
-				forced: true,
-				filter(event, player, name) {
-					if (name && name !== "damageBegin3") return false;
-					if (!event.player || !event.player.isAlive()) return false;
-					if (!event.num || event.num <= 0) return false;
-					return typeof event.hasNature === 'function' && !event.hasNature();
-				},
-				async content(event, trigger, player) {
-					if (!trigger || event.triggername !== "damageBegin3") return;
-					if (player.hasDiscardableCards(player, "he")) {
-						const result = await player
-							.chooseToDiscard({
-								forced: true,
-								position: "he",
-								selectCard: () => [1, 1],
-								// 这里是锁定技的**强制弃牌框**，不是"是否发动"的询问。
-								// 用 get.prompt2 会生成"是否发动【花甲】？"当标题，看着像可选，改陈述句。
-								prompt: "【" + get.translation(event.skill) + "】须弃置一张牌",
-								prompt2: "锁定技：弃一张牌，令此伤害-1",
-							})
-							.forResult();
-						if (!result.cards || !result.cards.length) return;
-					}
-					trigger.num = Math.max(0, trigger.num - 1);
-				},
-				ai: { neg: true },
 			},
 					"洗练": {
 				trigger: { source: ["damageBegin3", "damageEnd"], player: "phaseBegin" },
@@ -7205,7 +7193,7 @@ export default function () {
 					"藏身": "藏身",
 					"藏身_info": "锁定技，你的手牌上限+2。",
 					"屋重": "屋重",
-					"屋重_info": "锁定技，其他角色计算与你的距离+1。",
+					"屋重_info": "锁定技，其他角色计算与你的距离-1（重甲挪不动，谁都能贴上来）。",
 					"剑影": "剑影",
 					"剑影_info": "锁定技，你的攻击范围+1；你对装备区有牌的角色使用【杀】造成伤害时，此伤害+1。",
 					"影击": "影击",
@@ -7463,13 +7451,13 @@ export default function () {
 					"赴死·力": "赴死·力",
 					"赴死·力_info": "锁定技，你使用【杀】造成的伤害+3。",
 					"苦力": "苦力",
-					"苦力_info": "锁定技，回合结束时，若你的手牌数小于你的手牌上限，你摸两张牌。",
+					"苦力_info": "锁定技，你使用【杀】造成的伤害+X（X为你已损失的体力值，至多+2）。",
+					"死磕": "死磕",
+					"死磕_info": "锁定技，当你受到伤害后，伤害来源须弃置一张牌，否则你摸一张牌。",
+					"苦役": "苦役",
+					"苦役_info": "锁定技，回合结束时，若你已受伤，你摸一张牌。",
 					"绵长": "绵长",
 					"绵长_info": "锁定技，你的手牌上限+2。",
-					"耐战": "耐战",
-					"耐战_info": "锁定技，当你受到伤害后，若你已受伤，你回复1点体力（每回合限一次）。",
-					"死磕": "死磕",
-					"死磕_info": "锁定技，当你受到非属性伤害时，此伤害-1；若你有牌，你须弃置一张牌。",
 					"洗练": "洗练",
 					"洗练_info": "锁定技，你使用【杀】造成的伤害+1；你每用【杀】造成一次伤害，此加成+1，至多+5。每回合你至多以此法获得一次加成。",
 					"血颅": "血颅",

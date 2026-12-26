@@ -1930,6 +1930,69 @@ const sk = (id, name) => {
 	ok("贯流 杀命中后摸 1 张", glP.__drawn === 1, glP.__drawn);
 }
 
+// ================= 2.73 苦力蛊按原文重做 + 大蜥屋蛊〖屋重〗反向 =================
+{
+	// 苦力蛊：卷三「身体越是受伤，力量便越强的四转苦力蛊」
+	const kl = rank4.find((e) => e.id === "苦力蛊");
+	ok("苦力蛊 四转 4 技能", kl.rank === 4 && kl.skills.length === 4, `${kl.rank}/${kl.skills.length}`);
+	ok("苦力蛊 四技能名", kl.skills.map((s) => s.name).join("/") === "苦力/死磕/苦役/绵长", kl.skills.map((s) => s.name));
+	ok("苦力蛊 旧〖耐战〗已移除", !kl.skills.some((s) => s.name === "耐战"));
+
+	// 〖苦力〗：已损体力换杀伤害，封顶 +2
+	const kuli = kl.skills.find((s) => s.name === "苦力");
+	ok("苦力 是 custom", kuli.kind === "custom" && !kuli.template);
+	ok("苦力 走 source damageBegin3", kuli.code.trigger.source === "damageBegin3", kuli.code.trigger);
+	ok("苦力 是锁定技", kuli.code.forced === true);
+	const full = mkP({ hp: 4, maxHp: 4 });
+	const hurt1 = mkP({ hp: 3, maxHp: 4 });
+	const hurt3 = mkP({ hp: 1, maxHp: 4 });
+	ok("苦力 满血不触发", kuli.code.filter(dmg(full), full, "damageBegin3") === false);
+	ok("苦力 掉 1 血触发", kuli.code.filter(dmg(hurt1), hurt1, "damageBegin3") === true);
+	const tk1 = { num: 1, card: { name: "sha" } };
+	kuli.code.content(skEvt("苦力", "damageBegin3"), tk1, hurt1);
+	ok("苦力 掉 1 血 伤害 1→2", tk1.num === 2, tk1.num);
+	const tk3 = { num: 1, card: { name: "sha" } };
+	kuli.code.content(skEvt("苦力", "damageBegin3"), tk3, hurt3);
+	ok("苦力 掉 3 血封顶 +2", tk3.num === 3, tk3.num);
+	ok("苦力 非【杀】不加伤", kuli.code.filter({ num: 1, card: { name: "juedou" } }, hurt1, "damageBegin3") === false);
+
+	// 〖死磕〗：受伤后来源须弃一张牌，不弃则自己摸一张
+	const sike = kl.skills.find((s) => s.name === "死磕");
+	ok("死磕 是 custom 走 damageEnd", sike.kind === "custom" && sike.code.trigger.player === "damageEnd", sike.code.trigger);
+	const src = mkP({ cards: 1 });
+	const klP = mkP({});
+	await sike.code.content(skEvt("死磕", "damageEnd"), { source: src, num: 1 }, klP);
+	ok("死磕 来源弃 1 张", src.__discarded === 1, src.__discarded);
+	ok("死磕 来源弃了就不摸牌", !klP.__drawn, klP.__drawn);
+	const src2 = mkP({ cards: 1, discard: false });
+	const klP2 = mkP({});
+	await sike.code.content(skEvt("死磕", "damageEnd"), { source: src2, num: 1 }, klP2);
+	ok("死磕 来源不弃则摸 1 张", klP2.__drawn === 1, klP2.__drawn);
+	const klP3 = mkP({});
+	await sike.code.content(skEvt("死磕", "damageEnd"), { source: mkP({ cards: 0 }), num: 1 }, klP3);
+	ok("死磕 来源无牌直接摸", klP3.__drawn === 1, klP3.__drawn);
+	const klP4 = mkP({});
+	await sike.code.content(skEvt("死磕", "damageEnd"), { source: null, num: 1 }, klP4);
+	ok("死磕 无来源也摸 1 张", klP4.__drawn === 1, klP4.__drawn);
+
+	// 〖苦役〗：回合结束若已受伤摸一张
+	const kuyi = kl.skills.find((s) => s.name === "苦役");
+	ok("苦役 是 custom 走 phaseEnd", kuyi.kind === "custom" && kuyi.code.trigger.player === "phaseEnd");
+	ok("苦役 已受伤触发", kuyi.code.filter({}, mkP({ hp: 2, maxHp: 4 })) === true);
+	ok("苦役 满血不触发", kuyi.code.filter({}, mkP({ hp: 3, maxHp: 3 })) === false);
+	const kp = mkP({ hp: 2, maxHp: 4 });
+	await kuyi.code.content(skEvt("苦役", "phaseEnd"), {}, kp);
+	ok("苦役 摸 1 张", kp.__drawn === 1, kp.__drawn);
+
+	// 大蜥屋蛊〖屋重〗：由「别人更难够到你」反转为「谁都能贴上来」
+	const dxy = rank3.find((e) => e.id === "大蜥屋蛊");
+	const wz = dxy.skills.find((s) => s.name === "屋重");
+	ok("屋重 参数已反转为 -1", wz.params.value === -1, wz.params.value);
+	const wzObj = load("guardOthers", { ...wz.params, __name: "屋重" });
+	ok("屋重 其他角色到你距离 -1", wzObj.mod.globalTo({}, {}, 2) === 1, wzObj.mod.globalTo({}, {}, 2));
+	ok("屋重 info 写明减距离", /距离-1/.test(wz.info), wz.info);
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {
