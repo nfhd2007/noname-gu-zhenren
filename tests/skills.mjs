@@ -2031,6 +2031,64 @@ const sk = (id, name) => {
 	ok("咬合 仍走 pickOnHit（鳄力在于咬合，未动）", yh.kind === "template" && yh.template === "pickOnHit");
 }
 
+// ================= 2.75 影殇蛊改成伤害链接（单向、距离 1、身死照传） =================
+{
+	const ys = rank2.find((e) => e.id === "影殇蛊");
+	ok("影殇蛊 仍是二转 2 技能", ys.rank === 2 && ys.skills.length === 2, `${ys.rank}/${ys.skills.length}`);
+	const ysh = ys.skills.find((s) => s.name === "影殇");
+	const syj = ys.skills.find((s) => s.name === "殇及");
+	ok("影殇 是 custom，不再走 reflectDiscard 拆牌", ysh.kind === "custom" && !ysh.template);
+	ok("影殇蛊 已无自拟的〖影遁〗", !ys.skills.some((s) => s.name === "影遁"));
+	ok(
+		"影殇 触发含 gameStart / phaseEnd / damageEnd",
+		ysh.code.trigger.global.includes("gameStart") &&
+			ysh.code.trigger.global.includes("phaseEnd") &&
+			ysh.code.trigger.player === "damageEnd",
+		ysh.code.trigger
+	);
+	ok("影殇 是锁定技", ysh.code.forced === true);
+
+	// 开局选「影」：只有距离 1 的其他角色合法
+	const p = mkP({ name: "我" });
+	const near = mkP({ name: "近" });
+	const far = mkP({ name: "远" });
+	p.dist = { 近: 1, 远: 2 };
+	game.players = [p, near, far];
+	ok("影殇 开局可触发（有距离1的角色）", ysh.code.filter({}, p, "gameStart") === true);
+	const onlyFar = mkP({ name: "孤立" });
+	onlyFar.dist = { 近: 2, 远: 3 };
+	game.players = [onlyFar, near, far];
+	ok("影殇 附近没人时不触发", ysh.code.filter({}, onlyFar, "gameStart") === false);
+	game.players = [];
+
+	// 受伤后「影」失去 1 点体力，同一轮只传一次
+	p.storage.gu_ying = near;
+	near.hp = 2;
+	ok("影殇 受伤后触发", ysh.code.filter({}, p, "damageEnd") === true);
+	await ysh.code.content({ triggername: "damageEnd" }, { num: 1 }, p);
+	ok("影殇 影失去 1 点体力", near.hp === 1, near.hp);
+	ok("影殇 本轮传过后 filter 关掉", ysh.code.filter({}, p, "damageEnd") === false);
+	ok("影殇 回合结束需要清计数", ysh.code.filter({}, p, "phaseEnd") === true);
+	await ysh.code.content({ triggername: "phaseEnd" }, {}, p);
+	ok("影殇 计数已清零", p.countMark("gu_yingshang") === 0, p.countMark("gu_yingshang"));
+	ok("影殇 新回合可再传", ysh.code.filter({}, p, "damageEnd") === true);
+
+	// 影阵亡后链接失效
+	near.alive = false;
+	ok("影殇 影阵亡后不再传", ysh.code.filter({}, p, "damageEnd") === false);
+
+	// 身死传递（熊姜身死，伤势顺着影子传给白凝冰）
+	const p2 = mkP({ name: "我2" });
+	const y2 = mkP({ name: "影2" });
+	p2.storage.gu_ying = y2;
+	y2.hp = 3;
+	ok("殇及 影活着才触发", syj.code.filter({}, p2) === true);
+	await syj.code.content({ triggername: "die" }, {}, p2);
+	ok("殇及 影失去 2 点体力", y2.hp === 1, y2.hp);
+	y2.alive = false;
+	ok("殇及 影已死不触发", syj.code.filter({}, p2) === false);
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {

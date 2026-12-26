@@ -530,22 +530,76 @@ export const entries = [
 		rank: 2,
 		family: "影",
 		tier: "rank2",
-		desc: "持蛊者受多少伤，攻击者也要承受其中十分之一",
+		desc: "二转伤害链接蛊，影子里牵着一个人：你受的伤有十分之一落在他身上，你死了也照传（转数为百科推断，原文无定性句）",
 		art: YING,
 		skills: [
 			{
 				name: "影殇",
-				kind: "template",
-				template: "reflectDiscard",
-				params: {},
-				info: "锁定技，当你受到伤害后，伤害来源弃置一张牌。",
+				kind: "custom",
+				info: "锁定技，游戏开始时，你选择一名与你距离为1的其他角色，其成为「影」。当你受到伤害后，「影」失去1点体力（每轮限一次）。",
+				code: {
+					forced: true,
+					trigger: { global: ["gameStart", "phaseEnd"], player: "damageEnd" },
+					filter(event, player, name) {
+						// 十米范围压成距离 1：原文「只能欺负一下近战蛊师」
+						if (name === "gameStart") {
+							return game.hasPlayer((target) => target !== player && player.distanceTo(target) === 1);
+						}
+						// 计数挂在 global phaseEnd 上，任一角色回合结束即清 → 实际是「每轮限一次」
+						if (name === "phaseEnd") return player.countMark("gu_yingshang") > 0;
+						const ying = player.storage.gu_ying;
+						return !!ying && ying.isAlive() && player.countMark("gu_yingshang") <= 0;
+					},
+					async content(event, trigger, player) {
+						if (event.triggername === "gameStart") {
+							// 重开一局时 gameStart 会再触发一次，先摘掉上局挂在别人身上的「影」
+							const old = player.storage.gu_ying;
+							if (old) {
+								old.removeMark("影", old.countMark("影"), false);
+								delete player.storage.gu_ying;
+							}
+							const result = await player
+								.chooseTarget("影殇：选择一名与你距离为1的角色，其成为「影」", (card, player, target) => {
+									return target !== player && player.distanceTo(target) === 1;
+								})
+								.set("ai", (target) => -get.attitude(player, target))
+								.forResult();
+							if (!result.bool) return;
+							const target = result.targets[0];
+							player.storage.gu_ying = target;
+							target.addMark("影", 1, true);
+							game.log(player, "的影子缠住了", target);
+							return;
+						}
+						if (event.triggername === "phaseEnd") {
+							player.setMark("gu_yingshang", 0, false);
+							return;
+						}
+						const ying = player.storage.gu_ying;
+						if (!ying || !ying.isAlive()) return;
+						player.addMark("gu_yingshang", 1, false);
+						// 原文是十分之一，整数伤害无法表达，压成「一轮 1 点」（自拟）
+						await ying.loseHp(1);
+					},
+				},
 			},
 			{
-				name: "影遁",
-				kind: "template",
-				template: "distanceMod",
-				params: { toOthers: -1 },
-				info: "锁定技，你计算与其他角色的距离-1。",
+				name: "殇及",
+				kind: "custom",
+				info: "锁定技，你死亡时，「影」失去2点体力。",
+				code: {
+					forced: true,
+					trigger: { player: "die" },
+					filter(event, player) {
+						const ying = player.storage.gu_ying;
+						return !!ying && ying.isAlive();
+					},
+					async content(event, trigger, player) {
+						// 原文：「熊姜如今身死，他的伤势自然通过影子的联系，传递到白凝冰的身上」
+						const ying = player.storage.gu_ying;
+						if (ying && ying.isAlive()) await ying.loseHp(2);
+					},
+				},
 			},
 		],
 	},
