@@ -1993,6 +1993,44 @@ const sk = (id, name) => {
 	ok("屋重 info 写明减距离", /距离-1/.test(wz.info), wz.info);
 }
 
+// ================= 2.74 鳄力蛊改成养成型（鳄肉喂养，养满一鳄之力） =================
+{
+	const el = mass.find((e) => e.id === "鳄力蛊");
+	ok("鳄力蛊 仍是二转 2 技能", el.rank === 2 && el.skills.length === 2, `${el.rank}/${el.skills.length}`);
+	const ey = el.skills.find((s) => s.name === "鳄力");
+	ok("鳄力 是 custom，不再走 growSha 滚雪球", ey.kind === "custom" && !ey.template);
+	ok(
+		"鳄力 双触发（准备阶段 + 造伤）",
+		ey.code.trigger.player === "phaseZhunbeiBegin" && ey.code.trigger.source === "damageBegin3",
+		ey.code.trigger
+	);
+	ok("鳄力 是锁定技", ey.code.forced === true);
+
+	const p0 = mkP({ cards: 2 });
+	ok("鳄力 无标记时可喂养", ey.code.filter({}, p0, "phaseZhunbeiBegin") === true);
+	await ey.code.content({ triggername: "phaseZhunbeiBegin" }, {}, p0);
+	ok("鳄力 喂养后得 1 枚「鳄力」", p0.countMark("gu_eli") === 1, p0.countMark("gu_eli"));
+	ok("鳄力 喂养要弃一张手牌", p0.__discarded === 1, p0.__discarded);
+	await ey.code.content({ triggername: "phaseZhunbeiBegin" }, {}, p0);
+	ok("鳄力 第二回合养满 2 枚", p0.countMark("gu_eli") === 2, p0.countMark("gu_eli"));
+	ok("鳄力 满 2 枚不再询问", ey.code.filter({}, p0, "phaseZhunbeiBegin") === false);
+	ok("鳄力 无手牌不能喂养", ey.code.filter({}, mkP({ cards: 0 }), "phaseZhunbeiBegin") === false);
+
+	// 伤害：未养/1 枚 +1，养满 2 枚 +2（「一鳄之力」是固定量，不靠打人涨）
+	const pA = mkP({});
+	const tA = { num: 1, card: { name: "sha" } };
+	ey.code.content({ triggername: "damageBegin3" }, tA, pA);
+	ok("鳄力 未养 杀伤害 1→2", tA.num === 2, tA.num);
+	pA.addMark("gu_eli", 2, false);
+	const tB = { num: 1, card: { name: "sha" } };
+	ey.code.content({ triggername: "damageBegin3" }, tB, pA);
+	ok("鳄力 养满 杀伤害 1→3", tB.num === 3, tB.num);
+	ok("鳄力 非【杀】不加伤", ey.code.filter({ card: { name: "juedou" } }, pA, "damageBegin3") === false);
+
+	const yh = el.skills.find((s) => s.name === "咬合");
+	ok("咬合 仍走 pickOnHit（鳄力在于咬合，未动）", yh.kind === "template" && yh.template === "pickOnHit");
+}
+
 // ---------- 结果 ----------
 const total = pass + fails.length;
 if (fails.length) {

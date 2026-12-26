@@ -280,15 +280,35 @@ export const entries = [
 		rank: 2,
 		family: "力",
 		tier: "mass",
-		desc: "二转本力蛊，与背甲蛊同为二转，永久性增加一鳄之力，用得越久力气越沉",
+		desc: "二转本力蛊，与背甲蛊同为二转，永久性增加一鳄之力，靠鳄肉一口一口养足才算圆满",
 		art: LI,
 		skills: [
 			{
 				name: "鳄力",
-				kind: "template",
-				template: "growSha",
-				params: { base: 1, step: 1, max: 3 },
-				info: "锁定技，你使用【杀】造成的伤害+1；你每以【杀】造成一次伤害，此加成+1，至多+4。",
+				kind: "custom",
+				info: "锁定技，你使用【杀】造成的伤害+1。你的准备阶段，若你的「鳄力」标记少于2枚，你可以弃置一张手牌，然后获得1枚「鳄力」；你有2枚「鳄力」时，此伤害改为+2。",
+				code: {
+					trigger: { player: "phaseZhunbeiBegin", source: "damageBegin3" },
+					forced: true,
+					filter(event, player, name) {
+						if (name === "phaseZhunbeiBegin") return player.countMark("gu_eli") < 2 && player.countCards("h") > 0;
+						// 第三参数可能缺省，缺省时按伤害事件处理（与 damageBonus 模板一致）
+						if (name && name !== "damageBegin3") return false;
+						return !!event.card && get.name(event.card) === "sha";
+					},
+					async content(event, trigger, player) {
+						if (event.triggername === "phaseZhunbeiBegin") {
+							// 鳄肉喂养：一次一口，攒满两枚才算「一鳄之力」圆满
+							const result = await player
+								.chooseToDiscard("h", "〖鳄力〗：弃置一张手牌喂养鳄蛊，然后获得1枚「鳄力」", 1)
+								.forResult();
+							if (result.bool && result.cards && result.cards.length) player.addMark("gu_eli", 1, false);
+							return;
+						}
+						if (!trigger || event.triggername !== "damageBegin3") return;
+						trigger.num += player.countMark("gu_eli") >= 2 ? 2 : 1;
+					},
+				},
 			},
 			{
 				name: "咬合",
